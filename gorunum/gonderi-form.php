@@ -62,7 +62,7 @@ bant($duzenleme ? 'Gönderiyi düzenle' : 'Yeni gönderi', $duzenleme ? [[$g['ba
   </form>
   <aside class="space-y-6" aria-label="İpuçları">
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 class="flex items-center gap-2 font-bold"><?= ikon('lightbulb', 'text-lg text-amber-500') ?>İyi bir gönderi için</h2>
+      <h2 class="kutu-baslik"><span class="kutu-ikon bg-amber-500/10 text-amber-600 dark:text-amber-400"><?= ikon('lightbulb') ?></span>İyi bir gönderi için</h2>
       <ul class="mt-4 space-y-3 text-sm text-muted">
         <li class="flex gap-2"><?= ikon('check', 'mt-0.5 text-emerald-600') ?>Başlıkta sorunu ya da konuyu açıkça yazın.</li>
         <li class="flex gap-2"><?= ikon('check', 'mt-0.5 text-emerald-600') ?>Ne denediğinizi ve ne beklediğinizi anlatın.</li>
@@ -71,7 +71,7 @@ bant($duzenleme ? 'Gönderiyi düzenle' : 'Yeni gönderi', $duzenleme ? [[$g['ba
       </ul>
     </section>
     <section class="rounded-2xl border border-line bg-surface p-5 text-sm shadow-sm">
-      <h2 class="font-bold">Markdown kısa rehber</h2>
+      <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('text-aa') ?></span>Markdown kısa rehber</h2>
       <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 font-mono text-xs text-muted"><dt>**kalın**</dt><dd><b class="font-sans text-ink">kalın</b></dd><dt>*italik*</dt><dd><i class="font-sans text-ink">italik</i></dd><dt>## Başlık</dt><dd class="font-sans text-ink">Ara başlık</dd><dt>- madde</dt><dd class="font-sans text-ink">• madde</dd><dt>&gt; alıntı</dt><dd class="font-sans text-ink">Alıntı</dd><dt>@kullanici</dt><dd class="font-sans text-ink">Bahsetme</dd></dl>
     </section>
   </aside>

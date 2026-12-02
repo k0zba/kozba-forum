@@ -26,7 +26,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
     <?= csrf_alani() ?>
     <div class="space-y-6">
       <section id="genel" class="<?= $kutu ?>" aria-labelledby="genel-b">
-        <h2 id="genel-b" class="font-bold">Genel</h2>
+        <h2 id="genel-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('sliders-horizontal') ?></span>Genel</h2>
         <div>
           <label for="a-site-ad" class="mb-1.5 block text-sm font-semibold">Site adı</label>
           <input id="a-site-ad" name="site_ad" value="<?= h($veri['site.ad']) ?>" maxlength="60" required class="<?= $alan ?>"<?= $aria('site.ad') ?>>
@@ -42,7 +42,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
       </section>
 
       <section id="duyuru" class="<?= $kutu ?>" aria-labelledby="duyuru-b">
-        <div><h2 id="duyuru-b" class="font-bold">Duyuru bandı</h2><p class="mt-1 text-sm text-muted">Her sayfanın en üstünde ince bir bant. Metin boşsa bant görünmez. Ziyaretçi kapatırsa, metin değişene kadar yeniden görmez.</p></div>
+        <div><h2 id="duyuru-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('megaphone') ?></span>Duyuru bandı</h2><p class="mt-1 text-sm text-muted">Her sayfanın en üstünde ince bir bant. Metin boşsa bant görünmez. Ziyaretçi kapatırsa, metin değişene kadar yeniden görmez.</p></div>
         <div>
           <label for="a-duyuru-metin" class="mb-1.5 block text-sm font-semibold">Metin</label>
           <input id="a-duyuru-metin" name="duyuru_metin" value="<?= h($veri['duyuru.metin']) ?>" maxlength="240" placeholder="ör. Yeni blog yazısı yarışmamız başladı!" class="<?= $alan ?>"<?= $aria('duyuru.metin') ?> data-duyuru-girdi>
@@ -69,12 +69,12 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
       </section>
 
       <section id="uyelik" class="<?= $kutu ?>" aria-labelledby="uyelik-b">
-        <h2 id="uyelik-b" class="font-bold">Üyelik</h2>
+        <h2 id="uyelik-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('user-plus') ?></span>Üyelik</h2>
         <?= $anahtar('kayit_acik', 'Yeni üye kaydı açık', 'Kapalıyken "Kayıt ol" bağlantıları gizlenir ve /kayit sayfası kayıtların kapalı olduğunu söyler. Mevcut üyeler giriş yapmaya devam eder; yeni üyeyi isterseniz kayıtları kısa süreliğine açabilirsiniz.', $veri['uyelik.kayit_acik']) ?>
       </section>
 
       <section id="etiketler" class="<?= $kutu ?>" aria-labelledby="etiketler-b">
-        <div><h2 id="etiketler-b" class="font-bold">Etiketler</h2><p class="mt-1 text-sm text-muted">Konu ve blog yazılarına eklenen etiketler, /etiketler ve /etiket/… sayfaları.</p></div>
+        <div><h2 id="etiketler-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('hash') ?></span>Etiketler</h2><p class="mt-1 text-sm text-muted">Konu ve blog yazılarına eklenen etiketler, /etiketler ve /etiket/… sayfaları.</p></div>
         <?= $anahtar('etiket_acik', 'Etiket sistemi açık', 'Kapalıyken etiketler hiçbir yerde gösterilmez, yazma formunda etiket alanı çıkmaz, etiket sayfaları 404 verir ve site haritasından çıkar. Var olan etiketler silinmez; yeniden açınca geri gelir.', $veri['etiket.acik']) ?>
         <fieldset data-etiket-robots>
           <legend class="mb-1.5 text-sm font-semibold">Etiket sayfaları arama motorlarında</legend>
@@ -88,7 +88,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
       </section>
 
       <section id="bakim" class="<?= $kutu ?>" aria-labelledby="bakim-b">
-        <h2 id="bakim-b" class="font-bold">Bakım modu</h2>
+        <h2 id="bakim-b" class="kutu-baslik"><span class="kutu-ikon bg-amber-500/10 text-amber-600 dark:text-amber-400"><?= ikon('wrench') ?></span>Bakım modu</h2>
         <?= $anahtar('bakim_acik', 'Siteyi bakıma al', 'Açıkken siteyi yalnızca moderatörler ve yöneticiler görür; ziyaretçilere ve üyelere aşağıdaki mesajla bakım sayfası gösterilir (arama motorlarına "geçici olarak kapalı" bildirilir). Giriş sayfası açık kalır; API yalnızca ekibin uygulama parolalarıyla çalışır.', $veri['bakim.acik'], 'has-[:checked]:!border-amber-500 has-[:checked]:!bg-amber-500/10') ?>
         <div>
           <label for="a-bakim-mesaj" class="mb-1.5 block text-sm font-semibold">Bakım mesajı</label>
@@ -100,7 +100,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
 
       <section id="kurallar" class="<?= $kutu ?>" aria-labelledby="kurallar-b">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <div><h2 id="kurallar-b" class="font-bold">Topluluk kuralları</h2><p class="mt-1 text-sm text-muted">Kayıt formunda onaylatılan <a href="/kurallar" class="font-semibold text-brand-600 hover:underline" target="_blank" rel="noopener">/kurallar</a> sayfasının metni.</p></div>
+          <div><h2 id="kurallar-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('scroll') ?></span>Topluluk kuralları</h2><p class="mt-1 text-sm text-muted">Kayıt formunda onaylatılan <a href="/kurallar" class="font-semibold text-brand-600 hover:underline" target="_blank" rel="noopener">/kurallar</a> sayfasının metni.</p></div>
           <button type="button" class="btn btn-outline !h-9 text-sm" data-kurallar-doldur data-metin="<?= h($varsayilanKurallar) ?>"><?= ikon('text-align-left', 'text-base') ?>Varsayılan metni ekle</button>
         </div>
         <div>
@@ -112,7 +112,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
       </section>
 
       <section id="eposta" class="<?= $kutu ?>" aria-labelledby="eposta-b">
-        <h2 id="eposta-b" class="font-bold">E-posta</h2>
+        <h2 id="eposta-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('envelope-simple') ?></span>E-posta</h2>
         <div>
           <label for="a-gonderen-ad" class="mb-1.5 block text-sm font-semibold">Gönderen adı</label>
           <input id="a-gonderen-ad" name="gonderen_ad" value="<?= h($veri['eposta.gonderen_ad']) ?>" maxlength="60" placeholder="<?= h($veri['site.ad']) ?>" class="<?= $alan ?>"<?= $aria('eposta.gonderen_ad') ?>>
@@ -138,12 +138,12 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
 
     <div class="hidden space-y-6 xl:sticky xl:top-24 xl:block xl:self-start">
       <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm" aria-labelledby="a-kaydet">
-        <h2 id="a-kaydet" class="font-bold">Kaydet</h2>
+        <h2 id="a-kaydet" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('floppy-disk') ?></span>Kaydet</h2>
         <p class="mt-1 text-sm text-muted">Değişiklikler kaydettiğiniz anda sitede geçerli olur ve işlem kaydına yazılır.</p>
         <button type="submit" class="btn btn-primary mt-4 w-full justify-center"><?= ikon('floppy-disk') ?>Ayarları kaydet</button>
       </section>
       <section class="space-y-3 rounded-2xl border border-line bg-surface p-5 text-sm shadow-sm" aria-labelledby="a-durum">
-        <h2 id="a-durum" class="font-bold">Durum</h2>
+        <h2 id="a-durum" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('info') ?></span>Durum</h2>
         <ul class="space-y-2">
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Bakım modu</span><?= $veri['bakim.acik'] ? '<span class="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-400">Açık</span>' : '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Kapalı</span>' ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Yeni üye kaydı</span><?= $veri['uyelik.kayit_acik'] ? '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Açık</span>' : '<span class="rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400">Kapalı</span>' ?></li>

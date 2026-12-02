@@ -21,7 +21,7 @@ ob_start(); ?>
     </section>
     <?php if ($p['biyografi'] || $p['web']) { ?>
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 class="font-bold">Hakkında</h2>
+      <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('user-circle') ?></span>Hakkında</h2>
       <?php if ($p['biyografi']) { ?><p class="mt-3 whitespace-pre-line text-sm text-muted"><?= h($p['biyografi']) ?></p><?php } ?>
       <?php if ($p['web']) { ?><a href="<?= h($p['web']) ?>" rel="nofollow ugc noopener" target="_blank" class="mt-3 inline-flex max-w-full items-center gap-1.5 truncate text-sm font-semibold text-brand-600 hover:underline"><?= ikon('link-simple') ?><?= h(preg_replace('~^https?://~', '', $p['web'])) ?></a><?php } ?>
     </section>

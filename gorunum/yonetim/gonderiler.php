@@ -40,7 +40,7 @@ $kucuk = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semi
     </div>
     <ul class="divide-y divide-line">
       <?php foreach ($liste as $g) { $silindi = $g['durum'] === 'silindi'; ?>
-      <li class="flex gap-3 px-4 py-3.5 sm:px-5 <?= $silindi ? 'bg-rose-500/[.03]' : '' ?>">
+      <li class="flex gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/50 sm:px-5 <?= $silindi ? 'bg-rose-500/[.03]' : '' ?>">
         <input type="checkbox" name="ids[]" value="<?= (int) $g['id'] ?>" class="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--brand-600))]" aria-label="<?= h($g['baslik']) ?> gönderisini seç">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-1.5">

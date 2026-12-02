@@ -32,6 +32,8 @@ module.exports = {
         accent: 'rgb(var(--accent) / <alpha-value>)',
       },
       boxShadow: {
+        sm: '0 1px 2px 0 rgb(16 24 40 / 0.04), 0 4px 14px -6px rgb(16 24 40 / 0.08)',
+        md: '0 2px 4px -1px rgb(16 24 40 / 0.05), 0 16px 32px -14px rgb(16 24 40 / 0.20)',
         pop: '0 12px 32px -8px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06)',
       },
       keyframes: {

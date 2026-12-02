@@ -19,7 +19,7 @@ $bolum = $veri['ust_id'] === null;
     <?= csrf_alani() ?>
     <div class="space-y-6">
       <section class="space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6" aria-labelledby="k-genel">
-        <h2 id="k-genel" class="font-bold">Genel</h2>
+        <h2 id="k-genel" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('sliders-horizontal') ?></span>Genel</h2>
         <div>
           <label for="k-ust" class="mb-1.5 block text-sm font-semibold">Yeri</label>
           <select id="k-ust" name="ust_id" class="<?= $alan ?>"<?= $aria('ust_id') ?> data-kategori-yer>
@@ -85,7 +85,7 @@ $bolum = $veri['ust_id'] === null;
       </section>
       <?php if ($k) { ?>
       <section class="space-y-3 rounded-2xl border border-line bg-surface p-5 text-sm shadow-sm" aria-labelledby="k-bilgi">
-        <h2 id="k-bilgi" class="font-bold">Bilgi</h2>
+        <h2 id="k-bilgi" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('info') ?></span>Bilgi</h2>
         <dl class="grid grid-cols-2 gap-3 text-center">
           <?php if ($k['ust_id'] === null) { ?><div class="col-span-2 rounded-xl bg-surface-2 py-3"><dt class="text-xs text-muted">Forum</dt><dd class="text-lg font-extrabold"><?= $alt_sayisi ?></dd></div>
           <?php } else { ?><div class="rounded-xl bg-surface-2 py-3"><dt class="text-xs text-muted">Yayında</dt><dd class="text-lg font-extrabold"><?= number_format((int) $k['gonderi_sayisi'], 0, ',', '.') ?></dd></div><div class="rounded-xl bg-surface-2 py-3"><dt class="text-xs text-muted">Tüm gönderi</dt><dd class="text-lg font-extrabold"><?= number_format($gonderi_sayisi, 0, ',', '.') ?></dd></div><?php } ?>

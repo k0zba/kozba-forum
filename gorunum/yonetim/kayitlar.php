@@ -7,7 +7,7 @@ $hedefAdres = fn(array $k) => match ($k['hedef_tur']) { 'kullanici' => '/yonetim
   <?php if ($liste) { ?>
   <ul class="divide-y divide-line">
     <?php foreach ($liste as $k) { [$ik, $ad] = y_kayit($k); $adres = $k['hedef_tur'] === 'yanit' ? null : $hedefAdres($k); ?>
-    <li class="flex items-start gap-3 px-4 py-3.5 text-sm sm:px-5">
+    <li class="flex items-start gap-3 px-4 py-3.5 text-sm transition-colors hover:bg-surface-2/50 sm:px-5">
       <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted"><?= ikon($ik, 'text-lg') ?></span>
       <div class="min-w-0 flex-1">
         <p><b><?= h($ad) ?></b><?php if ($adres) { ?> <a href="<?= h($adres) ?>" class="text-xs font-semibold text-brand-600 hover:underline">#<?= (int) $k['hedef_id'] ?></a><?php } ?></p>

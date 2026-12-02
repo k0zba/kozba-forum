@@ -27,7 +27,7 @@ $alan = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-base foc
     <div class="space-y-6">
       <form method="post" class="space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
         <?= csrf_alani() ?><input type="hidden" name="eylem" value="kaydet">
-        <h2 class="font-bold">Hesap</h2>
+        <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('identification-card') ?></span>Hesap</h2>
         <?php if (isset($hatalar['genel'])) { ?><p class="rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert"><?= h($hatalar['genel']) ?></p><?php } ?>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div><label for="u-rol" class="mb-1.5 block text-sm font-semibold">Rol</label><select id="u-rol" name="rol" class="<?= $alan ?>"<?= $kendisi ? ' disabled' : '' ?>><?php foreach (roller() as $d => $r) { ?><option value="<?= h($d) ?>"<?= $p['rol'] === $d ? ' selected' : '' ?><?= $d === 'yonetici' && $u['rol'] !== 'yonetici' && $p['rol'] !== 'yonetici' ? ' disabled' : '' ?>><?= h($r['ad']) ?></option><?php } ?></select><?php if ($kendisi) { ?><input type="hidden" name="rol" value="<?= h($p['rol']) ?>"><?php } ?>
@@ -41,15 +41,15 @@ $alan = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-base foc
       </form>
 
       <section class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm" aria-labelledby="u-gonderiler">
-        <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="u-gonderiler" class="font-bold">Son gönderileri</h2><a href="/yonetim/gonderiler?q=<?= rawurlencode($p['kadi']) ?>" class="text-sm font-semibold text-brand-600 hover:underline">Tümünü yönet</a></div>
-        <?php if ($gonderiler) { ?><ul class="divide-y divide-line"><?php foreach ($gonderiler as $g) { ?><li class="flex items-center gap-3 px-5 py-3 text-sm"><span class="min-w-0 flex-1"><a href="<?= h(gonderi_url($g)) ?>" class="block truncate font-semibold hover:text-brand-600"><?= h($g['baslik']) ?></a><span class="text-xs text-muted"><?= $g['tur'] === 'makale' ? 'Blog' : 'Tartışma' ?> · <?= (int) $g['yanit_sayisi'] ?> yanıt · <?= h(zaman_once($g['olusturma'])) ?></span></span><?= y_rozet($g['durum']) ?></li><?php } ?></ul>
+        <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="u-gonderiler" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('chats-circle') ?></span>Son gönderileri</h2><a href="/yonetim/gonderiler?q=<?= rawurlencode($p['kadi']) ?>" class="text-sm font-semibold text-brand-600 hover:underline">Tümünü yönet</a></div>
+        <?php if ($gonderiler) { ?><ul class="divide-y divide-line"><?php foreach ($gonderiler as $g) { ?><li class="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-surface-2/50"><span class="min-w-0 flex-1"><a href="<?= h(gonderi_url($g)) ?>" class="block truncate font-semibold hover:text-brand-600"><?= h($g['baslik']) ?></a><span class="text-xs text-muted"><?= $g['tur'] === 'makale' ? 'Blog' : 'Tartışma' ?> · <?= (int) $g['yanit_sayisi'] ?> yanıt · <?= h(zaman_once($g['olusturma'])) ?></span></span><?= y_rozet($g['durum']) ?></li><?php } ?></ul>
         <?php } else { ?><p class="px-5 py-6 text-center text-sm text-muted">Gönderisi yok.</p><?php } ?>
       </section>
     </div>
 
     <div class="space-y-6">
       <section class="space-y-3 rounded-2xl border border-line bg-surface p-5 shadow-sm" aria-labelledby="u-guvenlik">
-        <h2 id="u-guvenlik" class="font-bold">Güvenlik</h2>
+        <h2 id="u-guvenlik" class="kutu-baslik"><span class="kutu-ikon bg-rose-500/10 text-rose-600 dark:text-rose-400"><?= ikon('shield-check') ?></span>Güvenlik</h2>
         <form method="post" data-onay="Üyenin tüm cihazlardaki oturumları kapatılsın mı?"><?= csrf_alani() ?><input type="hidden" name="eylem" value="oturumlari_kapat"><button type="submit" class="btn btn-outline w-full justify-start"><?= ikon('sign-out') ?>Tüm oturumları kapat</button></form>
         <div>
           <p class="text-sm text-muted">Uygulama parolaları: <b class="text-ink"><?= count($parolalar) ?></b></p>
@@ -66,7 +66,7 @@ $alan = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-base foc
       <?php } ?>
       <?php if ($kayitlar) { ?>
       <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm" aria-labelledby="u-kayit">
-        <h2 id="u-kayit" class="font-bold">İşlem geçmişi</h2>
+        <h2 id="u-kayit" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('clock-counter-clockwise') ?></span>İşlem geçmişi</h2>
         <ul class="mt-3 space-y-3 text-sm"><?php foreach ($kayitlar as $k) { [$ik, $ad] = y_kayit($k); ?><li class="flex gap-2"><?= ikon($ik, 'mt-0.5 text-muted') ?><span><b><?= h($ad) ?></b><span class="block text-xs text-muted"><?= h($k['ayrinti']) ?> · @<?= h($k['kadi'] ?? '?') ?> · <?= h(zaman_once($k['olusturma'])) ?></span></span></li><?php } ?></ul>
       </section>
       <?php } ?>

@@ -26,7 +26,7 @@ $kucuk = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semi
     </div>
     <ul class="divide-y divide-line">
       <?php foreach ($liste as $y) { $silindi = $y['durum'] === 'silindi'; ?>
-      <li class="flex gap-3 px-4 py-3.5 sm:px-5 <?= $silindi ? 'bg-rose-500/[.03]' : '' ?>">
+      <li class="flex gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/50 sm:px-5 <?= $silindi ? 'bg-rose-500/[.03]' : '' ?>">
         <input type="checkbox" name="ids[]" value="<?= (int) $y['id'] ?>" class="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--brand-600))]" aria-label="#<?= (int) $y['id'] ?> yanıtını seç">
         <img src="<?= h(avatar_url($y)) ?>" alt="" width="36" height="36" loading="lazy" class="hidden h-9 w-9 shrink-0 rounded-full object-cover sm:block">
         <div class="min-w-0 flex-1">

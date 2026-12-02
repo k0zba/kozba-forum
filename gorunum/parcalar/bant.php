@@ -5,8 +5,8 @@
   <?php if ($yol) { ?>
   <nav aria-label="Bulunduğunuz yer" class="mb-4 max-w-full">
     <ol class="yol">
-      <li class="yol-parca"><a href="/">Anasayfa</a></li>
-      <?php foreach ($yol as [$ad, $adres]) { if ($adres) { ?><li class="yol-parca"><a href="<?= h($adres) ?>"><?= h($ad) ?></a></li><?php } else { ?><li class="yol-son"><span aria-current="page"><?= h($ad) ?></span></li><?php } } ?>
+      <li class="yol-parca"><a href="/" title="Anasayfa"><?= ikon('house', 'text-base') ?><span class="max-sm:sr-only">Anasayfa</span></a></li>
+      <?php foreach ($yol as [$ad, $adres]) { if ($adres) { ?><li class="yol-parca"><a href="<?= h($adres) ?>" title="<?= h($ad) ?>"><span><?= h($ad) ?></span></a></li><?php } else { ?><li class="yol-son"><span aria-current="page"><?= h($ad) ?></span></li><?php } } ?>
     </ol>
   </nav>
   <?php } ?>

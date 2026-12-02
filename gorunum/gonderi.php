@@ -31,16 +31,21 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
   <div class="min-w-0 space-y-5">
     <?php if ($makale) { ?>
     <article id="gonderi" class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <?php if ($g['kapak']) { ?><img src="<?= h($g['kapak']) ?>" alt="" width="1200" height="750" class="aspect-[16/10] w-full object-cover"><?php } ?>
-      <div class="px-5 py-6 sm:px-8 sm:py-8">
-        <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
-          <a href="<?= h(uye_url($g['yazar'])) ?>" class="flex items-center gap-2.5"><img src="<?= h(avatar_url($g['yazar'])) ?>" alt="" width="40" height="40" class="h-10 w-10 rounded-full object-cover"><span><b class="block text-ink"><?= h(gorunen_ad($g['yazar'])) ?></b><span class="text-xs"><?= h($g['yazar']['unvan'] ?: rol_adi($g['yazar']['rol'])) ?></span></span></a>
-          <span class="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"><time datetime="<?= h(iso_tarih($g['olusturma'])) ?>"><?= h(tarih_tr($g['olusturma'])) ?></time><span><?= (int) $g['okuma_dk'] ?> dk okuma</span><span class="inline-flex items-center gap-1"><?= ikon('eye') ?><?= sayi_kisa($g['goruntulenme']) ?></span></span>
+      <?php if ($g['kapak']) { ?><img src="<?= h($g['kapak']) ?>" alt="<?= h($g['baslik']) ?>" width="1200" height="750" class="block h-auto w-full"><?php } ?>
+      <div class="px-4 py-5 sm:px-8 sm:py-8">
+        <?php $metaKutu = 'flex flex-col items-center gap-1 rounded-xl bg-surface-2 px-2 py-2.5 text-center ring-1 ring-line/60 sm:flex-row sm:gap-2.5 sm:px-3.5 sm:text-left'; $metaIkon = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600/10 text-lg text-brand-600'; ?>
+        <div class="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
+          <a href="<?= h(uye_url($g['yazar'])) ?>" class="group flex min-w-0 items-center gap-3"><img src="<?= h(avatar_url($g['yazar'])) ?>" alt="" width="52" height="52" class="h-[52px] w-[52px] shrink-0 rounded-full object-cover ring-2 ring-brand-600/25 ring-offset-2 ring-offset-surface"><span class="min-w-0"><span class="block text-[13px] font-semibold uppercase tracking-wide text-brand-600">Yazar</span><b class="block truncate text-base font-bold text-ink group-hover:text-brand-600"><?= h(gorunen_ad($g['yazar'])) ?></b><span class="block truncate text-sm text-muted"><?= h($g['yazar']['unvan'] ?: rol_adi($g['yazar']['rol'])) ?></span></span></a>
+          <ul class="grid grid-cols-3 gap-2 sm:flex sm:shrink-0" aria-label="Yazı bilgileri">
+            <li class="<?= $metaKutu ?>"><span class="<?= $metaIkon ?>"><?= ikon('calendar-blank') ?></span><span class="min-w-0"><span class="block text-xs text-muted">Yayın</span><time class="block text-[13px] font-bold text-ink sm:text-sm" datetime="<?= h(iso_tarih($g['olusturma'])) ?>"><?= h(tarih_tr($g['olusturma'])) ?></time></span></li>
+            <li class="<?= $metaKutu ?>"><span class="<?= $metaIkon ?>"><?= ikon('clock') ?></span><span class="min-w-0"><span class="block text-xs text-muted">Okuma</span><span class="block text-[13px] font-bold text-ink sm:text-sm"><?= (int) $g['okuma_dk'] ?> dk</span></span></li>
+            <li class="<?= $metaKutu ?>"><span class="<?= $metaIkon ?>"><?= ikon('eye') ?></span><span class="min-w-0"><span class="block text-xs text-muted">Görüntülenme</span><span class="block text-[13px] font-bold text-ink sm:text-sm"><?= sayi_kisa($g['goruntulenme']) ?></span></span></li>
+          </ul>
         </div>
         <?php if ($g['ozet']) { ?><p class="mt-6 text-lg leading-relaxed text-ink/90"><?= h($g['ozet']) ?></p><?php } ?>
         <div class="icerik icerik--makale mt-6"><?= $g['icerik_html'] ?></div>
-        <?php if ($g['guncelleme']) { ?><p class="mt-6 text-xs text-muted">Son güncelleme: <?= h(tarih_tr($g['guncelleme'], true)) ?></p><?php } ?>
-        <?php if ($g['etiketler']) { ?><p class="mt-6 flex flex-wrap gap-2"><?php foreach ($g['etiketler'] as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted hover:bg-brand-50 hover:text-brand-600">#<?= h($e['ad']) ?></a><?php } ?></p><?php } ?>
+        <?php if ($g['guncelleme']) { ?><p class="mt-6 text-sm text-muted">Son güncelleme: <?= h(tarih_tr($g['guncelleme'], true)) ?></p><?php } ?>
+        <?php if ($g['etiketler']) { ?><p class="mt-6 flex flex-wrap gap-2"><?php foreach ($g['etiketler'] as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="etiket-cip">#<?= h($e['ad']) ?></a><?php } ?></p><?php } ?>
       </div>
       <?php parca('gonderi-eylemleri', ['g' => $g, 'u' => $u, 'begendim' => $begendim, 'takipte' => $takipte, 'eylemBtn' => $eylemBtn]); ?>
     </article>
@@ -49,9 +54,9 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
       <div class="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)]">
         <?php parca('yazar-kutusu', ['y' => $g['yazar'], 'konu_sahibi' => true]); ?>
         <div class="flex min-w-0 flex-col">
-          <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3 text-xs text-muted sm:px-5"><span class="flex items-center gap-1.5"><?= ikon('clock', 'text-sm') ?><time datetime="<?= h(iso_tarih($g['olusturma'])) ?>"><?= h(tarih_tr($g['olusturma'], true)) ?></time><?php if ($g['guncelleme']) { ?> · düzenlendi<?php } ?></span><span class="font-semibold">#1</span></div>
+          <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3 text-[13px] text-muted sm:px-5 sm:text-xs"><span class="flex items-center gap-1.5"><?= ikon('clock', 'text-sm') ?><time datetime="<?= h(iso_tarih($g['olusturma'])) ?>"><?= h(tarih_tr($g['olusturma'], true)) ?></time><?php if ($g['guncelleme']) { ?> · düzenlendi<?php } ?></span><span class="font-semibold">#1</span></div>
           <div class="icerik min-w-0 flex-1 px-4 py-5 sm:px-5"><?= $g['icerik_html'] ?></div>
-          <?php if ($g['etiketler']) { ?><p class="flex flex-wrap gap-2 px-4 pb-4 sm:px-5"><?php foreach ($g['etiketler'] as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted hover:bg-brand-50 hover:text-brand-600">#<?= h($e['ad']) ?></a><?php } ?></p><?php } ?>
+          <?php if ($g['etiketler']) { ?><p class="flex flex-wrap gap-2 px-4 pb-4 sm:px-5"><?php foreach ($g['etiketler'] as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="etiket-cip">#<?= h($e['ad']) ?></a><?php } ?></p><?php } ?>
           <?php parca('gonderi-eylemleri', ['g' => $g, 'u' => $u, 'begendim' => $begendim, 'takipte' => $takipte, 'eylemBtn' => $eylemBtn]); ?>
         </div>
       </div>
@@ -72,7 +77,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
         <div class="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)]">
           <?php parca('yazar-kutusu', ['y' => $y, 'konu_sahibi' => (int) $y['kullanici_id'] === (int) $g['kullanici_id']]); ?>
           <div class="flex min-w-0 flex-col">
-            <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3 text-xs text-muted sm:px-5"><span class="flex items-center gap-1.5"><?= ikon('clock', 'text-sm') ?><time datetime="<?= h(iso_tarih($y['olusturma'])) ?>"><?= h(zaman_once($y['olusturma'])) ?></time><?php if ($y['guncelleme']) { ?> · düzenlendi<?php } ?><?php if ($cozumMu) { ?><span class="ml-1 inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400"><?= ikon('check-circle', 'text-xs') ?>Çözüm</span><?php } ?></span><a href="#yanit-<?= (int) $y['id'] ?>" class="font-semibold hover:text-brand-600">#<?= $sira ?></a></div>
+            <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3 text-[13px] text-muted sm:px-5 sm:text-xs"><span class="flex items-center gap-1.5"><?= ikon('clock', 'text-sm') ?><time datetime="<?= h(iso_tarih($y['olusturma'])) ?>"><?= h(zaman_once($y['olusturma'])) ?></time><?php if ($y['guncelleme']) { ?> · düzenlendi<?php } ?><?php if ($cozumMu) { ?><span class="ml-1 inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400"><?= ikon('check-circle', 'text-xs') ?>Çözüm</span><?php } ?></span><a href="#yanit-<?= (int) $y['id'] ?>" class="font-semibold hover:text-brand-600">#<?= $sira ?></a></div>
             <div class="icerik min-w-0 flex-1 px-4 py-5 sm:px-5"><?= $y['icerik_html'] ?></div>
             <div class="flex flex-wrap items-center gap-1 border-t border-line px-2 py-2 text-sm text-muted sm:px-3">
               <button type="button" class="<?= $eylemBtn ?> <?= $yb ? 'text-brand-600' : '' ?>" data-begen="yanit" data-id="<?= (int) $y['id'] ?>" aria-pressed="<?= $yb ? 'true' : 'false' ?>"><?= ikon('thumbs-up', 'text-lg') ?><span data-begen-sayi><?= (int) $y['begeni_sayisi'] ?></span><span class="sr-only">beğeni</span></button>
@@ -110,7 +115,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
 
   <aside class="space-y-6 lg:sticky lg:top-6 lg:self-start" aria-label="Gönderi bilgileri">
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 class="font-bold"><?= $makale ? 'Yazı bilgileri' : 'Konu bilgileri' ?></h2>
+      <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('info') ?></span><?= $makale ? 'Yazı bilgileri' : 'Konu bilgileri' ?></h2>
       <dl class="mt-4 space-y-3 text-sm">
         <div class="flex items-center justify-between gap-4"><dt class="text-muted"><?= $makale ? 'Yazar' : 'Başlatan' ?></dt><dd><a href="<?= h(uye_url($g['yazar'])) ?>" class="font-semibold hover:text-brand-600"><?= h(gorunen_ad($g['yazar'])) ?></a></dd></div>
         <div class="flex items-center justify-between gap-4"><dt class="text-muted"><?= $yanitEtiketi ?></dt><dd class="font-semibold"><?= number_format((int) $g['yanit_sayisi'], 0, ',', '.') ?></dd></div>
@@ -122,7 +127,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
     </section>
     <?php if (yetkili($u, 'sabitle') || yetkili($u, 'kilitle') || yetkili($u, 'one_cikar')) { ?>
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 class="flex items-center gap-2 font-bold"><?= ikon('shield-check', 'text-lg text-brand-600') ?>Moderasyon</h2>
+      <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('shield-check') ?></span>Moderasyon</h2>
       <div class="mt-4 grid grid-cols-1 gap-2">
         <?php foreach (['sabitle' => [$g['sabit'] ? 'Sabitlemeyi kaldır' : 'Sabitle', 'push-pin'], 'kilitle' => [$g['kilitli'] ? 'Yanıtlara aç' : 'Yanıtlara kapat', 'lock-simple'], 'one_cikar' => [$g['one_cikan'] ? 'Öne çıkarmayı kaldır' : 'Anasayfada öne çıkar', 'star']] as $eylem => [$ad, $ik]) { if (!yetkili($u, $eylem)) { continue; } ?>
         <form method="post" action="/gonderi/<?= (int) $g['id'] ?>/islem"><?= csrf_alani() ?><input type="hidden" name="eylem" value="<?= h($eylem) ?>"><button type="submit" class="btn btn-outline w-full justify-start"><?= ikon($ik) ?><?= h($ad) ?></button></form>
@@ -132,8 +137,8 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
     <?php } ?>
     <?php if ($benzerler) { ?>
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 class="font-bold">Benzer konular</h2>
-      <ul class="mt-4 space-y-4"><?php foreach ($benzerler as $b) { ?><li><a href="<?= h($b['url']) ?>" class="block text-sm font-semibold leading-snug hover:text-brand-600"><?= h($b['baslik']) ?></a><span class="text-xs text-muted"><?= sayi_kisa($b['yanit_sayisi']) ?> yanıt · <?= h(zaman_once($b['son_etkinlik'])) ?></span></li><?php } ?></ul>
+      <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('link-simple') ?></span>Benzer konular</h2>
+      <ul class="mt-4 space-y-4"><?php foreach ($benzerler as $b) { ?><li><a href="<?= h($b['url']) ?>" class="block text-sm font-semibold leading-snug hover:text-brand-600"><?= h($b['baslik']) ?></a><span class="text-[13px] text-muted sm:text-xs"><?= sayi_kisa($b['yanit_sayisi']) ?> yanıt · <?= h(zaman_once($b['son_etkinlik'])) ?></span></li><?php } ?></ul>
     </section>
     <?php } ?>
   </aside>

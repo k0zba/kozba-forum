@@ -77,6 +77,8 @@ Soru-cevap, tartışma, blog, rol bazlı yetkilendirme, REST API ve modern bir y
 |---|---|
 | <img src="docs/ekran/forumlar.webp" alt="Forum listesi"> | <img src="docs/ekran/blog-yazisi.webp" alt="Blog yazısı"> |
 
+<p align="center"><b>Yönetim paneli</b><br><img src="docs/ekran/yonetim.webp" alt="Yönetim paneli özet sayfası" width="100%"></p>
+
 ## 🧰 Gereksinimler
 
 | Bileşen | Sürüm |

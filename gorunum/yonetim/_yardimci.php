@@ -15,13 +15,13 @@ function y_rozet(string $durum): string
         'beklemede' => ['Onay bekliyor', 'bg-sky-500/10 text-sky-700 dark:text-sky-400'],
         'silindi' => ['Silindi', 'bg-rose-500/10 text-rose-700 dark:text-rose-400'],
     ][$durum] ?? [$durum, 'bg-surface-2 text-muted'];
-    return '<span class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-bold ' . $renk . '">' . h($ad) . '</span>';
+    return '<span class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ' . $renk . '"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>' . h($ad) . '</span>';
 }
 
 function y_rol(string $rol): string
 {
     $renk = rol_rozet_sinifi($rol) ?: 'bg-surface-2 text-muted';
-    return '<span class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-bold ' . $renk . '">' . h(rol_adi($rol)) . '</span>';
+    return '<span class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ' . $renk . '">' . h(rol_adi($rol)) . '</span>';
 }
 
 /** İşlem kaydı satırı: [ikon, açıklama] */

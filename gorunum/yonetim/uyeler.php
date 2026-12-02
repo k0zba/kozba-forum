@@ -16,7 +16,7 @@ $tumu = array_sum($sayilar);
   </form>
   <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
     <?php if ($liste) { ?>
-    <div class="hidden grid-cols-[minmax(0,2fr)_110px_150px_120px_120px] gap-4 border-b border-line bg-surface-2/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-muted lg:grid" aria-hidden="true"><span>Üye</span><span>Rol</span><span>Durum</span><span>Katkı</span><span>Son görülme</span></div>
+    <div class="hidden grid-cols-[minmax(0,2fr)_110px_150px_120px_120px] gap-4 border-b border-line bg-surface-2/60 px-5 py-3 text-[11px] font-bold uppercase tracking-[.12em] text-muted lg:grid" aria-hidden="true"><span>Üye</span><span>Rol</span><span>Durum</span><span>Katkı</span><span>Son görülme</span></div>
     <ul class="divide-y divide-line">
       <?php foreach ($liste as $p) { ?>
       <li class="relative grid grid-cols-1 gap-2 px-4 py-3.5 hover:bg-surface-2/50 sm:px-5 lg:grid-cols-[minmax(0,2fr)_110px_150px_120px_120px] lg:items-center lg:gap-4">

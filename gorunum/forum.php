@@ -12,7 +12,7 @@ $ek = $tur ? ['tur' => $tur] : [];
 <div class="container-site relative z-10 -mt-8 space-y-6">
   <?php if ($altlar) { ?>
   <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    <?php foreach ($altlar as $f) { ?><li class="group relative flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm transition-shadow hover:shadow-md"><span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl <?= renk_sinifi($f['renk'], 'ikon') ?>"><?= ikon($f['ikon'], 'text-2xl') ?></span><div class="min-w-0"><h2 class="font-bold"><a href="<?= h(kategori_url($f)) ?>" class="after:absolute after:inset-0 group-hover:text-brand-600"><?= h($f['ad']) ?></a></h2><p class="text-xs text-muted"><?= sayi_kisa($f['gonderi_sayisi']) ?> konu · <?= sayi_kisa($f['yanit_sayisi']) ?> yanıt</p></div></li><?php } ?>
+    <?php foreach ($altlar as $f) { ?><li class="group relative flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl <?= renk_sinifi($f['renk'], 'ikon') ?>"><?= ikon($f['ikon'], 'text-2xl') ?></span><div class="min-w-0"><h2 class="font-bold"><a href="<?= h(kategori_url($f)) ?>" class="after:absolute after:inset-0 group-hover:text-brand-600"><?= h($f['ad']) ?></a></h2><p class="text-xs text-muted"><?= sayi_kisa($f['gonderi_sayisi']) ?> konu · <?= sayi_kisa($f['yanit_sayisi']) ?> yanıt</p></div></li><?php } ?>
   </ul>
   <?php } ?>
   <section aria-label="Konular">

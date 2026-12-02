@@ -211,6 +211,9 @@
 .ph.ph-folder-simple-plus:before {
   content: "\e25e";
 }
+.ph.ph-folders:before {
+  content: "\e260";
+}
 .ph.ph-function:before {
   content: "\ebe4";
 }
@@ -252,6 +255,9 @@
 }
 .ph.ph-identification-badge:before {
   content: "\e6f6";
+}
+.ph.ph-identification-card:before {
+  content: "\e2c8";
 }
 .ph.ph-image:before {
   content: "\e2ca";

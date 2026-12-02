@@ -32,9 +32,9 @@ bant('Forumlar', [['Forumlar', null]], 'Sorularınızı ve tartışmalarınızı
   </div>
   <aside class="space-y-6" aria-label="Kenar çubuğu">
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 class="font-bold">Topluluk</h2>
+      <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('users-three') ?></span>Topluluk</h2>
       <dl class="mt-4 grid grid-cols-2 gap-3 text-center"><?php foreach ([['Üye', $istatistik['uye'] ?? 0], ['Konu', $istatistik['gonderi'] ?? 0], ['Yanıt', $istatistik['yanit'] ?? 0], ['Çözülen', $istatistik['cozulen'] ?? 0]] as [$ad, $d]) { ?><div class="rounded-xl bg-surface-2 py-3"><dt class="text-xs text-muted"><?= h($ad) ?></dt><dd class="text-lg font-extrabold"><?= sayi_kisa($d) ?></dd></div><?php } ?></dl>
     </section>
-    <?php if ($etiketler) { ?><section class="rounded-2xl border border-line bg-surface p-5 shadow-sm"><h2 class="font-bold">Popüler etiketler</h2><p class="mt-4 flex flex-wrap gap-2"><?php foreach ($etiketler as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted hover:bg-brand-50 hover:text-brand-600">#<?= h($e['ad']) ?></a><?php } ?></p></section><?php } ?>
+    <?php if ($etiketler) { ?><section class="rounded-2xl border border-line bg-surface p-5 shadow-sm"><h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('hash') ?></span>Popüler etiketler</h2><p class="mt-4 flex flex-wrap gap-2"><?php foreach ($etiketler as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="etiket-cip">#<?= h($e['ad']) ?></a><?php } ?></p></section><?php } ?>
   </aside>
 </div>

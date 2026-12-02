@@ -4,10 +4,10 @@ require_once __DIR__ . '/_yardimci.php';
 $st = $istatistik;
 $yonetici = yetki_var($u, 'uye_yonet');
 $kutular = [
-    ['users', 'Aktif üye', $st['uye'] ?? 0, '+' . ($st['uye_hafta'] ?? 0) . ' bu hafta', $yonetici ? '/yonetim/uyeler' : null],
-    ['chats-circle', 'Yayındaki gönderi', $st['gonderi'] ?? 0, '+' . ($st['gonderi_hafta'] ?? 0) . ' bu hafta', '/yonetim/gonderiler?durum=yayinda'],
-    ['arrow-bend-up-left', 'Yanıt', $st['yanit'] ?? 0, '+' . ($st['yanit_hafta'] ?? 0) . ' bu hafta', '/yonetim/yanitlar'],
-    ['seal-check', 'Çözülen soru', $st['cozulen'] ?? 0, ($st['tartisma'] ?? 0) . ' tartışmadan', '/yonetim/gonderiler?ozel=cozuldu'],
+    ['users', 'Aktif üye', $st['uye'] ?? 0, '+' . ($st['uye_hafta'] ?? 0) . ' bu hafta', $yonetici ? '/yonetim/uyeler' : null, 'bg-sky-500/10 text-sky-600 dark:text-sky-400', 'from-sky-500/10'],
+    ['chats-circle', 'Yayındaki gönderi', $st['gonderi'] ?? 0, '+' . ($st['gonderi_hafta'] ?? 0) . ' bu hafta', '/yonetim/gonderiler?durum=yayinda', 'bg-violet-500/10 text-violet-600 dark:text-violet-400', 'from-violet-500/10'],
+    ['arrow-bend-up-left', 'Yanıt', $st['yanit'] ?? 0, '+' . ($st['yanit_hafta'] ?? 0) . ' bu hafta', '/yonetim/yanitlar', 'bg-amber-500/10 text-amber-600 dark:text-amber-400', 'from-amber-500/10'],
+    ['seal-check', 'Çözülen soru', $st['cozulen'] ?? 0, ($st['tartisma'] ?? 0) . ' tartışmadan', '/yonetim/gonderiler?ozel=cozuldu', 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', 'from-emerald-500/10'],
 ];
 $dikkat = array_filter([
     $yonetici && $bekleyen_uye ? ['hourglass', $bekleyen_uye . ' üye e-posta doğrulaması bekliyor', '/yonetim/uyeler?durum=bekliyor', 'amber'] : null,
@@ -17,13 +17,17 @@ $dikkat = array_filter([
 ]);
 ?>
 <div class="space-y-6">
-  <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <?php foreach ($kutular as [$ik, $ad, $deger, $alt, $adres]) { ?>
-    <li class="relative rounded-2xl border border-line bg-surface p-5 shadow-sm <?= $adres ? 'transition-shadow hover:shadow-md' : '' ?>">
-      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><?= ikon($ik, 'text-xl') ?></span>
-      <p class="mt-3 text-3xl font-extrabold leading-none"><?= number_format((int) $deger, 0, ',', '.') ?></p>
-      <p class="mt-1.5 text-sm font-semibold"><?php if ($adres) { ?><a href="<?= h($adres) ?>" class="after:absolute after:inset-0"><?= h($ad) ?></a><?php } else { echo h($ad); } ?></p>
-      <p class="text-xs text-muted"><?= h($alt) ?></p>
+  <ul class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <?php foreach ($kutular as [$ik, $ad, $deger, $alt, $adres, $renk, $zemin]) { $artis = str_starts_with($alt, '+'); ?>
+    <li class="group relative overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5 <?= $adres ? 'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md' : '' ?>">
+      <span class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br <?= $zemin ?> to-transparent" aria-hidden="true"></span>
+      <div class="relative flex items-start justify-between gap-3">
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl <?= $renk ?>"><?= ikon($ik, 'text-[22px]') ?></span>
+        <span class="hidden items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold sm:inline-flex <?= $artis ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-surface-2 text-muted' ?>"><?php if ($artis) { echo ikon('trend-up', 'text-xs'); } ?><?= h($alt) ?></span>
+      </div>
+      <p class="relative mt-4 text-[26px] font-extrabold leading-none tracking-tight sm:text-[32px]"><?= number_format((int) $deger, 0, ',', '.') ?></p>
+      <p class="relative mt-1.5 flex items-center gap-1 text-sm font-semibold text-muted"><?php if ($adres) { ?><a href="<?= h($adres) ?>" class="after:absolute after:inset-0 group-hover:text-brand-600"><?= h($ad) ?></a><?= ikon('arrow-right', 'text-xs opacity-0 transition-opacity group-hover:opacity-100') ?><?php } else { echo h($ad); } ?></p>
+      <p class="relative mt-0.5 text-xs font-semibold <?= $artis ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted' ?> sm:hidden"><?= h($alt) ?></p>
     </li>
     <?php } ?>
   </ul>
@@ -38,7 +42,7 @@ $dikkat = array_filter([
   ?>
   <section class="rounded-2xl border border-line bg-surface shadow-sm" aria-labelledby="istatistikler">
     <div class="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <div><h2 id="istatistikler" class="font-bold">İstatistikler</h2><p class="text-xs text-muted"><?= h(y_gun_adi($gk['gunler'][0])) ?> – <?= h(y_gun_adi(end($gk['gunler']))) ?></p></div>
+      <div><h2 id="istatistikler" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('chart-line-up') ?></span>İstatistikler</h2><p class="pl-[2.625rem] text-xs text-muted"><?= h(y_gun_adi($gk['gunler'][0])) ?> – <?= h(y_gun_adi(end($gk['gunler']))) ?></p></div>
       <nav aria-label="Dönem" class="flex gap-1 rounded-xl bg-surface-2 p-1"><?php foreach ([7 => '7 gün', 30 => '30 gün', 90 => '90 gün'] as $gd => $gad) { ?><a href="/yonetim?gun=<?= $gd ?>" class="tab-btn inline-flex items-center"<?= $donem === $gd ? ' aria-current="page"' : '' ?>><?= $gad ?></a><?php } ?></nav>
     </div>
     <div class="grid grid-cols-1 gap-6 p-5 xl:grid-cols-2">
@@ -56,7 +60,7 @@ $dikkat = array_filter([
 
   <?php if ($dikkat) { ?>
   <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm" aria-labelledby="dikkat">
-    <h2 id="dikkat" class="font-bold">Dikkat isteyenler</h2>
+    <h2 id="dikkat" class="kutu-baslik"><span class="kutu-ikon bg-amber-500/10 text-amber-600 dark:text-amber-400"><?= ikon('warning-circle') ?></span>Dikkat isteyenler</h2>
     <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
       <?php foreach ($dikkat as [$ik, $metin, $adres, $renk]) { ?><li><a href="<?= h($adres) ?>" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-surface-2"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg <?= renk_sinifi($renk, 'ikon') ?>"><?= ikon($ik, 'text-lg') ?></span><span class="flex-1"><?= h($metin) ?></span><?= ikon('caret-right', 'text-muted') ?></a></li><?php } ?>
     </ul>
@@ -66,24 +70,24 @@ $dikkat = array_filter([
   <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
     <?php if ($yeni_uyeler) { ?>
     <section class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm" aria-labelledby="yeni-uyeler">
-      <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="yeni-uyeler" class="font-bold">Son kayıt olanlar</h2><a href="/yonetim/uyeler" class="text-sm font-semibold text-brand-600 hover:underline">Tümü</a></div>
+      <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="yeni-uyeler" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('user-plus') ?></span>Son kayıt olanlar</h2><a href="/yonetim/uyeler" class="text-sm font-semibold text-brand-600 hover:underline">Tümü</a></div>
       <ul class="divide-y divide-line">
         <?php foreach ($yeni_uyeler as $p) { ?><li><a href="/yonetim/uye/<?= (int) $p['id'] ?>" class="flex items-center gap-3 px-5 py-3 hover:bg-surface-2/60"><img src="<?= h(avatar_url($p)) ?>" alt="" width="36" height="36" class="h-9 w-9 rounded-full object-cover"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold"><?= h(gorunen_ad($p)) ?> <span class="font-normal text-muted">@<?= h($p['kadi']) ?></span></span><span class="block text-xs text-muted"><?= h(zaman_once($p['olusturma'])) ?></span></span><?= y_rozet($p['durum']) ?></a></li><?php } ?>
       </ul>
     </section>
     <?php } ?>
     <section class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm" aria-labelledby="son-gonderi">
-      <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="son-gonderi" class="font-bold">Son gönderiler</h2><a href="/yonetim/gonderiler" class="text-sm font-semibold text-brand-600 hover:underline">Tümü</a></div>
+      <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="son-gonderi" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('chats-circle') ?></span>Son gönderiler</h2><a href="/yonetim/gonderiler" class="text-sm font-semibold text-brand-600 hover:underline">Tümü</a></div>
       <ul class="divide-y divide-line">
-        <?php foreach ($son_gonderiler as $g) { ?><li class="flex items-center gap-3 px-5 py-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted"><?= ikon($g['tur'] === 'makale' ? 'article' : 'chat-circle', 'text-lg') ?></span><span class="min-w-0 flex-1"><a href="<?= h(gonderi_url($g)) ?>" class="block truncate text-sm font-semibold hover:text-brand-600"><?= h($g['baslik']) ?></a><span class="block text-xs text-muted">@<?= h($g['kadi']) ?> · <?= h($g['kategori_ad']) ?> · <?= h(zaman_once($g['olusturma'])) ?></span></span><?= y_rozet($g['durum']) ?></li><?php } ?>
+        <?php foreach ($son_gonderiler as $g) { ?><li class="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-2/50"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted"><?= ikon($g['tur'] === 'makale' ? 'article' : 'chat-circle', 'text-lg') ?></span><span class="min-w-0 flex-1"><a href="<?= h(gonderi_url($g)) ?>" class="block truncate text-sm font-semibold hover:text-brand-600"><?= h($g['baslik']) ?></a><span class="block text-xs text-muted">@<?= h($g['kadi']) ?> · <?= h($g['kategori_ad']) ?> · <?= h(zaman_once($g['olusturma'])) ?></span></span><?= y_rozet($g['durum']) ?></li><?php } ?>
       </ul>
     </section>
   </div>
 
   <?php if ($son_kayitlar) { ?>
   <section class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm" aria-labelledby="son-islem">
-    <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="son-islem" class="font-bold">Son yönetim işlemleri</h2><a href="/yonetim/kayitlar" class="text-sm font-semibold text-brand-600 hover:underline">Tümü</a></div>
-    <ul class="divide-y divide-line"><?php foreach ($son_kayitlar as $k) { [$ik, $ad] = y_kayit($k); ?><li class="flex items-start gap-3 px-5 py-3 text-sm"><?= ikon($ik, 'mt-0.5 text-lg text-muted') ?><span class="min-w-0 flex-1"><b><?= h($ad) ?></b> <span class="text-muted">— <?= h($k['ayrinti']) ?></span><span class="block text-xs text-muted">@<?= h($k['kadi'] ?? '?') ?> · <?= h(zaman_once($k['olusturma'])) ?></span></span></li><?php } ?></ul>
+    <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="son-islem" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('clock-counter-clockwise') ?></span>Son yönetim işlemleri</h2><a href="/yonetim/kayitlar" class="text-sm font-semibold text-brand-600 hover:underline">Tümü</a></div>
+    <ul class="divide-y divide-line"><?php foreach ($son_kayitlar as $k) { [$ik, $ad] = y_kayit($k); ?><li class="flex items-start gap-3 px-5 py-3 text-sm transition-colors hover:bg-surface-2/50"><?= ikon($ik, 'mt-0.5 text-lg text-muted') ?><span class="min-w-0 flex-1"><b><?= h($ad) ?></b> <span class="text-muted">— <?= h($k['ayrinti']) ?></span><span class="block text-xs text-muted">@<?= h($k['kadi'] ?? '?') ?> · <?= h(zaman_once($k['olusturma'])) ?></span></span></li><?php } ?></ul>
   </section>
   <?php } ?>
 
