@@ -1,0 +1,34 @@
+# Forum — nginx ek yönergeleri (Plesk: Alan adı > Apache & nginx ayarları > "Ek nginx yönergeleri"
+# ya da /var/www/vhosts/system/<alan>/conf/vhost_nginx.conf). Plesk'te nginx .php isteklerini doğrudan PHP-FPM'e
+# verdiği için .htaccess bu klasörlerdeki PHP dosyalarını korumaz; ^~ önek blokları regex konumlarından önce eşleşir.
+
+location ^~ /cekirdek/ { deny all; }
+location ^~ /denetleyici/ { deny all; }
+location ^~ /gorunum/ { deny all; }
+location ^~ /kurulum/ { deny all; }
+location ^~ /_gelistirme/ { deny all; }
+location ^~ /src/ { deny all; }
+location ^~ /licenses/ { deny all; }
+location = /ayar.php { deny all; }
+location = /ayar.ornek.php { deny all; }
+location = /tailwind.config.js { deny all; }
+
+# Yüklemeler: yalnızca görseller; PHP ve geliştirme postaları sunulmaz
+location ^~ /yuklemeler/ {
+    location ~ \.(php|phtml|phar)$ { deny all; }
+    location ^~ /yuklemeler/_posta/ { deny all; }
+    location ~* \.(webp|jpe?g|png|gif|svg)$ {
+        allow all;  # üst bloktaki "deny all" iç konumlara miras geçer; görseller için açıkça kaldırılır
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Content-Type-Options "nosniff";
+        try_files $uri =404;
+    }
+    deny all;
+}
+
+# Statik varlıklar: adreslerde ?v= sürümü olduğu için uzun önbellek
+location ^~ /assets/ {
+    location ~ \.php$ { deny all; }
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+}

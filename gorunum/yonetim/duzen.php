@@ -1,0 +1,94 @@
+<?php
+/**
+ * Yönetim paneli düzeni (siteden ayrı): masaüstünde sabit koyu kenar menü, mobilde açılır çekmece; üst çubukta sayfa başlığı,
+ * siteye dönüş ve hesap. Değişkenler: $icerik, $baslik, $u
+ */
+$u = aktif_kullanici();
+$yol = istek_yolu();
+$siteAd = (string) ayar('site.ad', 'Forum');
+$nonce = h($GLOBALS['CSP_NONCE']);
+$yonetici = yetki_var($u, 'ayar_yonet');
+$bekleyen = yetki_var($u, 'uye_yonet') ? (int) deger("SELECT COUNT(*) FROM kullanicilar WHERE durum = 'bekliyor'") : 0;
+$menu = [
+    ['/yonetim', 'gauge', 'Özet', true, 0],
+    ['/yonetim/uyeler', 'users', 'Üyeler', yetki_var($u, 'uye_yonet'), $bekleyen],
+    ['/yonetim/roller', 'identification-badge', 'Roller', yetki_var($u, 'rol_yonet'), 0],
+    ['/yonetim/gonderiler', 'chats-circle', 'Gönderiler', yetki_var($u, 'gonderi_yonet'), 0],
+    ['/yonetim/yanitlar', 'arrow-bend-up-left', 'Yanıtlar', yetki_var($u, 'yanit_yonet'), 0],
+    ['/yonetim/kategoriler', 'folder-simple', 'Kategoriler', yetki_var($u, 'kategori_yonet'), 0],
+    ['/yonetim/kayitlar', 'clock-counter-clockwise', 'İşlem kaydı', yetki_var($u, 'kayit_gor'), 0],
+    ['/yonetim/ayarlar', 'gear-six', 'Site ayarları', $yonetici, 0],
+];
+$aktifMi = fn(string $p) => $p === '/yonetim' ? $yol === '/yonetim' : str_starts_with($yol, $p) || ($p === '/yonetim/uyeler' && str_starts_with($yol, '/yonetim/uye/')) || ($p === '/yonetim/roller' && str_starts_with($yol, '/yonetim/rol/')) || ($p === '/yonetim/kategoriler' && str_starts_with($yol, '/yonetim/kategori/'));
+ob_start(); ?>
+<div class="flex h-16 shrink-0 items-center gap-2.5 px-5">
+  <img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="32" height="32" class="h-8 w-8">
+  <span class="min-w-0"><span class="block truncate text-sm font-extrabold text-white"><?= h($siteAd) ?></span><span class="block text-[11px] font-semibold uppercase tracking-wider text-white/50">Yönetim</span></span>
+</div>
+<nav class="flex-1 overflow-y-auto px-3 py-2" aria-label="Yönetim menüsü">
+  <ul class="space-y-0.5">
+    <?php foreach ($menu as [$p, $ik, $ad, $gorunur, $rozet]) { if (!$gorunur) { continue; } $aktif = $aktifMi($p); ?>
+    <li><a href="<?= h($p) ?>" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors <?= $aktif ? 'bg-white/10 text-white' : 'text-white/65 hover:bg-white/5 hover:text-white' ?>"<?= $aktif ? ' aria-current="page"' : '' ?>><?= ikon($ik, 'text-lg') ?><span class="flex-1"><?= h($ad) ?></span><?php if ($rozet) { ?><span class="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-slate-900" title="Doğrulama bekleyen üye"><?= $rozet ?></span><?php } ?></a></li>
+    <?php } ?>
+  </ul>
+</nav>
+<div class="border-t border-white/10 p-3">
+  <a href="/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/65 hover:bg-white/5 hover:text-white"><?= ikon('arrow-square-out', 'text-lg') ?>Siteye dön</a>
+</div>
+<?php $menuHtml = ob_get_clean(); ?><!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><?= h(($baslik ?? 'Yönetim') . ' · Yönetim · ' . $siteAd) ?></title>
+  <meta name="robots" content="noindex, nofollow">
+  <script nonce="<?= $nonce ?>">try{var t=localStorage.getItem('forumly-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <meta name="theme-color" content="#09182c">
+  <link rel="icon" href="<?= h(varlik('assets/img/favicon.svg')) ?>" type="image/svg+xml">
+  <link rel="stylesheet" href="<?= h(varlik('assets/css/phosphor.css')) ?>">
+  <link rel="stylesheet" href="<?= h(varlik('assets/css/style.css')) ?>">
+  <script src="<?= h(varlik('assets/js/main.js')) ?>" defer></script>
+  <script src="<?= h(varlik('assets/js/forum.js')) ?>" defer></script>
+  <script src="<?= h(varlik('assets/js/yonetim.js')) ?>" defer></script>
+</head>
+<body data-auth="member" class="bg-page">
+<a href="#main" class="sr-only z-[100] rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">İçeriğe atla</a>
+<aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-foot lg:flex"><?= $menuHtml ?></aside>
+
+<div id="drawer" class="fixed inset-0 z-50 lg:hidden" hidden>
+  <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" data-drawer-close></div>
+  <div class="absolute inset-y-0 left-0 flex w-[82%] max-w-xs -translate-x-full flex-col bg-foot shadow-pop transition-transform duration-200 data-[open=true]:translate-x-0" role="dialog" aria-modal="true" aria-label="Yönetim menüsü" data-drawer-panel>
+    <button type="button" class="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white" data-drawer-close aria-label="Menüyü kapat"><?= ikon('x', 'text-xl') ?></button>
+    <?= $menuHtml ?>
+  </div>
+</div>
+
+<div class="lg:pl-64">
+  <header class="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+    <div class="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <button type="button" class="icon-btn lg:hidden" data-drawer-open="#drawer" aria-label="Menüyü aç" aria-expanded="false" aria-controls="drawer"><?= ikon('list', 'text-2xl') ?></button>
+      <h1 class="min-w-0 flex-1 truncate text-lg font-extrabold tracking-tight"><?= h($baslik ?? 'Yönetim') ?></h1>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Temayı değiştir"><?= ikon('moon', 'text-xl dark:hidden') ?><?= ikon('sun', 'hidden text-xl dark:inline') ?></button>
+      <div class="relative" data-dropdown>
+        <button type="button" class="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-surface-2" aria-haspopup="true" aria-expanded="false" aria-controls="dd-yonetici" data-dropdown-toggle><img src="<?= h(avatar_url($u)) ?>" alt="" width="36" height="36" class="h-9 w-9 rounded-full object-cover"><span class="hidden text-sm font-semibold sm:inline"><?= h(gorunen_ad($u)) ?></span><?= ikon('caret-down', 'hidden text-sm text-muted sm:inline') ?></button>
+        <div id="dd-yonetici" class="dropdown-panel right-0 top-full mt-2 w-56 p-1.5 text-ink" hidden>
+          <p class="px-3 py-2 text-xs text-muted">@<?= h($u['kadi']) ?> · <?= h(rol_adi($u['rol'])) ?></p>
+          <a href="<?= h(uye_url($u)) ?>" class="menu-item"><?= ikon('user', 'text-base text-muted') ?>Profilim</a>
+          <a href="/" class="menu-item"><?= ikon('arrow-square-out', 'text-base text-muted') ?>Siteye dön</a>
+          <form method="post" action="/cikis"><?= csrf_alani() ?><button type="submit" class="menu-item text-rose-700 dark:text-rose-400"><?= ikon('sign-out', 'text-base') ?>Çıkış yap</button></form>
+        </div>
+      </div>
+    </div>
+  </header>
+  <?php if (bakim_acik()) { ?><div class="flex flex-wrap items-center gap-x-3 gap-y-1 bg-slate-900 px-4 py-2 text-sm text-white sm:px-6 lg:px-8"><?= ikon('wrench', 'text-lg text-amber-300') ?><p class="flex-1"><b>Bakım modu açık.</b> Ziyaretçiler ve üyeler bakım sayfasını görüyor.</p><?php if ($yonetici) { ?><a href="/yonetim/ayarlar#bakim" class="font-semibold text-amber-300 hover:underline">Kapat</a><?php } ?></div><?php } ?>
+  <?php $flaslar = flaslar(); if ($flaslar) { ?>
+  <div class="space-y-2 px-4 pt-5 sm:px-6 lg:px-8" role="status">
+    <?php foreach ($flaslar as $fi => $f) { $renk = ['basari' => 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100', 'hata' => 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-100'][$f['tur']] ?? 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100'; ?>
+    <div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium <?= $renk ?>" id="flas-<?= $fi ?>"><?= ikon($f['tur'] === 'basari' ? 'check-circle' : ($f['tur'] === 'hata' ? 'warning-circle' : 'info'), 'mt-0.5 shrink-0 text-lg') ?><span class="flex-1"><?= h($f['mesaj']) ?></span><button type="button" class="opacity-70 hover:opacity-100" data-dismiss="#flas-<?= $fi ?>" aria-label="Kapat"><?= ikon('x') ?></button></div>
+    <?php } ?>
+  </div>
+  <?php } ?>
+  <main id="main" class="px-4 py-6 pb-16 sm:px-6 lg:px-8"><?= $icerik ?></main>
+</div>
+</body>
+</html>

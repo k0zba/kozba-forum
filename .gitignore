@@ -1,0 +1,17 @@
+# Yapılandırma (veritabanı ve e-posta şifreleri)
+ayar.php
+
+# Kullanıcı yüklemeleri ve geliştirme e-postaları
+yuklemeler/*
+!yuklemeler/.htaccess
+!yuklemeler/*/
+yuklemeler/*/*
+!yuklemeler/*/.gitkeep
+
+# Araçlar
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

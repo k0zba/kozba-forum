@@ -1,0 +1,522 @@
+@font-face {
+  font-family: "Phosphor";
+  src: url("../fonts/phosphor.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.ph {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: "Phosphor" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Enable Ligatures ================ */
+  letter-spacing: 0;
+  -webkit-font-feature-settings: "liga";
+  -moz-font-feature-settings: "liga=1";
+  -moz-font-feature-settings: "liga";
+  -ms-font-feature-settings: "liga" 1;
+  font-feature-settings: "liga";
+  -webkit-font-variant-ligatures: discretionary-ligatures;
+  font-variant-ligatures: discretionary-ligatures;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ph.ph-airplane:before {
+  content: "\e002";
+}
+.ph.ph-arrow-bend-up-left:before {
+  content: "\e024";
+}
+.ph.ph-arrow-counter-clockwise:before {
+  content: "\e038";
+}
+.ph.ph-arrow-down:before {
+  content: "\e03e";
+}
+.ph.ph-arrow-left:before {
+  content: "\e058";
+}
+.ph.ph-arrow-right:before {
+  content: "\e06c";
+}
+.ph.ph-arrow-square-out:before {
+  content: "\e5de";
+}
+.ph.ph-arrow-up:before {
+  content: "\e08e";
+}
+.ph.ph-arrow-up-right:before {
+  content: "\e092";
+}
+.ph.ph-arrows-down-up:before {
+  content: "\e098";
+}
+.ph.ph-arrows-left-right:before {
+  content: "\e0a0";
+}
+.ph.ph-article:before {
+  content: "\e0a8";
+}
+.ph.ph-at:before {
+  content: "\e0ac";
+}
+.ph.ph-atom:before {
+  content: "\e5e4";
+}
+.ph.ph-bell:before {
+  content: "\e0ce";
+}
+.ph.ph-bell-ringing:before {
+  content: "\e5e8";
+}
+.ph.ph-book-open:before {
+  content: "\e0e6";
+}
+.ph.ph-briefcase:before {
+  content: "\e0ee";
+}
+.ph.ph-browser:before {
+  content: "\e0f4";
+}
+.ph.ph-bug:before {
+  content: "\e5f4";
+}
+.ph.ph-calendar:before {
+  content: "\e108";
+}
+.ph.ph-calendar-blank:before {
+  content: "\e10a";
+}
+.ph.ph-camera:before {
+  content: "\e10e";
+}
+.ph.ph-car:before {
+  content: "\e112";
+}
+.ph.ph-caret-down:before {
+  content: "\e136";
+}
+.ph.ph-caret-left:before {
+  content: "\e138";
+}
+.ph.ph-caret-right:before {
+  content: "\e13a";
+}
+.ph.ph-chart-line-up:before {
+  content: "\e156";
+}
+.ph.ph-chat-centered-text:before {
+  content: "\e166";
+}
+.ph.ph-chat-circle:before {
+  content: "\e168";
+}
+.ph.ph-chat-circle-dots:before {
+  content: "\e16c";
+}
+.ph.ph-chats-circle:before {
+  content: "\e17e";
+}
+.ph.ph-check:before {
+  content: "\e182";
+}
+.ph.ph-check-circle:before {
+  content: "\e184";
+}
+.ph.ph-checks:before {
+  content: "\e53a";
+}
+.ph.ph-circle:before {
+  content: "\e18a";
+}
+.ph.ph-clock:before {
+  content: "\e19a";
+}
+.ph.ph-clock-counter-clockwise:before {
+  content: "\e1a0";
+}
+.ph.ph-cloud:before {
+  content: "\e1aa";
+}
+.ph.ph-code:before {
+  content: "\e1bc";
+}
+.ph.ph-coffee:before {
+  content: "\e1c2";
+}
+.ph.ph-confetti:before {
+  content: "\e81a";
+}
+.ph.ph-copy:before {
+  content: "\e1ca";
+}
+.ph.ph-cpu:before {
+  content: "\e610";
+}
+.ph.ph-crown-simple:before {
+  content: "\e616";
+}
+.ph.ph-database:before {
+  content: "\e1de";
+}
+.ph.ph-device-mobile:before {
+  content: "\e1e0";
+}
+.ph.ph-dna:before {
+  content: "\e924";
+}
+.ph.ph-drop:before {
+  content: "\e210";
+}
+.ph.ph-envelope-simple:before {
+  content: "\e218";
+}
+.ph.ph-envelope-simple-open:before {
+  content: "\e21a";
+}
+.ph.ph-eye:before {
+  content: "\e220";
+}
+.ph.ph-eye-slash:before {
+  content: "\e224";
+}
+.ph.ph-file:before {
+  content: "\e230";
+}
+.ph.ph-film-strip:before {
+  content: "\e792";
+}
+.ph.ph-fire:before {
+  content: "\e242";
+}
+.ph.ph-flag:before {
+  content: "\e244";
+}
+.ph.ph-floppy-disk:before {
+  content: "\e248";
+}
+.ph.ph-folder-simple:before {
+  content: "\e25a";
+}
+.ph.ph-folder-simple-plus:before {
+  content: "\e25e";
+}
+.ph.ph-function:before {
+  content: "\ebe4";
+}
+.ph.ph-funnel:before {
+  content: "\e266";
+}
+.ph.ph-game-controller:before {
+  content: "\e26e";
+}
+.ph.ph-gauge:before {
+  content: "\e628";
+}
+.ph.ph-gear-six:before {
+  content: "\e272";
+}
+.ph.ph-globe:before {
+  content: "\e288";
+}
+.ph.ph-graduation-cap:before {
+  content: "\e62c";
+}
+.ph.ph-hand-heart:before {
+  content: "\e810";
+}
+.ph.ph-hand-waving:before {
+  content: "\e580";
+}
+.ph.ph-hash:before {
+  content: "\e2a2";
+}
+.ph.ph-heart:before {
+  content: "\e2a8";
+}
+.ph.ph-hourglass:before {
+  content: "\e2b2";
+}
+.ph.ph-house:before {
+  content: "\e2c2";
+}
+.ph.ph-identification-badge:before {
+  content: "\e6f6";
+}
+.ph.ph-image:before {
+  content: "\e2ca";
+}
+.ph.ph-image-square:before {
+  content: "\e2cc";
+}
+.ph.ph-info:before {
+  content: "\e2ce";
+}
+.ph.ph-key:before {
+  content: "\e2d6";
+}
+.ph.ph-leaf:before {
+  content: "\e2da";
+}
+.ph.ph-lifebuoy:before {
+  content: "\e63a";
+}
+.ph.ph-lightbulb:before {
+  content: "\e2dc";
+}
+.ph.ph-link-simple:before {
+  content: "\e2e6";
+}
+.ph.ph-list:before {
+  content: "\e2f0";
+}
+.ph.ph-list-bullets:before {
+  content: "\e2f2";
+}
+.ph.ph-list-numbers:before {
+  content: "\e2f6";
+}
+.ph.ph-lock-key:before {
+  content: "\e2fe";
+}
+.ph.ph-lock-key-open:before {
+  content: "\e300";
+}
+.ph.ph-lock-simple:before {
+  content: "\e308";
+}
+.ph.ph-magic-wand:before {
+  content: "\e6b6";
+}
+.ph.ph-magnifying-glass:before {
+  content: "\e30c";
+}
+.ph.ph-map-pin:before {
+  content: "\e316";
+}
+.ph.ph-megaphone:before {
+  content: "\e324";
+}
+.ph.ph-megaphone-simple:before {
+  content: "\e642";
+}
+.ph.ph-microphone:before {
+  content: "\e326";
+}
+.ph.ph-minus:before {
+  content: "\e32a";
+}
+.ph.ph-moon:before {
+  content: "\e330";
+}
+.ph.ph-music-notes:before {
+  content: "\e340";
+}
+.ph.ph-newspaper:before {
+  content: "\e344";
+}
+.ph.ph-note-blank:before {
+  content: "\e34a";
+}
+.ph.ph-note-pencil:before {
+  content: "\e34c";
+}
+.ph.ph-orange:before {
+  content: "\ee40";
+}
+.ph.ph-paint-brush:before {
+  content: "\e6f0";
+}
+.ph.ph-palette:before {
+  content: "\e6c8";
+}
+.ph.ph-paper-plane-tilt:before {
+  content: "\e398";
+}
+.ph.ph-password:before {
+  content: "\e752";
+}
+.ph.ph-path:before {
+  content: "\e39c";
+}
+.ph.ph-paw-print:before {
+  content: "\e648";
+}
+.ph.ph-pen-nib:before {
+  content: "\e3ac";
+}
+.ph.ph-pencil-simple:before {
+  content: "\e3b4";
+}
+.ph.ph-pencil-simple-line:before {
+  content: "\ebc6";
+}
+.ph.ph-plus:before {
+  content: "\e3d4";
+}
+.ph.ph-presentation:before {
+  content: "\e654";
+}
+.ph.ph-prohibit:before {
+  content: "\e3de";
+}
+.ph.ph-push-pin:before {
+  content: "\e3e2";
+}
+.ph.ph-question:before {
+  content: "\e3e8";
+}
+.ph.ph-quotes:before {
+  content: "\e660";
+}
+.ph.ph-radio:before {
+  content: "\e77e";
+}
+.ph.ph-robot:before {
+  content: "\e762";
+}
+.ph.ph-rocket-launch:before {
+  content: "\e3fe";
+}
+.ph.ph-scroll:before {
+  content: "\eb7a";
+}
+.ph.ph-seal-check:before {
+  content: "\e606";
+}
+.ph.ph-share-network:before {
+  content: "\e408";
+}
+.ph.ph-shield-check:before {
+  content: "\e40c";
+}
+.ph.ph-shield-star:before {
+  content: "\ec34";
+}
+.ph.ph-shopping-cart:before {
+  content: "\e41e";
+}
+.ph.ph-sign-in:before {
+  content: "\e428";
+}
+.ph.ph-sign-out:before {
+  content: "\e42a";
+}
+.ph.ph-sliders-horizontal:before {
+  content: "\e434";
+}
+.ph.ph-soccer-ball:before {
+  content: "\e716";
+}
+.ph.ph-sparkle:before {
+  content: "\e6a2";
+}
+.ph.ph-speedometer:before {
+  content: "\ee74";
+}
+.ph.ph-squares-four:before {
+  content: "\e464";
+}
+.ph.ph-star:before {
+  content: "\e46a";
+}
+.ph.ph-storefront:before {
+  content: "\e470";
+}
+.ph.ph-sun:before {
+  content: "\e472";
+}
+.ph.ph-table:before {
+  content: "\e476";
+}
+.ph.ph-tag-simple:before {
+  content: "\e47a";
+}
+.ph.ph-target:before {
+  content: "\e47c";
+}
+.ph.ph-terminal-window:before {
+  content: "\eae8";
+}
+.ph.ph-text-aa:before {
+  content: "\e6ee";
+}
+.ph.ph-text-align-left:before {
+  content: "\e484";
+}
+.ph.ph-text-b:before {
+  content: "\e5be";
+}
+.ph.ph-text-h:before {
+  content: "\e6ba";
+}
+.ph.ph-text-italic:before {
+  content: "\e5c0";
+}
+.ph.ph-thumbs-up:before {
+  content: "\e48e";
+}
+.ph.ph-translate:before {
+  content: "\e4a2";
+}
+.ph.ph-trash:before {
+  content: "\e4a6";
+}
+.ph.ph-trash-simple:before {
+  content: "\e4a8";
+}
+.ph.ph-trend-up:before {
+  content: "\e4ae";
+}
+.ph.ph-trophy:before {
+  content: "\e67e";
+}
+.ph.ph-user:before {
+  content: "\e4c2";
+}
+.ph.ph-user-circle:before {
+  content: "\e4c4";
+}
+.ph.ph-user-gear:before {
+  content: "\e4cc";
+}
+.ph.ph-user-minus:before {
+  content: "\e4ce";
+}
+.ph.ph-user-plus:before {
+  content: "\e4d0";
+}
+.ph.ph-users:before {
+  content: "\e4d6";
+}
+.ph.ph-users-three:before {
+  content: "\e68e";
+}
+.ph.ph-wallet:before {
+  content: "\e68a";
+}
+.ph.ph-warning:before {
+  content: "\e4e0";
+}
+.ph.ph-warning-circle:before {
+  content: "\e4e2";
+}
+.ph.ph-wrench:before {
+  content: "\e5d4";
+}
+.ph.ph-x:before {
+  content: "\e4f6";
+}
+.ph.ph-x-circle:before {
+  content: "\e4f8";
+}

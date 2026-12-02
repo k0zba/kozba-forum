@@ -1,0 +1,713 @@
+<?php
+/**
+ * Yönetim paneli: özet, üye yönetimi (rol, durum, oturum ve uygulama parolası iptali, içerik temizliği),
+ * gönderi yönetimi (filtre, toplu işlem, sil / geri al / kalıcı sil, taşı, sabitle / kilitle / öne çıkar, yayınla),
+ * yanıt yönetimi, roller (izin düzenleyici) ve işlem kaydı. Her bölüm bir role bağlı izinle açılır (cekirdek/roller.php).
+ * Her değişiklik yonetim_kayitlari tablosuna yazılır.
+ */
+declare(strict_types=1);
+
+const YONETIM_SAYFA = 25;
+
+/** Toplu formdaki seçim: satır düğmesi (tek=eylem:id) ya da işaretli kutular (ids[]) + eylem */
+function yonetim_secim(): array
+{
+    if (preg_match('/^([a-z_]+):(\d+)$/', girdi('tek'), $m)) {
+        return [$m[1], [(int) $m[2]]];
+    }
+    return [girdi('eylem'), array_slice(array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['ids'] ?? []))))), 0, 200)];
+}
+
+/** Panel erişimi: her bölüm bir izne bağlıdır (panel, gonderi_yonet, uye_yonet, …; rol_yonet yalnızca Yönetici) */
+function yonetim_erisim(string $izin = 'panel'): array
+{
+    $u = giris_gerekli();
+    if (!yetki_var($u, 'panel')) {
+        erisim_yok('Rolünüzün yönetim paneline giriş izni yok.');
+    }
+    if (!yetki_var($u, $izin)) {
+        erisim_yok($izin === 'rol_yonet' ? 'Rolleri yalnızca Yönetici rolündeki üyeler düzenleyebilir.' : 'Rolünüzün bu bölüm için izni yok.');
+    }
+    return $u;
+}
+
+function yonetim_sayfa(string $gorunum, array $veri): never
+{
+    header('Cache-Control: no-store');
+    sayfa('yonetim/' . $gorunum, $veri + ['duzen' => 'yonetim/duzen', 'robots' => 'noindex']);
+}
+
+/** Liste sayfalarında filtreleri koruyarak geri dön */
+function yonetim_donus(string $varsayilan): never
+{
+    yonlendir(guvenli_donus(girdi('donus'), $varsayilan));
+}
+
+/* ---------- Özet ---------- */
+
+function yonetim_ozet(): void
+{
+    $u = yonetim_erisim('panel');
+    $donem = in_array((int) girdi('gun'), [7, 30, 90], true) ? (int) girdi('gun') : 30;
+    yonetim_sayfa('ozet', [
+        'baslik' => 'Özet', 'u' => $u, 'istatistik' => istatistikler(),
+        'donem' => $donem, 'grafik' => gunluk_istatistik($donem),
+        'sunucu' => yetki_var($u, 'ayar_yonet') ? sunucu_raporu() : [],
+        'bekleyen_uye' => (int) deger("SELECT COUNT(*) FROM kullanicilar WHERE durum = 'bekliyor'"),
+        'askida_uye' => (int) deger("SELECT COUNT(*) FROM kullanicilar WHERE durum = 'askida'"),
+        'taslak' => (int) deger("SELECT COUNT(*) FROM gonderiler WHERE durum IN ('taslak', 'beklemede')"),
+        'silinen' => (int) deger("SELECT COUNT(*) FROM gonderiler WHERE durum = 'silindi'"),
+        'yeni_uyeler' => yetki_var($u, 'uye_yonet') ? hepsi('SELECT * FROM kullanicilar ORDER BY id DESC LIMIT 6') : [],
+        'son_gonderiler' => hepsi("SELECT g.id, g.slug, g.tur, g.baslik, g.durum, g.olusturma, u.kadi, u.ad, k.ad AS kategori_ad FROM gonderiler g JOIN kullanicilar u ON u.id = g.kullanici_id JOIN kategoriler k ON k.id = g.kategori_id ORDER BY g.id DESC LIMIT 6"),
+        'son_kayitlar' => yetki_var($u, 'kayit_gor') ? hepsi('SELECT y.*, u.kadi FROM yonetim_kayitlari y LEFT JOIN kullanicilar u ON u.id = y.kullanici_id ORDER BY y.id DESC LIMIT 8') : [],
+    ]);
+}
+
+/* ---------- Üyeler ---------- */
+
+function yonetim_uyeler(): void
+{
+    $u = yonetim_erisim('uye_yonet');
+    $q = mb_substr(girdi('q'), 0, 80);
+    $rol = array_key_exists(girdi('rol'), roller()) ? girdi('rol') : '';
+    $durum = in_array(girdi('durum'), ['aktif', 'bekliyor', 'askida'], true) ? girdi('durum') : '';
+    $sirala = girdi('sirala', 'yeni');
+    $siralama = match ($sirala) { 'eski' => 'id ASC', 'itibar' => 'itibar DESC, id DESC', 'aktif' => 'son_gorulme IS NULL, son_gorulme DESC', 'ad' => 'kadi', default => 'id DESC' };
+    $kosul = ['1 = 1'];
+    $p = [];
+    if ($q !== '') {
+        $kosul[] = '(kadi LIKE ? OR ad LIKE ? OR eposta LIKE ?)';
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+        array_push($p, $like, $like, $like);
+    }
+    if ($rol !== '') {
+        $kosul[] = 'rol = ?';
+        $p[] = $rol;
+    }
+    if ($durum !== '') {
+        $kosul[] = 'durum = ?';
+        $p[] = $durum;
+    }
+    $w = implode(' AND ', $kosul);
+    $sayfa = sayfa_no();
+    $toplam = (int) deger("SELECT COUNT(*) FROM kullanicilar WHERE $w", $p);
+    $liste = hepsi("SELECT * FROM kullanicilar WHERE $w ORDER BY $siralama LIMIT " . YONETIM_SAYFA . ' OFFSET ' . (($sayfa - 1) * YONETIM_SAYFA), $p);
+    $sayilar = array_column(hepsi('SELECT durum, COUNT(*) n FROM kullanicilar GROUP BY durum'), 'n', 'durum');
+    yonetim_sayfa('uyeler', ['baslik' => 'Üyeler', 'u' => $u, 'liste' => $liste, 'toplam' => $toplam, 'sayfa' => $sayfa, 'q' => $q, 'rol' => $rol, 'durum' => $durum, 'sirala' => $sirala, 'sayilar' => $sayilar]);
+}
+
+function yonetim_uye(string $id): void
+{
+    $u = yonetim_erisim('uye_yonet');
+    $p = kullanici((int) $id) ?? bulunamadi('Üye bulunamadı.');
+    $kendisi = (int) $p['id'] === (int) $u['id'];
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        $eylem = girdi('eylem');
+        if ($eylem === 'kaydet') {
+            $rol = array_key_exists(girdi('rol'), roller()) ? girdi('rol') : $p['rol'];
+            $durum = in_array(girdi('durum'), ['aktif', 'bekliyor', 'askida'], true) ? girdi('durum') : $p['durum'];
+            $sonYonetici = $p['rol'] === 'yonetici' && $p['durum'] === 'aktif' && yonetici_sayisi() <= 1;
+            $benYonetici = $u['rol'] === 'yonetici';
+            if ($kendisi && ($rol !== $p['rol'] || $durum !== $p['durum'])) {
+                $hatalar['genel'] = 'Kendi rolünüzü ya da hesap durumunuzu değiştiremezsiniz.';
+            } elseif (!$benYonetici && ($rol !== $p['rol'] || $durum !== $p['durum']) && ($p['rol'] === 'yonetici' || $rol === 'yonetici')) {
+                $hatalar['genel'] = 'Yönetici rolünü yalnızca yöneticiler verebilir ya da kaldırabilir.';
+            } elseif ($sonYonetici && ($rol !== 'yonetici' || $durum !== 'aktif')) {
+                $hatalar['genel'] = 'Sitede en az bir etkin yönetici kalmalı.';
+            }
+            $ad = mb_substr(girdi('ad'), 0, 80);
+            $unvan = mb_substr(girdi('unvan'), 0, 80);
+            if (!$hatalar) {
+                $degisen = [];
+                foreach (['rol' => $rol, 'durum' => $durum, 'ad' => $ad, 'unvan' => $unvan] as $alan => $deger) {
+                    if ((string) $p[$alan] !== $deger) {
+                        $degisen[] = $alan . ': ' . ($p[$alan] === '' ? '—' : $p[$alan]) . ' → ' . ($deger === '' ? '—' : $deger);
+                    }
+                }
+                $veri = ['rol' => $rol, 'durum' => $durum, 'ad' => $ad, 'unvan' => $unvan];
+                if ($durum === 'aktif' && !$p['eposta_dogrulandi'] && $p['durum'] === 'bekliyor') {
+                    $veri['eposta_dogrulandi'] = date('Y-m-d H:i:s'); // yönetici onayı doğrulama yerine geçer
+                }
+                guncelle('kullanicilar', (int) $p['id'], $veri);
+                if ($durum === 'askida' && $p['durum'] !== 'askida') {
+                    diger_oturumlari_kapat((int) $p['id']);
+                }
+                if ($degisen) {
+                    yonetim_kaydet($u, 'uye_guncelle', 'kullanici', (int) $p['id'], '@' . $p['kadi'] . ' — ' . implode('; ', $degisen));
+                }
+                flas('basari', 'Üye bilgileri kaydedildi.');
+                yonlendir(url('/yonetim/uye/' . $p['id']));
+            }
+        } elseif ($eylem === 'oturumlari_kapat') {
+            diger_oturumlari_kapat((int) $p['id']);
+            yonetim_kaydet($u, 'oturum_kapat', 'kullanici', (int) $p['id'], '@' . $p['kadi'] . ' tüm oturumları kapatıldı');
+            flas('basari', 'Üyenin tüm oturumları kapatıldı.');
+            yonlendir(url('/yonetim/uye/' . $p['id']));
+        } elseif ($eylem === 'parolalari_iptal') {
+            $n = sorgu('DELETE FROM uygulama_parolalari WHERE kullanici_id = ?', [$p['id']])->rowCount();
+            yonetim_kaydet($u, 'parola_iptal', 'kullanici', (int) $p['id'], '@' . $p['kadi'] . " — $n uygulama parolası iptal edildi");
+            flas('basari', "$n uygulama parolası iptal edildi.");
+            yonlendir(url('/yonetim/uye/' . $p['id']));
+        } elseif ($eylem === 'icerikleri_gizle') {
+            if ($kendisi) {
+                erisim_yok();
+            }
+            $kategoriler = array_column(hepsi("SELECT DISTINCT kategori_id FROM gonderiler WHERE kullanici_id = ? AND durum = 'yayinda'", [$p['id']]), 'kategori_id');
+            $gonderiIdleri = array_column(hepsi("SELECT DISTINCT gonderi_id FROM yanitlar WHERE kullanici_id = ? AND durum = 'yayinda'", [$p['id']]), 'gonderi_id');
+            $ng = sorgu("UPDATE gonderiler SET durum = 'silindi' WHERE kullanici_id = ? AND durum = 'yayinda'", [$p['id']])->rowCount();
+            $ny = sorgu("UPDATE yanitlar SET durum = 'silindi' WHERE kullanici_id = ? AND durum = 'yayinda'", [$p['id']])->rowCount();
+            foreach ($gonderiIdleri as $gid) {
+                sorgu("UPDATE gonderiler SET yanit_sayisi = (SELECT COUNT(*) FROM yanitlar WHERE gonderi_id = ? AND durum = 'yayinda'), son_yanit_id = (SELECT MAX(id) FROM yanitlar WHERE gonderi_id = ? AND durum = 'yayinda') WHERE id = ?", [$gid, $gid, $gid]);
+                $kategoriler[] = deger('SELECT kategori_id FROM gonderiler WHERE id = ?', [$gid]);
+            }
+            kullanici_sayaclarini_yenile((int) $p['id']);
+            etiket_sayaclarini_yenile();
+            foreach (array_unique(array_map('intval', $kategoriler)) as $k) {
+                kategori_sayaclarini_yenile($k);
+            }
+            yonetim_kaydet($u, 'icerik_gizle', 'kullanici', (int) $p['id'], '@' . $p['kadi'] . " — $ng gönderi, $ny yanıt gizlendi");
+            flas('basari', "$ng gönderi ve $ny yanıt gizlendi. Gönderiler bölümünden tek tek geri alabilirsiniz.");
+            yonlendir(url('/yonetim/uye/' . $p['id']));
+        }
+    }
+    $parolalar = hepsi('SELECT id, ad, on_ek, olusturma, son_kullanim, son_ip FROM uygulama_parolalari WHERE kullanici_id = ? ORDER BY id DESC', [$p['id']]);
+    $gonderiler = hepsi("SELECT g.id, g.slug, g.tur, g.baslik, g.durum, g.olusturma, g.yanit_sayisi FROM gonderiler g WHERE g.kullanici_id = ? ORDER BY g.id DESC LIMIT 10", [$p['id']]);
+    $kayitlar = hepsi("SELECT y.*, u.kadi FROM yonetim_kayitlari y LEFT JOIN kullanicilar u ON u.id = y.kullanici_id WHERE y.hedef_tur = 'kullanici' AND y.hedef_id = ? ORDER BY y.id DESC LIMIT 10", [$p['id']]);
+    $sayilar = tek("SELECT (SELECT COUNT(*) FROM gonderiler WHERE kullanici_id = ? AND durum = 'silindi') AS silinen_gonderi, (SELECT COUNT(*) FROM yanitlar WHERE kullanici_id = ? AND durum = 'silindi') AS silinen_yanit", [$p['id'], $p['id']]);
+    yonetim_sayfa('uye', ['baslik' => '@' . $p['kadi'], 'u' => $u, 'p' => $p, 'kendisi' => $kendisi, 'hatalar' => $hatalar, 'parolalar' => $parolalar, 'gonderiler' => $gonderiler, 'kayitlar' => $kayitlar, 'sayilar' => $sayilar]);
+}
+
+/* ---------- Gönderiler ---------- */
+
+function yonetim_gonderiler(): void
+{
+    $u = yonetim_erisim('gonderi_yonet');
+    $q = mb_substr(girdi('q'), 0, 100);
+    $tur = in_array(girdi('tur'), ['tartisma', 'makale'], true) ? girdi('tur') : '';
+    $durum = in_array(girdi('durum'), ['yayinda', 'taslak', 'beklemede', 'silindi'], true) ? girdi('durum') : '';
+    $kategori = (int) girdi('kategori');
+    $ozel = in_array(girdi('ozel'), ['sabit', 'kilitli', 'one_cikan', 'cozuldu', 'yanitsiz'], true) ? girdi('ozel') : '';
+    $kosul = ['1 = 1'];
+    $p = [];
+    if ($q !== '') {
+        $kosul[] = '(g.baslik LIKE ? OR u.kadi LIKE ? OR g.id = ?)';
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+        array_push($p, $like, $like, ctype_digit($q) ? (int) $q : -1);
+    }
+    foreach (['g.tur' => $tur, 'g.durum' => $durum] as $alan => $deger) {
+        if ($deger !== '') {
+            $kosul[] = "$alan = ?";
+            $p[] = $deger;
+        }
+    }
+    if ($kategori) {
+        $kosul[] = '(g.kategori_id = ? OR k.ust_id = ?)';
+        array_push($p, $kategori, $kategori);
+    }
+    $kosul[] = match ($ozel) { 'sabit' => 'g.sabit = 1', 'kilitli' => 'g.kilitli = 1', 'one_cikan' => 'g.one_cikan = 1', 'cozuldu' => 'g.cozum_yanit_id IS NOT NULL', 'yanitsiz' => 'g.yanit_sayisi = 0', default => '1 = 1' };
+    $w = implode(' AND ', $kosul);
+    $sayfa = sayfa_no();
+    $katil = 'FROM gonderiler g JOIN kullanicilar u ON u.id = g.kullanici_id JOIN kategoriler k ON k.id = g.kategori_id';
+    $toplam = (int) deger("SELECT COUNT(*) $katil WHERE $w", $p);
+    $liste = hepsi("SELECT g.*, u.kadi, u.ad, u.avatar, k.ad AS kategori_ad, k.renk AS kategori_renk $katil WHERE $w ORDER BY g.id DESC LIMIT " . YONETIM_SAYFA . ' OFFSET ' . (($sayfa - 1) * YONETIM_SAYFA), $p);
+    $sayilar = array_column(hepsi('SELECT durum, COUNT(*) n FROM gonderiler GROUP BY durum'), 'n', 'durum');
+    yonetim_sayfa('gonderiler', ['baslik' => 'Gönderiler', 'u' => $u, 'liste' => $liste, 'toplam' => $toplam, 'sayfa' => $sayfa, 'q' => $q, 'tur' => $tur, 'durum' => $durum, 'kategori' => $kategori, 'ozel' => $ozel, 'sayilar' => $sayilar, 'forumlar' => secilebilir_forumlar($u)]);
+}
+
+/**
+ * Gönderi işlemleri (tek ya da toplu): ids[] + eylem.
+ * Eylemler: sil, geri_al, kalici_sil (yönetici), yayinla, tasi (kategori_id), sabitle, kilitle, one_cikar (aç / kapat).
+ */
+function yonetim_gonderi_islem(): void
+{
+    $u = yonetim_erisim('gonderi_yonet');
+    [$eylem, $idler] = yonetim_secim();
+    $gecerli = ['sil', 'geri_al', 'kalici_sil', 'yayinla', 'tasi', 'sabitle', 'kilitle', 'one_cikar'];
+    if (!$idler || !in_array($eylem, $gecerli, true)) {
+        flas('hata', 'İşlem için en az bir gönderi ve bir işlem seçin.');
+        yonetim_donus('/yonetim/gonderiler');
+    }
+    if ($eylem === 'kalici_sil' && !yetki_var($u, 'kalici_sil')) {
+        erisim_yok('Kalıcı silme yalnızca yöneticilere açık.');
+    }
+    $hedefKategori = null;
+    if ($eylem === 'tasi') {
+        $hedefKategori = (int) girdi('kategori_id');
+        if (!in_array($hedefKategori, array_map('intval', array_column(secilebilir_forumlar($u), 'id')), true)) {
+            flas('hata', 'Taşımak için geçerli bir forum seçin.');
+            yonetim_donus('/yonetim/gonderiler');
+        }
+    }
+    $n = 0;
+    $kategoriler = [];
+    foreach (hepsi('SELECT * FROM gonderiler WHERE id IN (' . yer_tutucu($idler) . ')', $idler) as $g) {
+        $kategoriler[] = (int) $g['kategori_id'];
+        switch ($eylem) {
+            case 'sil':
+                if ($g['durum'] !== 'silindi') { gonderi_sil($g); $n++; }
+                break;
+            case 'geri_al':
+                if ($g['durum'] === 'silindi') { gonderi_geri_al($g); $n++; }
+                break;
+            case 'kalici_sil':
+                gonderi_kalici_sil($g);
+                $n++;
+                break;
+            case 'yayinla':
+                if (in_array($g['durum'], ['taslak', 'beklemede'], true)) { gonderi_geri_al($g); sorgu('UPDATE gonderiler SET son_etkinlik = NOW() WHERE id = ?', [$g['id']]); $n++; }
+                break;
+            case 'tasi':
+                if ((int) $g['kategori_id'] !== $hedefKategori) { sorgu('UPDATE gonderiler SET kategori_id = ? WHERE id = ?', [$hedefKategori, $g['id']]); $kategoriler[] = $hedefKategori; $n++; }
+                break;
+            default:
+                $alan = ['sabitle' => 'sabit', 'kilitle' => 'kilitli', 'one_cikar' => 'one_cikan'][$eylem];
+                sorgu("UPDATE gonderiler SET `$alan` = 1 - `$alan` WHERE id = ?", [$g['id']]);
+                $n++;
+        }
+        yonetim_kaydet($u, 'gonderi_' . $eylem, 'gonderi', (int) $g['id'], '"' . mb_substr($g['baslik'], 0, 120) . '"' . ($eylem === 'tasi' ? ' → forum #' . $hedefKategori : ''));
+    }
+    foreach (array_unique($kategoriler) as $k) {
+        kategori_sayaclarini_yenile($k);
+    }
+    $adlar = ['sil' => 'silindi', 'geri_al' => 'geri alındı', 'kalici_sil' => 'kalıcı olarak silindi', 'yayinla' => 'yayınlandı', 'tasi' => 'taşındı', 'sabitle' => 'güncellendi', 'kilitle' => 'güncellendi', 'one_cikar' => 'güncellendi'];
+    flas('basari', "$n gönderi " . $adlar[$eylem] . '.');
+    yonetim_donus('/yonetim/gonderiler');
+}
+
+/* ---------- Yanıtlar ---------- */
+
+function yonetim_yanitlar(): void
+{
+    $u = yonetim_erisim('yanit_yonet');
+    $q = mb_substr(girdi('q'), 0, 100);
+    $durum = in_array(girdi('durum'), ['yayinda', 'silindi'], true) ? girdi('durum') : '';
+    $kosul = ['1 = 1'];
+    $p = [];
+    if ($q !== '') {
+        $kosul[] = '(y.icerik LIKE ? OR u.kadi LIKE ? OR g.baslik LIKE ?)';
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+        array_push($p, $like, $like, $like);
+    }
+    if ($durum !== '') {
+        $kosul[] = 'y.durum = ?';
+        $p[] = $durum;
+    }
+    if (girdi('gonderi') !== '') {
+        $kosul[] = 'y.gonderi_id = ?';
+        $p[] = (int) girdi('gonderi');
+    }
+    $w = implode(' AND ', $kosul);
+    $sayfa = sayfa_no();
+    $katil = 'FROM yanitlar y JOIN kullanicilar u ON u.id = y.kullanici_id JOIN gonderiler g ON g.id = y.gonderi_id';
+    $toplam = (int) deger("SELECT COUNT(*) $katil WHERE $w", $p);
+    $liste = hepsi("SELECT y.*, u.kadi, u.ad, u.avatar, g.baslik, g.slug, g.tur, g.cozum_yanit_id $katil WHERE $w ORDER BY y.id DESC LIMIT " . YONETIM_SAYFA . ' OFFSET ' . (($sayfa - 1) * YONETIM_SAYFA), $p);
+    $sayilar = array_column(hepsi('SELECT durum, COUNT(*) n FROM yanitlar GROUP BY durum'), 'n', 'durum');
+    yonetim_sayfa('yanitlar', ['baslik' => 'Yanıtlar', 'u' => $u, 'liste' => $liste, 'toplam' => $toplam, 'sayfa' => $sayfa, 'q' => $q, 'durum' => $durum, 'sayilar' => $sayilar]);
+}
+
+function yonetim_yanit_islem(): void
+{
+    $u = yonetim_erisim('yanit_yonet');
+    [$eylem, $idler] = yonetim_secim();
+    if (!$idler || !in_array($eylem, ['sil', 'geri_al'], true)) {
+        flas('hata', 'İşlem için en az bir yanıt ve bir işlem seçin.');
+        yonetim_donus('/yonetim/yanitlar');
+    }
+    $n = 0;
+    foreach (hepsi('SELECT y.*, g.baslik FROM yanitlar y JOIN gonderiler g ON g.id = y.gonderi_id WHERE y.id IN (' . yer_tutucu($idler) . ')', $idler) as $y) {
+        if ($eylem === 'sil' && $y['durum'] === 'yayinda') {
+            yanit_sil($y);
+            $n++;
+        } elseif ($eylem === 'geri_al' && $y['durum'] === 'silindi') {
+            yanit_geri_al($y);
+            $n++;
+        } else {
+            continue;
+        }
+        yonetim_kaydet($u, 'yanit_' . $eylem, 'yanit', (int) $y['id'], '"' . mb_substr($y['baslik'], 0, 100) . '" konusundaki yanıt');
+    }
+    flas('basari', "$n yanıt " . ($eylem === 'sil' ? 'silindi' : 'geri alındı') . '.');
+    yonetim_donus('/yonetim/yanitlar');
+}
+
+/* ---------- İşlem kaydı ---------- */
+
+function yonetim_kayitlar(): void
+{
+    $u = yonetim_erisim('kayit_gor');
+    $sayfa = sayfa_no();
+    $limit = 50;
+    $toplam = (int) deger('SELECT COUNT(*) FROM yonetim_kayitlari');
+    $liste = hepsi("SELECT y.*, u.kadi FROM yonetim_kayitlari y LEFT JOIN kullanicilar u ON u.id = y.kullanici_id ORDER BY y.id DESC LIMIT $limit OFFSET " . (($sayfa - 1) * $limit));
+    yonetim_sayfa('kayitlar', ['baslik' => 'İşlem kaydı', 'u' => $u, 'liste' => $liste, 'toplam' => $toplam, 'sayfa' => $sayfa, 'limit' => $limit]);
+}
+
+/* ---------- Kategoriler (bölümler ve forumlar) ---------- */
+
+/** Kategori ikonu seçenekleri — Phosphor alt kümesine girmeleri için burada tırnak içinde listelenir (ikon_alt_kume.py) */
+const KATEGORI_IKONLARI = [
+    'chats-circle', 'chat-circle-dots', 'users-three', 'hand-waving', 'megaphone-simple', 'info', 'question', 'lifebuoy', 'bug', 'lightbulb',
+    'article', 'newspaper', 'book-open', 'graduation-cap', 'pencil-simple-line', 'code', 'terminal-window', 'browser', 'device-mobile', 'cpu',
+    'database', 'cloud', 'robot', 'shield-check', 'wrench', 'paint-brush', 'palette', 'camera', 'film-strip', 'music-notes',
+    'microphone', 'game-controller', 'soccer-ball', 'trophy', 'rocket-launch', 'briefcase', 'chart-line-up', 'wallet', 'shopping-cart', 'storefront',
+    'house', 'car', 'airplane', 'globe', 'map-pin', 'translate', 'calendar', 'coffee', 'leaf', 'paw-print',
+    'heart', 'star', 'sparkle', 'fire', 'flag', 'atom', 'dna', 'folder-simple',
+];
+const KATEGORI_RENKLERI = ['brand' => 'Mavi', 'sky' => 'Açık mavi', 'teal' => 'Turkuaz', 'emerald' => 'Yeşil', 'amber' => 'Amber', 'orange' => 'Turuncu', 'rose' => 'Kırmızı', 'fuchsia' => 'Pembe', 'violet' => 'Mor', 'slate' => 'Gri'];
+
+function yonetim_kategoriler(): void
+{
+    $u = yonetim_erisim('kategori_yonet');
+    // Silinmiş / taslak dahil tüm gönderiler (forum silinirken taşınması gerekenler)
+    $tumGonderi = array_column(hepsi('SELECT kategori_id, COUNT(*) n FROM gonderiler GROUP BY kategori_id'), 'n', 'kategori_id');
+    yonetim_sayfa('kategoriler', ['baslik' => 'Kategoriler', 'u' => $u, 'agac' => kategori_agaci(), 'tum_gonderi' => $tumGonderi]);
+}
+
+function yonetim_kategori(string $id = ''): void
+{
+    $u = yonetim_erisim('kategori_yonet');
+    $k = $id !== '' ? (tek('SELECT * FROM kategoriler WHERE id = ?', [(int) $id]) ?? bulunamadi('Kategori bulunamadı.')) : null;
+    $bolumler = hepsi('SELECT id, ad FROM kategoriler WHERE ust_id IS NULL' . ($k ? ' AND id <> ' . (int) $k['id'] : '') . ' ORDER BY sira, id');
+    $altSayisi = $k ? (int) deger('SELECT COUNT(*) FROM kategoriler WHERE ust_id = ?', [$k['id']]) : 0;
+    $gonderiSayisi = $k ? (int) deger('SELECT COUNT(*) FROM gonderiler WHERE kategori_id = ?', [$k['id']]) : 0;
+    $ust = girdi('ust');
+    $veri = $k ?? ['ad' => '', 'slug' => '', 'aciklama' => '', 'ikon' => 'chats-circle', 'renk' => 'brand', 'yalniz_ekip' => 0,
+        'ust_id' => girdi('tur') === 'bolum' ? null : (ctype_digit($ust) ? (int) $ust : ($bolumler[0]['id'] ?? null))];
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        $veri['ad'] = trim(mb_substr(girdi('ad'), 0, 80));
+        $veri['slug'] = slug(girdi('slug') !== '' ? girdi('slug') : $veri['ad'], 90);
+        $veri['aciklama'] = trim(mb_substr((string) preg_replace('/\s+/u', ' ', girdi('aciklama')), 0, 255));
+        $ikon = girdi('ikon');
+        $veri['ikon'] = in_array($ikon, KATEGORI_IKONLARI, true) || ($k && $ikon === $k['ikon']) ? $ikon : ($k['ikon'] ?? 'chats-circle');
+        $veri['renk'] = array_key_exists(girdi('renk'), KATEGORI_RENKLERI) ? girdi('renk') : 'brand';
+        $ustId = girdi('ust_id');
+        $veri['ust_id'] = ctype_digit($ustId) && (int) $ustId > 0 ? (int) $ustId : null;
+        $veri['yalniz_ekip'] = $veri['ust_id'] !== null && girdi('yalniz_ekip') === '1' ? 1 : 0;
+
+        if (mb_strlen($veri['ad']) < 2) {
+            $hatalar['ad'] = 'Ad en az 2 karakter olmalı.';
+        }
+        if (deger('SELECT id FROM kategoriler WHERE slug = ?' . ($k ? ' AND id <> ' . (int) $k['id'] : ''), [$veri['slug']])) {
+            $hatalar['slug'] = 'Bu adres başka bir kategoride kullanılıyor.';
+        }
+        if ($veri['ust_id'] !== null && !in_array($veri['ust_id'], array_map('intval', array_column($bolumler, 'id')), true)) {
+            $hatalar['ust_id'] = 'Geçerli bir bölüm seçin.';
+        } elseif ($k && $veri['ust_id'] !== null && $k['ust_id'] === null && $altSayisi > 0) {
+            $hatalar['ust_id'] = 'Altında forum olan bir bölüm foruma dönüştürülemez; önce forumlarını başka bölüme taşıyın.';
+        } elseif ($k && $veri['ust_id'] === null && $k['ust_id'] !== null && $gonderiSayisi > 0) {
+            $hatalar['ust_id'] = 'Gönderisi olan bir forum bölüme dönüştürülemez; önce gönderilerini taşıyın.';
+        }
+        if (!$hatalar) {
+            $kayit = array_intersect_key($veri, array_flip(['ad', 'slug', 'aciklama', 'ikon', 'renk', 'ust_id', 'yalniz_ekip']));
+            $eskiUst = $k && $k['ust_id'] !== null ? (int) $k['ust_id'] : null;
+            if (!$k || $eskiUst !== $veri['ust_id']) {
+                // Yeni ya da başka bölüme geçen kategori o düzeyin sonuna eklenir
+                $kayit['sira'] = 1 + (int) deger('SELECT COALESCE(MAX(sira), 0) FROM kategoriler WHERE ' . ($veri['ust_id'] === null ? 'ust_id IS NULL' : 'ust_id = ' . (int) $veri['ust_id']));
+            }
+            $tur = $veri['ust_id'] === null ? 'Bölüm' : 'Forum';
+            if ($k) {
+                $degisen = [];
+                foreach (['ad' => 'ad', 'slug' => 'adres', 'aciklama' => 'açıklama', 'ikon' => 'ikon', 'renk' => 'renk', 'ust_id' => 'bölüm', 'yalniz_ekip' => 'yalnız ekip'] as $alan => $etiket) {
+                    if ((string) $k[$alan] !== (string) $kayit[$alan]) {
+                        $degisen[] = $etiket;
+                    }
+                }
+                guncelle('kategoriler', (int) $k['id'], $kayit);
+                if ($degisen) {
+                    yonetim_kaydet($u, 'kategori_guncelle', 'kategori', (int) $k['id'], '"' . $veri['ad'] . '" — ' . implode(', ', $degisen));
+                }
+                flas('basari', $tur . ' kaydedildi.');
+                $kid = (int) $k['id'];
+            } else {
+                $kid = ekle('kategoriler', $kayit);
+                yonetim_kaydet($u, 'kategori_ekle', 'kategori', $kid, $tur . ': "' . $veri['ad'] . '"');
+                flas('basari', $tur . ' eklendi.');
+            }
+            yonlendir(url('/yonetim/kategoriler') . '#k-' . $kid);
+        }
+    }
+    yonetim_sayfa('kategori', ['baslik' => $k ? $k['ad'] : ($veri['ust_id'] === null ? 'Yeni bölüm' : 'Yeni forum'), 'u' => $u, 'k' => $k, 'veri' => $veri, 'hatalar' => $hatalar,
+        'bolumler' => $bolumler, 'alt_sayisi' => $altSayisi, 'gonderi_sayisi' => $gonderiSayisi]);
+}
+
+/** Kategori silme: bölüm boş olmalı; forumun gönderileri (her durumdaki) seçilen foruma taşınır */
+function yonetim_kategori_sil(string $id): void
+{
+    $u = yonetim_erisim('kategori_yonet');
+    $k = tek('SELECT * FROM kategoriler WHERE id = ?', [(int) $id]) ?? bulunamadi('Kategori bulunamadı.');
+    $altSayisi = (int) deger('SELECT COUNT(*) FROM kategoriler WHERE ust_id = ?', [$k['id']]);
+    $gonderiSayisi = (int) deger('SELECT COUNT(*) FROM gonderiler WHERE kategori_id = ?', [$k['id']]);
+    $hedefler = [];
+    foreach (kategori_agaci() as $b) {
+        foreach ($b['forumlar'] as $f) {
+            if ((int) $f['id'] !== (int) $k['id']) {
+                $hedefler[] = $f + ['bolum_ad' => $b['bolum']['ad']];
+            }
+        }
+    }
+    $hata = '';
+    if (istek_yontemi() === 'POST' && $altSayisi === 0) {
+        $hedef = (int) girdi('hedef');
+        if ($gonderiSayisi > 0 && !in_array($hedef, array_map('intval', array_column($hedefler, 'id')), true)) {
+            $hata = 'Gönderilerin taşınacağı forumu seçin.';
+        } else {
+            islem(function () use ($k, $gonderiSayisi, $hedef) {
+                if ($gonderiSayisi > 0) {
+                    sorgu('UPDATE gonderiler SET kategori_id = ? WHERE kategori_id = ?', [$hedef, $k['id']]);
+                    kategori_sayaclarini_yenile($hedef);
+                }
+                sorgu('DELETE FROM kategoriler WHERE id = ?', [$k['id']]);
+            });
+            $hedefAd = $gonderiSayisi > 0 ? (string) deger('SELECT ad FROM kategoriler WHERE id = ?', [$hedef]) : '';
+            $not = $gonderiSayisi > 0 ? $gonderiSayisi . ' gönderi "' . $hedefAd . '" forumuna taşındı' : '';
+            yonetim_kaydet($u, 'kategori_sil', 'kategori', (int) $k['id'], '"' . $k['ad'] . '"' . ($not !== '' ? ' — ' . $not : ''));
+            flas('basari', '"' . $k['ad'] . '" silindi.' . ($not !== '' ? ' ' . $not . '.' : ''));
+            yonlendir(url('/yonetim/kategoriler'));
+        }
+    }
+    yonetim_sayfa('kategori-sil', ['baslik' => 'Kategoriyi sil', 'u' => $u, 'k' => $k, 'alt_sayisi' => $altSayisi,
+        'gonderi_sayisi' => $gonderiSayisi, 'hedefler' => $hedefler, 'hata' => $hata]);
+}
+
+/** Sıralama: tek=yukari:id | asagi:id — aynı düzeydeki komşusuyla yer değiştirir */
+function yonetim_kategori_sira(): void
+{
+    $u = yonetim_erisim('kategori_yonet');
+    [$eylem, $idler] = yonetim_secim();
+    $k = $idler ? tek('SELECT * FROM kategoriler WHERE id = ?', [$idler[0]]) : null;
+    if ($k && in_array($eylem, ['yukari', 'asagi'], true)) {
+        $kosul = $k['ust_id'] === null ? 'ust_id IS NULL' : 'ust_id = ' . (int) $k['ust_id'];
+        $kardesler = array_map('intval', array_column(hepsi("SELECT id FROM kategoriler WHERE $kosul ORDER BY sira, id"), 'id'));
+        $i = array_search((int) $k['id'], $kardesler, true);
+        $j = $eylem === 'yukari' ? $i - 1 : $i + 1;
+        if ($i !== false && isset($kardesler[$j])) {
+            [$kardesler[$i], $kardesler[$j]] = [$kardesler[$j], $kardesler[$i]];
+            islem(function () use ($kardesler) {
+                foreach ($kardesler as $n => $kid) {
+                    sorgu('UPDATE kategoriler SET sira = ? WHERE id = ?', [$n + 1, $kid]);
+                }
+            });
+            yonetim_kaydet($u, 'kategori_sira', 'kategori', (int) $k['id'], '"' . $k['ad'] . '" ' . ($eylem === 'yukari' ? 'yukarı' : 'aşağı') . ' taşındı');
+        }
+    }
+    yonlendir(url('/yonetim/kategoriler') . ($k ? '#k-' . (int) $k['id'] : ''));
+}
+
+/* ---------- Roller ---------- */
+
+function yonetim_roller(): void
+{
+    $u = yonetim_erisim('rol_yonet');
+    yonetim_sayfa('roller', ['baslik' => 'Roller', 'u' => $u, 'roller' => roller(true), 'sayilar' => rol_uye_sayilari()]);
+}
+
+/** Rol ekle / düzenle. ?kopya=<anahtar> yeni rolü bir rolün izinleriyle başlatır. */
+function yonetim_rol(string $id = ''): void
+{
+    $u = yonetim_erisim('rol_yonet');
+    $r = null;
+    if ($id !== '') {
+        foreach (roller(true) as $x) {
+            if ((int) $x['id'] === (int) $id) {
+                $r = $x;
+            }
+        }
+        $r ?? bulunamadi('Rol bulunamadı.');
+    }
+    $kopya = $r ? null : (roller()[girdi('kopya')] ?? null);
+    $veri = $r ?? ['anahtar' => '', 'ad' => $kopya ? $kopya['ad'] . ' (kopya)' : '', 'aciklama' => '', 'renk' => $kopya['renk'] ?? 'teal',
+        'yetkiler' => $kopya['yetkiler'] ?? varsayilan_yetkiler('uye'), 'sistem' => 0];
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        $veri['ad'] = trim(mb_substr((string) preg_replace('/\s+/u', ' ', girdi('ad')), 0, 60));
+        $veri['aciklama'] = trim(mb_substr((string) preg_replace('/\s+/u', ' ', girdi('aciklama')), 0, 255));
+        $veri['renk'] = array_key_exists(girdi('renk'), ROL_RENKLERI) ? girdi('renk') : 'slate';
+        $secilen = array_values(array_intersect(tum_yetkiler(), array_map('strval', (array) ($_POST['yetkiler'] ?? []))));
+        $veri['yetkiler'] = $r && $r['anahtar'] === 'yonetici' ? tum_yetkiler() : $secilen;
+        if (!$r) {
+            $veri['anahtar'] = str_replace('-', '_', slug(girdi('anahtar') !== '' ? girdi('anahtar') : $veri['ad'], 30));
+        }
+        if (mb_strlen($veri['ad']) < 2) {
+            $hatalar['ad'] = 'Rol adı en az 2 karakter olmalı.';
+        } elseif (deger('SELECT id FROM roller WHERE ad = ?' . ($r ? ' AND id <> ' . (int) $r['id'] : ''), [$veri['ad']])) {
+            $hatalar['ad'] = 'Bu adda bir rol zaten var.';
+        }
+        if (!$r && !preg_match('/^[a-z][a-z0-9_]{1,29}$/', $veri['anahtar'])) {
+            $hatalar['anahtar'] = 'Anahtar harfle başlamalı; yalnızca küçük harf, rakam ve alt çizgi içerebilir.';
+        } elseif (!$r && deger('SELECT id FROM roller WHERE anahtar = ?', [$veri['anahtar']])) {
+            $hatalar['anahtar'] = 'Bu anahtar başka bir rolde kullanılıyor.';
+        }
+        if (!$hatalar) {
+            $kayit = ['ad' => $veri['ad'], 'aciklama' => $veri['aciklama'], 'renk' => $veri['renk'], 'yetkiler' => json_encode($veri['yetkiler'])];
+            if ($r) {
+                $eklenen = array_diff($veri['yetkiler'], $r['yetkiler']);
+                $cikan = array_diff($r['yetkiler'], $veri['yetkiler']);
+                $degisen = [];
+                foreach (['ad' => 'ad', 'aciklama' => 'açıklama', 'renk' => 'renk'] as $alan => $etiket) {
+                    if ((string) $r[$alan] !== (string) $kayit[$alan]) {
+                        $degisen[] = $etiket;
+                    }
+                }
+                if ($eklenen) {
+                    $degisen[] = '+' . implode(', +', $eklenen);
+                }
+                if ($cikan) {
+                    $degisen[] = '−' . implode(', −', $cikan);
+                }
+                guncelle('roller', (int) $r['id'], $kayit);
+                if ($degisen) {
+                    yonetim_kaydet($u, 'rol_guncelle', 'rol', (int) $r['id'], '"' . $veri['ad'] . '" — ' . implode('; ', $degisen));
+                }
+                flas('basari', '"' . $veri['ad'] . '" rolü kaydedildi.');
+                $rid = (int) $r['id'];
+            } else {
+                $rid = ekle('roller', $kayit + ['anahtar' => $veri['anahtar'], 'sistem' => 0, 'sira' => 50]);
+                yonetim_kaydet($u, 'rol_ekle', 'rol', $rid, '"' . $veri['ad'] . '" (' . $veri['anahtar'] . ') — ' . count($veri['yetkiler']) . ' izin');
+                flas('basari', '"' . $veri['ad'] . '" rolü eklendi. Üyelere Üyeler bölümünden atayabilirsiniz.');
+            }
+            yonlendir(url('/yonetim/roller') . '#rol-' . $rid);
+        }
+    }
+    $uyeSayisi = $r ? (int) deger('SELECT COUNT(*) FROM kullanicilar WHERE rol = ?', [$r['anahtar']]) : 0;
+    yonetim_sayfa('rol', ['baslik' => $r ? $r['ad'] . ' rolü' : 'Yeni rol', 'u' => $u, 'r' => $r, 'veri' => $veri, 'hatalar' => $hatalar, 'uye_sayisi' => $uyeSayisi, 'kopya' => $kopya]);
+}
+
+/** Özel rolü siler; üyeleri seçilen role taşınır. Yerleşik roller silinemez. */
+function yonetim_rol_sil(string $id): void
+{
+    $u = yonetim_erisim('rol_yonet');
+    $r = null;
+    foreach (roller(true) as $x) {
+        if ((int) $x['id'] === (int) $id) {
+            $r = $x;
+        }
+    }
+    if (!$r) {
+        bulunamadi('Rol bulunamadı.');
+    }
+    if ((int) $r['sistem'] === 1) {
+        flas('hata', 'Yerleşik roller silinemez; izinlerini düzenleyebilirsiniz.');
+        yonlendir(url('/yonetim/rol/' . $r['id']));
+    }
+    $hedefler = array_filter(roller(), fn($x) => $x['anahtar'] !== $r['anahtar'] && $x['anahtar'] !== 'yonetici');
+    $uyeSayisi = (int) deger('SELECT COUNT(*) FROM kullanicilar WHERE rol = ?', [$r['anahtar']]);
+    $hata = '';
+    if (istek_yontemi() === 'POST') {
+        $hedef = girdi('hedef', 'uye');
+        if (!isset($hedefler[$hedef])) {
+            $hata = 'Üyelerin taşınacağı rolü seçin.';
+        } else {
+            islem(function () use ($r, $hedef) {
+                sorgu('UPDATE kullanicilar SET rol = ? WHERE rol = ?', [$hedef, $r['anahtar']]);
+                sorgu('DELETE FROM roller WHERE id = ?', [$r['id']]);
+            });
+            $not = $uyeSayisi ? $uyeSayisi . ' üye "' . $hedefler[$hedef]['ad'] . '" rolüne taşındı' : '';
+            yonetim_kaydet($u, 'rol_sil', 'rol', (int) $r['id'], '"' . $r['ad'] . '"' . ($not !== '' ? ' — ' . $not : ''));
+            flas('basari', '"' . $r['ad'] . '" rolü silindi.' . ($not !== '' ? ' ' . $not . '.' : ''));
+            yonlendir(url('/yonetim/roller'));
+        }
+    }
+    yonetim_sayfa('rol-sil', ['baslik' => 'Rolü sil', 'u' => $u, 'r' => $r, 'hedefler' => $hedefler, 'uye_sayisi' => $uyeSayisi, 'hata' => $hata]);
+}
+
+/* ---------- Site ayarları ---------- */
+
+/** Ayar anahtarı => [form alanı, kayıttaki adı] (form alan adlarında nokta kullanılmaz: PHP onları alt çizgiye çevirir) */
+const AYAR_ALANLARI = [
+    'site.ad' => ['site_ad', 'Site adı'], 'site.aciklama' => ['site_aciklama', 'Site açıklaması'],
+    'duyuru.metin' => ['duyuru_metin', 'Duyuru metni'], 'duyuru.adres' => ['duyuru_adres', 'Duyuru bağlantısı'], 'duyuru.tur' => ['duyuru_tur', 'Duyuru türü'],
+    'uyelik.kayit_acik' => ['kayit_acik', 'Yeni üye kaydı'], 'bakim.acik' => ['bakim_acik', 'Bakım modu'], 'bakim.mesaj' => ['bakim_mesaj', 'Bakım mesajı'],
+    'kurallar.metin' => ['kurallar_metin', 'Topluluk kuralları'], 'eposta.gonderen_ad' => ['gonderen_ad', 'E-posta gönderen adı'],
+    'etiket.acik' => ['etiket_acik', 'Etiket sistemi'], 'etiket.robots' => ['etiket_robots', 'Etiket sayfaları robots'],
+];
+
+function yonetim_ayarlar(): void
+{
+    $u = yonetim_erisim('ayar_yonet');
+    $mevcut = [
+        'site.ad' => (string) ayar('site.ad', 'Forum'), 'site.aciklama' => (string) ayar('site.aciklama', ''),
+        'duyuru.metin' => (string) ayar('duyuru.metin', ''), 'duyuru.adres' => (string) ayar('duyuru.adres', ''),
+        'duyuru.tur' => isset(DUYURU_STILLERI[(string) ayar('duyuru.tur', '')]) ? (string) ayar('duyuru.tur') : 'bilgi',
+        'uyelik.kayit_acik' => kayit_acik(), 'bakim.acik' => bakim_acik(), 'bakim.mesaj' => (string) ayar('bakim.mesaj', ''),
+        'kurallar.metin' => (string) ayar('kurallar.metin', ''), 'eposta.gonderen_ad' => (string) ayar('eposta.gonderen_ad', ''),
+        'etiket.acik' => etiket_acik(), 'etiket.robots' => etiket_robots(),
+    ];
+    $veri = $mevcut;
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        $tekSatir = fn(string $a) => trim((string) preg_replace('/\s+/u', ' ', girdi($a)));
+        $cokSatir = fn(string $a) => trim(str_replace(["\r\n", "\r"], "\n", (string) ($_POST[$a] ?? '')));
+        $veri = [
+            'site.ad' => $tekSatir('site_ad'), 'site.aciklama' => $tekSatir('site_aciklama'),
+            'duyuru.metin' => $tekSatir('duyuru_metin'), 'duyuru.adres' => trim(girdi('duyuru_adres')),
+            'duyuru.tur' => isset(DUYURU_STILLERI[girdi('duyuru_tur')]) ? girdi('duyuru_tur') : 'bilgi',
+            'uyelik.kayit_acik' => !empty($_POST['kayit_acik']), 'bakim.acik' => !empty($_POST['bakim_acik']),
+            'bakim.mesaj' => $cokSatir('bakim_mesaj'), 'kurallar.metin' => $cokSatir('kurallar_metin'),
+            'eposta.gonderen_ad' => $tekSatir('gonderen_ad'),
+            'etiket.acik' => !empty($_POST['etiket_acik']),
+            'etiket.robots' => array_key_exists(girdi('etiket_robots'), ETIKET_ROBOTS_SECENEKLERI) ? girdi('etiket_robots') : $mevcut['etiket.robots'],
+        ];
+        $uzunluk = ['site.ad' => 60, 'site.aciklama' => 200, 'duyuru.metin' => 240, 'duyuru.adres' => 255, 'bakim.mesaj' => 500, 'kurallar.metin' => 12000, 'eposta.gonderen_ad' => 60];
+        foreach ($uzunluk as $a => $n) {
+            if (mb_strlen($veri[$a]) > $n) {
+                $hatalar[$a] = 'En fazla ' . number_format($n, 0, ',', '.') . ' karakter olabilir (şu an ' . number_format(mb_strlen($veri[$a]), 0, ',', '.') . ').';
+            }
+        }
+        if (!isset($hatalar['site.ad']) && mb_strlen($veri['site.ad']) < 2) {
+            $hatalar['site.ad'] = 'Site adı en az 2 karakter olmalı.';
+        }
+        if (!isset($hatalar['site.aciklama']) && $veri['site.aciklama'] === '') {
+            $hatalar['site.aciklama'] = 'Kısa bir açıklama yazın; arama sonuçlarında ve anasayfada görünür.';
+        }
+        $adres = $veri['duyuru.adres'];
+        if ($adres !== '' && !isset($hatalar['duyuru.adres'])) {
+            $siteIci = preg_match('#^/(?!/)[^\s]*$#', $adres);
+            $dis = filter_var($adres, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $adres);
+            if (!$siteIci && !$dis) {
+                $hatalar['duyuru.adres'] = 'Site içi bir yol (ör. /kurallar) ya da https:// ile başlayan bir adres girin.';
+            }
+        }
+        if ($adres !== '' && $veri['duyuru.metin'] === '' && !isset($hatalar['duyuru.adres'])) {
+            $hatalar['duyuru.metin'] = 'Bağlantı verdiyseniz duyuru metnini de yazın (metin boşken bant görünmez).';
+        }
+        if (!$hatalar) {
+            $degisen = array_filter($veri, fn($v, $a) => $v !== $mevcut[$a], ARRAY_FILTER_USE_BOTH);
+            if (!$degisen) {
+                flas('bilgi', 'Değişiklik yapılmadı.');
+                yonlendir(url('/yonetim/ayarlar'));
+            }
+            ayarlari_kaydet($degisen);
+            if (array_key_exists('bakim.acik', $degisen)) {
+                yonetim_kaydet($u, $veri['bakim.acik'] ? 'bakim_ac' : 'bakim_kapat', 'sistem', null);
+                unset($degisen['bakim.acik']);
+            }
+            if ($degisen) {
+                $adlar = array_map(fn($a) => AYAR_ALANLARI[$a][1] . (is_bool($veri[$a]) ? ($veri[$a] ? ' (açık)' : ' (kapalı)') : ''), array_keys($degisen));
+                yonetim_kaydet($u, 'ayar_guncelle', 'sistem', null, implode(', ', $adlar));
+            }
+            flas('basari', 'Ayarlar kaydedildi.' . ($veri['bakim.acik'] && !$mevcut['bakim.acik'] ? ' Bakım modu açık: siteyi şu an yalnızca ekip görebiliyor.' : ''));
+            yonlendir(url('/yonetim/ayarlar'));
+        }
+    }
+    yonetim_sayfa('ayarlar', ['baslik' => 'Site ayarları', 'u' => $u, 'veri' => $veri, 'hatalar' => $hatalar]);
+}
+
+/** Yöneticinin kendi adresine deneme e-postası (ayar.php'deki e-posta yapılandırmasını sınamak için) */
+function yonetim_test_posta(): void
+{
+    $u = yonetim_erisim('ayar_yonet');
+    if (!sinir_kontrol('test-posta:' . $u['id'], 5, 3600)) {
+        flas('hata', 'Son bir saatte çok fazla test e-postası gönderildi. Biraz sonra tekrar deneyin.');
+        yonlendir(url('/yonetim/ayarlar') . '#eposta');
+    }
+    $tamam = eposta_gonder($u['eposta'], ayar('site.ad') . ' test e-postası', 'deneme', ['u' => $u, 'yontem' => (string) ayar('eposta.yontem', 'mail')]);
+    yonetim_kaydet($u, 'test_posta', 'sistem', null, $tamam ? 'Gönderildi' : 'Gönderilemedi');
+    if ($tamam) {
+        flas('basari', 'Test e-postası ' . $u['eposta'] . ' adresine gönderildi. Birkaç dakika içinde gelmezse gereksiz (spam) klasörüne bakın.');
+    } else {
+        flas('hata', 'Test e-postası gönderilemedi. Sunucudaki ayar.php dosyasında e-posta bilgilerini ve PHP hata günlüğünü kontrol edin.');
+    }
+    yonlendir(url('/yonetim/ayarlar') . '#eposta');
+}

@@ -1,0 +1,277 @@
+<?php
+/** Genel yardımcılar: kaçış, adresler, Türkçe slug / tarih / sayı biçimleri, yönlendirme, flaş mesajlar. */
+declare(strict_types=1);
+
+function h(mixed $s): string
+{
+    return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function ayar(string $yol, mixed $varsayilan = null): mixed
+{
+    $d = $GLOBALS['AYAR'];
+    foreach (explode('.', $yol) as $k) {
+        if (!is_array($d) || !array_key_exists($k, $d)) {
+            return $varsayilan;
+        }
+        $d = $d[$k];
+    }
+    return $d;
+}
+
+/**
+ * Yönetim panelinden düzenlenebilen ayarlar. "ayarlar" tablosundaki değerler (JSON) ayar.php'dekilerin üzerine yazılır;
+ * veritabanı ve e-posta sunucusu bilgileri yalnızca ayar.php'de kalır.
+ */
+const PANEL_AYARLARI = ['site.ad', 'site.aciklama', 'duyuru.metin', 'duyuru.adres', 'duyuru.tur', 'uyelik.kayit_acik', 'bakim.acik', 'bakim.mesaj', 'kurallar.metin', 'eposta.gonderen_ad', 'etiket.acik', 'etiket.robots'];
+
+function ayar_ata(string $yol, mixed $deger): void
+{
+    $d = &$GLOBALS['AYAR'];
+    foreach (explode('.', $yol) as $k) {
+        if (!is_array($d)) {
+            $d = [];
+        }
+        $d = &$d[$k];
+    }
+    $d = $deger;
+    unset($d);
+}
+
+function ayarlari_yukle(): void
+{
+    try {
+        $satirlar = vt()->query('SELECT anahtar, deger FROM ayarlar')->fetchAll(PDO::FETCH_KEY_PAIR);
+    } catch (PDOException) {
+        return; // tablo henüz yoksa (kurulum / güncelleme öncesi) ayar.php geçerli
+    }
+    foreach ($satirlar as $anahtar => $deger) {
+        if (in_array($anahtar, PANEL_AYARLARI, true)) {
+            ayar_ata($anahtar, json_decode((string) $deger, true));
+        }
+    }
+}
+
+/** [anahtar => değer] kaydeder ve bu istekte de geçerli kılar */
+function ayarlari_kaydet(array $degerler): void
+{
+    foreach ($degerler as $anahtar => $deger) {
+        if (!in_array($anahtar, PANEL_AYARLARI, true)) {
+            continue;
+        }
+        sorgu('INSERT INTO ayarlar (anahtar, deger) VALUES (?, ?) ON DUPLICATE KEY UPDATE deger = VALUES(deger)', [$anahtar, json_encode($deger, JSON_UNESCAPED_UNICODE)]);
+        ayar_ata($anahtar, $deger);
+    }
+}
+
+function kayit_acik(): bool
+{
+    return (bool) ayar('uyelik.kayit_acik', true);
+}
+
+/** Etiket sistemi (Site ayarları > Etiketler): kapalıyken etiket sayfaları 404, etiketler hiçbir yerde gösterilmez ve kaydedilmez. */
+function etiket_acik(): bool
+{
+    return (bool) ayar('etiket.acik', true);
+}
+
+const ETIKET_ROBOTS_SECENEKLERI = ['index, follow' => 'Dizine eklensin (index, follow)', 'noindex, follow' => 'Dizine eklenmesin, bağlantılar izlensin (noindex, follow)', 'noindex, nofollow' => 'Dizine eklenmesin, bağlantılar izlenmesin (noindex, nofollow)'];
+
+/** Etiket sayfalarının robots değeri */
+function etiket_robots(): string
+{
+    $r = (string) ayar('etiket.robots', 'index, follow');
+    return array_key_exists($r, ETIKET_ROBOTS_SECENEKLERI) ? $r : 'index, follow';
+}
+
+function bakim_acik(): bool
+{
+    return (bool) ayar('bakim.acik', false);
+}
+
+/** Site içi yol: url('/forum/genel') -> /forum/genel (sorgu dizgesi isteğe bağlı) */
+function url(string $yol = '/', array $sorgu = []): string
+{
+    $yol = '/' . ltrim($yol, '/');
+    $sorgu = array_filter($sorgu, fn($v) => $v !== null && $v !== '');
+    return $yol . ($sorgu ? '?' . http_build_query($sorgu) : '');
+}
+
+/** Tam adres (e-posta, kanonik, API yanıtları için) */
+function tam_url(string $yol = '/'): string
+{
+    return rtrim((string) ayar('site.url'), '/') . '/' . ltrim($yol, '/');
+}
+
+/** Statik dosya: önbellek kırıcı olarak dosya değişim zamanı eklenir. */
+function varlik(string $yol): string
+{
+    $yol = ltrim($yol, '/');
+    $z = @filemtime(KOK . '/' . $yol);
+    return '/' . $yol . ($z ? '?v=' . base_convert((string) $z, 10, 36) : '');
+}
+
+function istek_yolu(): string
+{
+    $y = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+    $y = '/' . trim(rawurldecode($y), '/');
+    return $y;
+}
+
+function istek_yontemi(): string
+{
+    return strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+}
+
+function istek_ip(): string
+{
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+}
+
+/** POST / GET değeri (dizi gelirse boş dize) */
+function girdi(string $ad, string $varsayilan = ''): string
+{
+    $v = $_POST[$ad] ?? $_GET[$ad] ?? $varsayilan;
+    return is_string($v) ? trim($v) : $varsayilan;
+}
+
+function sayfa_no(): int
+{
+    return max(1, min(10000, (int) ($_GET['sayfa'] ?? 1)));
+}
+
+function yonlendir(string $adres, int $kod = 303): never
+{
+    header('Location: ' . $adres, true, $kod);
+    exit;
+}
+
+/** Güvenli dönüş adresi: yalnızca site içi yollar */
+function guvenli_donus(?string $adres, string $varsayilan = '/'): string
+{
+    $adres = (string) $adres;
+    if ($adres === '' || !str_starts_with($adres, '/') || str_starts_with($adres, '//') || str_contains($adres, '\\')) {
+        return $varsayilan;
+    }
+    return $adres;
+}
+
+function json_cevap(array $veri, int $kod = 200): never
+{
+    http_response_code($kod);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($veri, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+/* ---------- Flaş mesajlar ve eski form girdisi ---------- */
+
+function flas(string $tur, string $mesaj): void
+{
+    $_SESSION['flas'][] = ['tur' => $tur, 'mesaj' => $mesaj];
+}
+
+function flaslar(): array
+{
+    $l = $_SESSION['flas'] ?? [];
+    unset($_SESSION['flas']);
+    return $l;
+}
+
+function eski_girdi_sakla(array $alanlar): void
+{
+    $_SESSION['eski'] = array_intersect_key($_POST, array_flip($alanlar));
+}
+
+function eski(string $ad, string $varsayilan = ''): string
+{
+    $v = $_SESSION['eski'][$ad] ?? $varsayilan;
+    return is_string($v) ? $v : $varsayilan;
+}
+
+function eski_temizle(): void
+{
+    unset($_SESSION['eski']);
+}
+
+/* ---------- Türkçe metin biçimleri ---------- */
+
+function slug(string $metin, int $uzunluk = 80): string
+{
+    $metin = strtr($metin, ['ı' => 'i', 'İ' => 'i', 'ğ' => 'g', 'Ğ' => 'g', 'ü' => 'u', 'Ü' => 'u', 'ş' => 's', 'Ş' => 's', 'ö' => 'o', 'Ö' => 'o', 'ç' => 'c', 'Ç' => 'c', 'â' => 'a', 'î' => 'i', 'û' => 'u']);
+    $metin = mb_strtolower($metin);
+    if (function_exists('iconv')) {
+        $metin = (string) @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $metin);
+    }
+    $metin = preg_replace('/[^a-z0-9]+/', '-', $metin);
+    $metin = trim((string) $metin, '-');
+    $metin = rtrim(substr($metin, 0, $uzunluk), '-');
+    return $metin !== '' ? $metin : 'konu';
+}
+
+function tr_kucuk(string $s): string
+{
+    return mb_strtolower(strtr($s, ['I' => 'ı', 'İ' => 'i']));
+}
+
+function kisalt(string $metin, int $uzunluk = 160): string
+{
+    $metin = trim(preg_replace('/\s+/u', ' ', strip_tags($metin)));
+    if (mb_strlen($metin) <= $uzunluk) {
+        return $metin;
+    }
+    $kes = mb_substr($metin, 0, $uzunluk);
+    $bosluk = mb_strrpos($kes, ' ');
+    return rtrim($bosluk > $uzunluk * .6 ? mb_substr($kes, 0, $bosluk) : $kes, " ,.;:-") . '…';
+}
+
+const AYLAR = ['', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const AYLAR_KISA = ['', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+function tarih_tr(string|int|null $t, bool $saat = false): string
+{
+    $z = is_int($t) ? $t : (strtotime((string) $t) ?: time());
+    return (int) date('j', $z) . ' ' . AYLAR[(int) date('n', $z)] . ' ' . date('Y', $z) . ($saat ? ', ' . date('H:i', $z) : '');
+}
+
+/** "3 dk önce", "dün", "12 Mar" */
+function zaman_once(string|int|null $t): string
+{
+    $z = is_int($t) ? $t : (strtotime((string) $t) ?: time());
+    $fark = time() - $z;
+    if ($fark < 60) {
+        return 'az önce';
+    }
+    if ($fark < 3600) {
+        return floor($fark / 60) . ' dk önce';
+    }
+    if ($fark < 86400) {
+        return floor($fark / 3600) . ' sa önce';
+    }
+    if ($fark < 172800) {
+        return 'dün';
+    }
+    if ($fark < 604800) {
+        return floor($fark / 86400) . ' gün önce';
+    }
+    return (int) date('j', $z) . ' ' . AYLAR_KISA[(int) date('n', $z)] . (date('Y', $z) !== date('Y') ? ' ' . date('Y', $z) : '');
+}
+
+/** 48200 -> "48,2B", 1400000 -> "1,4Mn" */
+function sayi_kisa(int|float|null $n): string
+{
+    $n = (float) $n;
+    if ($n >= 1_000_000) {
+        return rtrim(rtrim(number_format($n / 1_000_000, 1, ',', '.'), '0'), ',') . ' Mn';
+    }
+    if ($n >= 10_000) {
+        return rtrim(rtrim(number_format($n / 1000, 1, ',', '.'), '0'), ',') . 'B';
+    }
+    return number_format($n, 0, ',', '.');
+}
+
+function iso_tarih(string|null $t): string
+{
+    return date('c', strtotime((string) $t) ?: time());
+}

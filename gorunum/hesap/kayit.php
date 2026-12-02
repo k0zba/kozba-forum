@@ -1,0 +1,24 @@
+<?php
+/** Kayıt: kullanıcı adı, görünen ad, e-posta, şifre (iki kez), kurallar onayı; bot tuzağı. E-posta doğrulaması gerekir. */
+bant('Kayıt ol', [], 'Ücretsiz hesap açın; e-postanızı doğruladıktan sonra hemen yazmaya başlayabilirsiniz.');
+?>
+<div class="container-site relative z-10 -mt-8 max-w-lg">
+  <div class="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+    <?php if (isset($hatalar['genel'])) { ?><div class="mb-5 rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert"><?= h($hatalar['genel']) ?></div><?php } ?>
+    <form method="post" class="space-y-5" novalidate>
+      <?= csrf_alani() ?><?= bot_alanlari() ?>
+      <?php parca('alan', ['ad' => 'kadi', 'etiket' => 'Kullanıcı adı', 'ikon' => 'at', 'deger' => eski('kadi'), 'zorunlu' => true, 'oto' => 'username', 'hata' => $hatalar['kadi'] ?? null, 'yardim' => '3–30 karakter: harf, rakam ve alt çizgi. Profil adresinizde görünür.', 'ek' => 'autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_]{3,30}" maxlength="30"']); ?>
+      <?php parca('alan', ['ad' => 'ad', 'etiket' => 'Görünen ad', 'ikon' => 'user', 'deger' => eski('ad'), 'oto' => 'name', 'yardim' => 'İsteğe bağlı. Boş bırakırsanız kullanıcı adınız görünür.', 'ek' => 'maxlength="80"']); ?>
+      <?php parca('alan', ['ad' => 'eposta', 'etiket' => 'E-posta', 'tur' => 'email', 'ikon' => 'envelope-simple', 'deger' => eski('eposta'), 'zorunlu' => true, 'oto' => 'email', 'hata' => $hatalar['eposta'] ?? null, 'yardim' => 'Doğrulama bağlantısı bu adrese gönderilir; başkalarına gösterilmez.', 'ek' => 'inputmode="email" autocapitalize="none" spellcheck="false"']); ?>
+      <?php parca('alan', ['ad' => 'sifre', 'etiket' => 'Şifre', 'tur' => 'password', 'ikon' => 'lock-key', 'zorunlu' => true, 'oto' => 'new-password', 'hata' => $hatalar['sifre'] ?? null, 'yardim' => 'En az 8 karakter; en az bir harf ve bir rakam.', 'ek' => 'minlength="8"']); ?>
+      <?php parca('alan', ['ad' => 'sifre2', 'etiket' => 'Şifre (tekrar)', 'tur' => 'password', 'ikon' => 'lock-key', 'zorunlu' => true, 'oto' => 'new-password', 'hata' => $hatalar['sifre2'] ?? null]); ?>
+      <div>
+        <label class="flex cursor-pointer items-start gap-3 text-sm"><input type="checkbox" name="kurallar" value="1" required class="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-[rgb(var(--brand-600))]"><span><a href="/kurallar" target="_blank" class="font-semibold text-brand-600 hover:underline">Topluluk kurallarını</a> okudum ve kabul ediyorum.</span></label>
+        <?php if (isset($hatalar['kurallar'])) { ?><p class="mt-1.5 text-sm font-medium text-rose-600 dark:text-rose-400"><?= h($hatalar['kurallar']) ?></p><?php } ?>
+      </div>
+      <button type="submit" class="btn btn-primary !h-12 w-full"><?= ikon('user-plus', 'text-lg') ?>Hesabımı oluştur</button>
+    </form>
+  </div>
+  <p class="mt-6 text-center text-sm text-muted">Zaten üye misiniz? <a href="/giris" class="font-semibold text-brand-600 hover:underline">Giriş yapın</a></p>
+</div>
+<?php eski_temizle(); ?>
