@@ -21,6 +21,7 @@ $menu = [
         ['/yonetim/gonderiler', 'chats-circle', 'Gönderiler', yetki_var($u, 'gonderi_yonet'), 0],
         ['/yonetim/yanitlar', 'arrow-bend-up-left', 'Yanıtlar', yetki_var($u, 'yanit_yonet'), 0],
         ['/yonetim/kategoriler', 'folder-simple', 'Kategoriler', yetki_var($u, 'kategori_yonet'), 0],
+        ['/yonetim/bot', 'robot', 'AI Bot', yetki_var($u, 'bot_yonet'), 0],
     ],
     'Sistem' => [
         ['/yonetim/kayitlar', 'clock-counter-clockwise', 'İşlem kaydı', yetki_var($u, 'kayit_gor'), 0],
@@ -28,7 +29,7 @@ $menu = [
         ['/yonetim/ayarlar', 'gear-six', 'Site ayarları', $yonetici, 0],
     ],
 ];
-$aktifMi = fn(string $p) => $p === '/yonetim' ? $yol === '/yonetim' : str_starts_with($yol, $p) || ($p === '/yonetim/uyeler' && str_starts_with($yol, '/yonetim/uye/')) || ($p === '/yonetim/roller' && str_starts_with($yol, '/yonetim/rol/')) || ($p === '/yonetim/kategoriler' && str_starts_with($yol, '/yonetim/kategori/'));
+$aktifMi = fn(string $p) => $p === '/yonetim' ? $yol === '/yonetim' : str_starts_with($yol, $p) || ($p === '/yonetim/uyeler' && str_starts_with($yol, '/yonetim/uye/')) || ($p === '/yonetim/roller' && str_starts_with($yol, '/yonetim/rol/')) || ($p === '/yonetim/kategoriler' && str_starts_with($yol, '/yonetim/kategori/')) || ($p === '/yonetim/gonderiler' && $yol === '/yonetim/gonderi/yeni') || ($p === '/yonetim/yanitlar' && $yol === '/yonetim/yanit/yeni');
 ob_start(); ?>
 <div class="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" aria-hidden="true"></div>
 <div class="relative flex h-[72px] shrink-0 items-center gap-3 px-5">

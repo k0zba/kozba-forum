@@ -5,6 +5,8 @@
  *   php kurulum/arac.php guncelle           mevcut kurulumda eksik tabloları ekler
  *   php kurulum/arac.php html               tüm gönderi / yanıt HTML'ini Markdown'dan yeniden üretir
  *   php kurulum/arac.php yonetici KADI EPOSTA   yönetici hesabı açar; şifre standart girdiden okunur
+ *   php kurulum/arac.php bot [ADET]         AI bot zamanlayıcısı: günlük görevi planlar, zamanı gelen en çok ADET (3) görevi çalıştırır.
+ *                                           Cron ile her 1–5 dakikada bir çalıştırın (sitenin sistem kullanıcısıyla).
  */
 declare(strict_types=1);
 
@@ -58,6 +60,12 @@ if ($komut === 'guncelle') {
     echo "$d şema değişikliği uygulandı\n";
     exit(0);
 }
+if ($komut === 'bot') {
+    require_once CEKIRDEK . '/bot.php';
+    $n = bot_cron(max(1, min(20, (int) ($argv[2] ?? 3))));
+    echo date('Y-m-d H:i:s') . " bot: $n görev çalıştı, " . bot_bekleyen_sayisi(false) . " görev sırada" . PHP_EOL;
+    exit(0);
+}
 if ($komut === 'html') {
     $n = 0;
     foreach (hepsi('SELECT id, icerik FROM gonderiler') as $g) {
@@ -88,6 +96,6 @@ if ($komut === 'yonetici') {
     exit(0);
 }
 if ($komut !== 'sema') {
-    fwrite(STDERR, "kullanım: php kurulum/arac.php sema [--ornek] | guncelle | html | yonetici KADI EPOSTA (şifre stdin)\n");
+    fwrite(STDERR, "kullanım: php kurulum/arac.php sema [--ornek] | guncelle | html | bot [ADET] | yonetici KADI EPOSTA (şifre stdin)\n");
     exit(1);
 }

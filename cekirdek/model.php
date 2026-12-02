@@ -340,6 +340,7 @@ function gonderi_olustur(array $u, array $t, string $durum = 'yayinda'): int
     kategori_sayaclarini_yenile((int) $t['kategori_id']);
     if ($durum === 'yayinda') {
         bahsetme_bildirimleri($u, $t['icerik'], $id, null);
+        telegram_yeni_gonderi($id);
     }
     return $id;
 }

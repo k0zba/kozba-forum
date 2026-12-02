@@ -254,3 +254,41 @@ CREATE TABLE IF NOT EXISTS roller (
   olusturma DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY anahtar (anahtar)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
+-- AI bot hesapları: normal üyelerdir; bu tabloda olmaları bot olduklarını gösterir (aktif=0: görevlerde kullanılmaz)
+CREATE TABLE IF NOT EXISTS bot_uyeler (
+  kullanici_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  olusturma DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
+-- AI bot ek promptları (kategoriye özel çalıştırıcılar; kategori_id doluysa o kategoride kendiliğinden kullanılır)
+CREATE TABLE IF NOT EXISTS bot_promptlar (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ad VARCHAR(80) NOT NULL,
+  tur ENUM('yanit','konu') NOT NULL DEFAULT 'yanit',
+  kategori_id INT UNSIGNED NULL,
+  icerik TEXT NOT NULL,
+  olusturma DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY kategori (tur, kategori_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
+-- AI bot görev kuyruğu ve geçmişi (hedef: son_cevapsiz | rastgele | son_konular | kategori)
+CREATE TABLE IF NOT EXISTS bot_gorevler (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tur ENUM('yanit','konu') NOT NULL,
+  hedef VARCHAR(20) NOT NULL DEFAULT 'son_cevapsiz',
+  kategori_id INT UNSIGNED NULL,
+  prompt_id INT UNSIGNED NULL,
+  kaynak ENUM('elle','gorev') NOT NULL DEFAULT 'elle',
+  zaman DATETIME NOT NULL,
+  durum ENUM('bekliyor','calisiyor','tamam','hata') NOT NULL DEFAULT 'bekliyor',
+  kullanici_id INT UNSIGNED NULL,
+  gonderi_id INT UNSIGNED NULL,
+  yanit_id INT UNSIGNED NULL,
+  sonuc VARCHAR(255) NOT NULL DEFAULT '',
+  olusturma DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  bitis DATETIME NULL,
+  KEY sira (durum, zaman),
+  KEY kullanici (kullanici_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;

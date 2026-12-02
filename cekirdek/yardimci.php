@@ -24,6 +24,21 @@ function ayar(string $yol, mixed $varsayilan = null): mixed
  * veritabanı ve e-posta sunucusu bilgileri yalnızca ayar.php'de kalır.
  */
 const PANEL_AYARLARI = ['site.ad', 'site.aciklama', 'duyuru.metin', 'duyuru.adres', 'duyuru.tur', 'uyelik.kayit_acik', 'bakim.acik', 'bakim.mesaj', 'kurallar.metin', 'eposta.gonderen_ad', 'etiket.acik', 'etiket.robots', 'menu.ust', 'menu.alt'];
+/** Bu öneklerle başlayan anahtarlar da panelden yönetilir: kayıt doğrulama, Telegram bildirimleri, AI bot */
+const PANEL_AYAR_ONEKLERI = ['kayit.', 'telegram.', 'bot.'];
+
+function panel_ayari_mi(string $anahtar): bool
+{
+    if (in_array($anahtar, PANEL_AYARLARI, true)) {
+        return true;
+    }
+    foreach (PANEL_AYAR_ONEKLERI as $on) {
+        if (str_starts_with($anahtar, $on)) {
+            return true;
+        }
+    }
+    return false;
+}
 
 function ayar_ata(string $yol, mixed $deger): void
 {
@@ -46,8 +61,8 @@ function ayarlari_yukle(): void
         return; // tablo henüz yoksa (kurulum / güncelleme öncesi) ayar.php geçerli
     }
     foreach ($satirlar as $anahtar => $deger) {
-        if (in_array($anahtar, PANEL_AYARLARI, true)) {
-            ayar_ata($anahtar, json_decode((string) $deger, true));
+        if (panel_ayari_mi((string) $anahtar)) {
+            ayar_ata((string) $anahtar, json_decode((string) $deger, true));
         }
     }
 }
@@ -56,7 +71,7 @@ function ayarlari_yukle(): void
 function ayarlari_kaydet(array $degerler): void
 {
     foreach ($degerler as $anahtar => $deger) {
-        if (!in_array($anahtar, PANEL_AYARLARI, true)) {
+        if (!panel_ayari_mi($anahtar)) {
             continue;
         }
         sorgu('INSERT INTO ayarlar (anahtar, deger) VALUES (?, ?) ON DUPLICATE KEY UPDATE deger = VALUES(deger)', [$anahtar, json_encode($deger, JSON_UNESCAPED_UNICODE)]);

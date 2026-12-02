@@ -41,6 +41,7 @@ const YETKI_GRUPLARI = [
         'kategori_yonet' => ['Kategorileri yönetme', 'Bölüm ve forum ekleme, düzenleme, sıralama, silme.', 'folder-simple'],
         'kayit_gor' => ['İşlem kaydını görme', 'Tüm yönetim işlemlerinin geçmişini görür.', 'clock-counter-clockwise'],
         'menu_yonet' => ['Menüleri yönetme', 'Üst menü, mobil menü ve alt bilgi bağlantılarını düzenleme.', 'list'],
+        'bot_yonet' => ['AI botu yönetme', 'AI Bot bölümü: bot hesapları, otomatik konu / yanıt, promptlar ve API anahtarları.', 'robot'],
         'ayar_yonet' => ['Site ayarları', 'Site ayarları, bakım modu, etiketler ve sunucu ortam raporu.', 'gear-six'],
     ]],
 ];

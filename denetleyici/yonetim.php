@@ -255,7 +255,7 @@ function yonetim_gonderi_islem(): void
                 $n++;
                 break;
             case 'yayinla':
-                if (in_array($g['durum'], ['taslak', 'beklemede'], true)) { gonderi_geri_al($g); sorgu('UPDATE gonderiler SET son_etkinlik = NOW() WHERE id = ?', [$g['id']]); $n++; }
+                if (in_array($g['durum'], ['taslak', 'beklemede'], true)) { gonderi_geri_al($g); sorgu('UPDATE gonderiler SET son_etkinlik = NOW() WHERE id = ?', [$g['id']]); telegram_yeni_gonderi((int) $g['id']); $n++; }
                 break;
             case 'tasi':
                 if ((int) $g['kategori_id'] !== $hedefKategori) { sorgu('UPDATE gonderiler SET kategori_id = ? WHERE id = ?', [$hedefKategori, $g['id']]); $kategoriler[] = $hedefKategori; $n++; }
@@ -273,6 +273,110 @@ function yonetim_gonderi_islem(): void
     $adlar = ['sil' => 'silindi', 'geri_al' => 'geri alındı', 'kalici_sil' => 'kalıcı olarak silindi', 'yayinla' => 'yayınlandı', 'tasi' => 'taşındı', 'sabitle' => 'güncellendi', 'kilitle' => 'güncellendi', 'one_cikar' => 'güncellendi'];
     flas('basari', "$n gönderi " . $adlar[$eylem] . '.');
     yonetim_donus('/yonetim/gonderiler');
+}
+
+/**
+ * Panelden içerik eklerken yazar: boşsa yönetici kendisi, "@kadi" ile etkin bir üye, "bot" ile rastgele etkin bot hesabı.
+ * Dönüş: [üye satırı | null, hata metni]
+ */
+function yonetim_yazar_sec(array $u, string $girdi): array
+{
+    $girdi = ltrim(trim($girdi), '@');
+    if ($girdi === '') {
+        return [$u, ''];
+    }
+    if ($girdi === 'bot') {
+        try {
+            $b = tek("SELECT k.* FROM bot_uyeler b JOIN kullanicilar k ON k.id = b.kullanici_id WHERE k.durum = 'aktif' ORDER BY RAND() LIMIT 1");
+        } catch (PDOException) {
+            $b = null;
+        }
+        return $b ? [$b, ''] : [null, 'Etkin bot hesabı yok. AI Bot › Kullanıcılar bölümünden oluşturun.'];
+    }
+    $k = kullanici_kadi($girdi);
+    if (!$k) {
+        return [null, '@' . $girdi . ' adında bir üye yok.'];
+    }
+    if ($k['durum'] !== 'aktif') {
+        return [null, '@' . $k['kadi'] . ' etkin değil (doğrulama bekliyor ya da askıda).'];
+    }
+    return [$k, ''];
+}
+
+/** Yazar alanı için öneri listesi: son görülen üyeler ve bot hesapları */
+function yonetim_yazar_onerileri(): array
+{
+    return array_column(hepsi("SELECT kadi FROM kullanicilar WHERE durum = 'aktif' ORDER BY son_gorulme IS NULL, son_gorulme DESC, id DESC LIMIT 150"), 'kadi');
+}
+
+/** Panelden yeni konu / blog yazısı: başka bir üye (ya da bot hesabı) adına da açılabilir */
+function yonetim_gonderi_yeni(): void
+{
+    $u = yonetim_erisim('gonderi_yonet');
+    $forumlar = secilebilir_forumlar($u);
+    $veri = ['tur' => girdi('tur') === 'makale' ? 'makale' : 'tartisma', 'baslik' => '', 'icerik' => '', 'kategori_id' => girdi('kategori'), 'etiketler' => '', 'ozet' => '', 'kapak' => '',
+        'yazar' => '', 'durum' => 'yayinda', 'sabit' => false, 'kilitli' => false, 'one_cikan' => false];
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        $veri = ['tur' => girdi('tur') === 'makale' ? 'makale' : 'tartisma', 'baslik' => girdi('baslik'), 'icerik' => (string) ($_POST['icerik'] ?? ''), 'kategori_id' => girdi('kategori_id'),
+            'etiketler' => girdi('etiketler'), 'ozet' => girdi('ozet'), 'kapak' => '', 'yazar' => mb_substr(girdi('yazar'), 0, 40),
+            'durum' => girdi('durum') === 'taslak' ? 'taslak' : 'yayinda', 'sabit' => !empty($_POST['sabit']), 'kilitli' => !empty($_POST['kilitli']), 'one_cikan' => !empty($_POST['one_cikan'])];
+        [$yazar, $yazarHata] = yonetim_yazar_sec($u, $veri['yazar']);
+        if ($yazarHata !== '') {
+            $hatalar['yazar'] = $yazarHata;
+        }
+        // Yetki ve forum denetimi paneli kullanan yöneticiye göre yapılır (yazar sıradan bir üye olabilir)
+        $hatalar += gonderi_dogrula($u, $veri, $temiz);
+        if (!$hatalar) {
+            $id = gonderi_olustur($yazar, $temiz, $veri['durum']);
+            $bayrak = array_filter(['sabit' => $veri['sabit'], 'kilitli' => $veri['kilitli'], 'one_cikan' => $veri['one_cikan']]);
+            if ($bayrak) {
+                guncelle('gonderiler', $id, array_map(fn() => 1, $bayrak));
+            }
+            $yazarNotu = (int) $yazar['id'] === (int) $u['id'] ? '' : ' (@' . $yazar['kadi'] . ' adına)';
+            yonetim_kaydet($u, 'gonderi_ekle', 'gonderi', $id, '"' . mb_substr($temiz['baslik'], 0, 120) . '"' . $yazarNotu);
+            flas('basari', ($veri['durum'] === 'taslak' ? 'Taslak kaydedildi' : ($temiz['tur'] === 'makale' ? 'Blog yazısı yayınlandı' : 'Konu açıldı')) . $yazarNotu . '.');
+            yonlendir(url('/yonetim/gonderiler') . ($veri['durum'] === 'taslak' ? '?durum=taslak' : ''));
+        }
+    }
+    yonetim_sayfa('gonderi-yeni', ['baslik' => 'Yeni gönderi', 'u' => $u, 'veri' => $veri, 'hatalar' => $hatalar, 'forumlar' => $forumlar, 'oneriler' => yonetim_yazar_onerileri()]);
+}
+
+/** Panelden yanıt ekleme: ?gonderi=<id> ile konu seçili gelir; yanıt başka bir üye ya da bot hesabı adına yazılabilir */
+function yonetim_yanit_yeni(): void
+{
+    $u = yonetim_erisim('yanit_yonet');
+    $gonderiId = (int) girdi('gonderi');
+    $veri = ['gonderi' => $gonderiId ?: '', 'icerik' => '', 'yazar' => ''];
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        $veri = ['gonderi' => (int) ltrim(girdi('gonderi'), '#'), 'icerik' => (string) ($_POST['icerik'] ?? ''), 'yazar' => mb_substr(girdi('yazar'), 0, 40)];
+        $gonderiId = $veri['gonderi'];
+    }
+    $g = $gonderiId ? tek("SELECT g.*, k.ad AS kategori_ad, u.kadi FROM gonderiler g JOIN kategoriler k ON k.id = g.kategori_id JOIN kullanicilar u ON u.id = g.kullanici_id WHERE g.id = ?", [$gonderiId]) : null;
+    if (istek_yontemi() === 'POST') {
+        if (!$g) {
+            $hatalar['gonderi'] = 'Bu numarada bir gönderi yok.';
+        } elseif ($g['durum'] !== 'yayinda') {
+            $hatalar['gonderi'] = 'Yalnızca yayındaki gönderilere yanıt eklenebilir.';
+        }
+        [$yazar, $yazarHata] = yonetim_yazar_sec($u, $veri['yazar']);
+        if ($yazarHata !== '') {
+            $hatalar['yazar'] = $yazarHata;
+        }
+        if ($e = yanit_dogrula($veri['icerik'])) {
+            $hatalar['icerik'] = $e;
+        }
+        if (!$hatalar) {
+            $yid = yanit_olustur($yazar, $g, $veri['icerik']);
+            $yazarNotu = (int) $yazar['id'] === (int) $u['id'] ? '' : ' (@' . $yazar['kadi'] . ' adına)';
+            yonetim_kaydet($u, 'yanit_ekle', 'yanit', $yid, '"' . mb_substr($g['baslik'], 0, 100) . '" konusuna' . $yazarNotu);
+            flas('basari', 'Yanıt eklendi' . $yazarNotu . '.');
+            yonlendir(url('/yonetim/yanitlar', ['gonderi' => $g['id']]));
+        }
+    }
+    $sonKonular = hepsi("SELECT id, baslik, yanit_sayisi FROM gonderiler WHERE durum = 'yayinda' ORDER BY son_etkinlik DESC LIMIT 40");
+    yonetim_sayfa('yanit-yeni', ['baslik' => 'Yeni yanıt', 'u' => $u, 'veri' => $veri, 'g' => $g, 'hatalar' => $hatalar, 'son_konular' => $sonKonular, 'oneriler' => yonetim_yazar_onerileri()]);
 }
 
 /* ---------- Yanıtlar ---------- */
@@ -428,7 +532,7 @@ function yonetim_kategori(string $id = ''): void
             yonlendir(url('/yonetim/kategoriler') . '#k-' . $kid);
         }
     }
-    yonetim_sayfa('kategori', ['baslik' => $k ? $k['ad'] : ($veri['ust_id'] === null ? 'Yeni bölüm' : 'Yeni forum'), 'u' => $u, 'k' => $k, 'veri' => $veri, 'hatalar' => $hatalar,
+    yonetim_sayfa('kategori', ['baslik' => $k ? $k['ad'] : ($veri['ust_id'] === null ? 'Yeni Kategori' : 'Yeni forum'), 'u' => $u, 'k' => $k, 'veri' => $veri, 'hatalar' => $hatalar,
         'bolumler' => $bolumler, 'alt_sayisi' => $altSayisi, 'gonderi_sayisi' => $gonderiSayisi]);
 }
 
@@ -621,7 +725,15 @@ const AYAR_ALANLARI = [
     'uyelik.kayit_acik' => ['kayit_acik', 'Yeni üye kaydı'], 'bakim.acik' => ['bakim_acik', 'Bakım modu'], 'bakim.mesaj' => ['bakim_mesaj', 'Bakım mesajı'],
     'kurallar.metin' => ['kurallar_metin', 'Topluluk kuralları'], 'eposta.gonderen_ad' => ['gonderen_ad', 'E-posta gönderen adı'],
     'etiket.acik' => ['etiket_acik', 'Etiket sistemi'], 'etiket.robots' => ['etiket_robots', 'Etiket sayfaları robots'],
+    'kayit.eposta_onay' => ['kayit_eposta_onay', 'Kayıtta e-posta onayı'], 'kayit.turnstile' => ['kayit_turnstile', 'Cloudflare Turnstile'],
+    'kayit.turnstile_site' => ['turnstile_site', 'Turnstile site anahtarı'], 'kayit.turnstile_gizli' => ['turnstile_gizli', 'Turnstile gizli anahtarı'],
+    'kayit.soru' => ['kayit_soru', 'Kayıt sorusu'], 'kayit.sorular' => ['kayit_sorular', 'Kayıt soruları'],
+    'telegram.acik' => ['telegram_acik', 'Telegram bildirimleri'], 'telegram.token' => ['telegram_token', 'Telegram bot jetonu'],
+    'telegram.sohbet' => ['telegram_sohbet', 'Telegram sohbet kimliği'], 'telegram.gonderi' => ['telegram_gonderi', 'Telegram: yeni gönderi'],
+    'telegram.uye' => ['telegram_uye', 'Telegram: yeni üye'], 'telegram.bot_icerik' => ['telegram_bot_icerik', 'Telegram: bot içerikleri'],
 ];
+/** Panelde geri gösterilmeyen gizli ayarlar: boş bırakılırsa eski değer korunur, "sil" kutusu temizler */
+const GIZLI_AYARLAR = ['kayit.turnstile_gizli', 'telegram.token'];
 
 function yonetim_ayarlar(): void
 {
@@ -633,6 +745,12 @@ function yonetim_ayarlar(): void
         'uyelik.kayit_acik' => kayit_acik(), 'bakim.acik' => bakim_acik(), 'bakim.mesaj' => (string) ayar('bakim.mesaj', ''),
         'kurallar.metin' => (string) ayar('kurallar.metin', ''), 'eposta.gonderen_ad' => (string) ayar('eposta.gonderen_ad', ''),
         'etiket.acik' => etiket_acik(), 'etiket.robots' => etiket_robots(),
+        'kayit.eposta_onay' => kayit_eposta_onayi(), 'kayit.turnstile' => (bool) ayar('kayit.turnstile', false),
+        'kayit.turnstile_site' => (string) ayar('kayit.turnstile_site', ''), 'kayit.turnstile_gizli' => (string) ayar('kayit.turnstile_gizli', ''),
+        'kayit.soru' => (bool) ayar('kayit.soru', false), 'kayit.sorular' => (string) ayar('kayit.sorular', ''),
+        'telegram.acik' => (bool) ayar('telegram.acik', false), 'telegram.token' => (string) ayar('telegram.token', ''),
+        'telegram.sohbet' => (string) ayar('telegram.sohbet', ''), 'telegram.gonderi' => (bool) ayar('telegram.gonderi', true),
+        'telegram.uye' => (bool) ayar('telegram.uye', true), 'telegram.bot_icerik' => (bool) ayar('telegram.bot_icerik', false),
     ];
     $veri = $mevcut;
     $hatalar = [];
@@ -648,8 +766,23 @@ function yonetim_ayarlar(): void
             'eposta.gonderen_ad' => $tekSatir('gonderen_ad'),
             'etiket.acik' => !empty($_POST['etiket_acik']),
             'etiket.robots' => array_key_exists(girdi('etiket_robots'), ETIKET_ROBOTS_SECENEKLERI) ? girdi('etiket_robots') : $mevcut['etiket.robots'],
+            'kayit.eposta_onay' => !empty($_POST['kayit_eposta_onay']), 'kayit.turnstile' => !empty($_POST['kayit_turnstile']),
+            'kayit.turnstile_site' => trim(girdi('turnstile_site')), 'kayit.turnstile_gizli' => $mevcut['kayit.turnstile_gizli'],
+            'kayit.soru' => !empty($_POST['kayit_soru']), 'kayit.sorular' => $cokSatir('kayit_sorular'),
+            'telegram.acik' => !empty($_POST['telegram_acik']), 'telegram.token' => $mevcut['telegram.token'],
+            'telegram.sohbet' => trim(girdi('telegram_sohbet')), 'telegram.gonderi' => !empty($_POST['telegram_gonderi']),
+            'telegram.uye' => !empty($_POST['telegram_uye']), 'telegram.bot_icerik' => !empty($_POST['telegram_bot_icerik']),
         ];
-        $uzunluk = ['site.ad' => 60, 'site.aciklama' => 200, 'duyuru.metin' => 240, 'duyuru.adres' => 255, 'bakim.mesaj' => 500, 'kurallar.metin' => 12000, 'eposta.gonderen_ad' => 60];
+        foreach (GIZLI_AYARLAR as $g) {
+            $alanAdi = AYAR_ALANLARI[$g][0];
+            if (!empty($_POST[$alanAdi . '_sil'])) {
+                $veri[$g] = '';
+            } elseif (trim((string) ($_POST[$alanAdi] ?? '')) !== '') {
+                $veri[$g] = trim((string) $_POST[$alanAdi]);
+            }
+        }
+        $uzunluk = ['site.ad' => 60, 'site.aciklama' => 200, 'duyuru.metin' => 240, 'duyuru.adres' => 255, 'bakim.mesaj' => 500, 'kurallar.metin' => 12000, 'eposta.gonderen_ad' => 60,
+            'kayit.turnstile_site' => 120, 'kayit.turnstile_gizli' => 200, 'kayit.sorular' => 4000, 'telegram.token' => 120, 'telegram.sohbet' => 60];
         foreach ($uzunluk as $a => $n) {
             if (mb_strlen($veri[$a]) > $n) {
                 $hatalar[$a] = 'En fazla ' . number_format($n, 0, ',', '.') . ' karakter olabilir (şu an ' . number_format(mb_strlen($veri[$a]), 0, ',', '.') . ').';
@@ -669,6 +802,41 @@ function yonetim_ayarlar(): void
                 $hatalar['duyuru.adres'] = 'Site içi bir yol (ör. /kurallar) ya da https:// ile başlayan bir adres girin.';
             }
         }
+        if ($veri['kayit.turnstile']) {
+            if ($veri['kayit.turnstile_site'] === '') {
+                $hatalar['kayit.turnstile_site'] = 'Turnstile açıkken site anahtarını (site key) girin.';
+            }
+            if ($veri['kayit.turnstile_gizli'] === '') {
+                $hatalar['kayit.turnstile_gizli'] = 'Turnstile açıkken gizli anahtarı (secret key) girin.';
+            }
+        }
+        if ($veri['kayit.turnstile_site'] !== '' && !isset($hatalar['kayit.turnstile_site']) && !preg_match('/^[A-Za-z0-9_-]{10,120}$/', $veri['kayit.turnstile_site'])) {
+            $hatalar['kayit.turnstile_site'] = 'Site anahtarı yalnızca harf, rakam, - ve _ içerir (ör. 0x4AAAAAAA…).';
+        }
+        if ($veri['kayit.sorular'] !== '' && !isset($hatalar['kayit.sorular'])) {
+            $gecerli = count(kayit_sorulari($veri['kayit.sorular']));
+            $dolu = count(array_filter(preg_split('/\R/u', $veri['kayit.sorular']), fn($x) => trim($x) !== ''));
+            if ($gecerli < $dolu) {
+                $hatalar['kayit.sorular'] = 'Her satır "Soru = cevap" biçiminde olmalı; ' . ($dolu - $gecerli) . ' satır okunamadı.';
+            }
+        }
+        if ($veri['kayit.soru'] && !kayit_sorulari($veri['kayit.sorular'])) {
+            $hatalar['kayit.sorular'] ??= 'Soru – cevap açıkken en az bir soru yazın.';
+        }
+        if ($veri['telegram.token'] !== '' && !isset($hatalar['telegram.token']) && !preg_match('/^\d{5,15}:[A-Za-z0-9_-]{20,80}$/', $veri['telegram.token'])) {
+            $hatalar['telegram.token'] = 'Bot jetonu "123456789:AA…" biçiminde olmalı (BotFather verir).';
+        }
+        if ($veri['telegram.sohbet'] !== '' && !isset($hatalar['telegram.sohbet']) && !preg_match('/^(-?\d{3,20}|@[A-Za-z0-9_]{5,32})$/', $veri['telegram.sohbet'])) {
+            $hatalar['telegram.sohbet'] = 'Sohbet kimliği sayı (ör. -1001234567890) ya da @kanaladi olmalı.';
+        }
+        if ($veri['telegram.acik']) {
+            if ($veri['telegram.token'] === '') {
+                $hatalar['telegram.token'] ??= 'Bildirimler açıkken bot jetonunu girin.';
+            }
+            if ($veri['telegram.sohbet'] === '') {
+                $hatalar['telegram.sohbet'] ??= 'Bildirimler açıkken sohbet kimliğini girin.';
+            }
+        }
         if ($adres !== '' && $veri['duyuru.metin'] === '' && !isset($hatalar['duyuru.adres'])) {
             $hatalar['duyuru.metin'] = 'Bağlantı verdiyseniz duyuru metnini de yazın (metin boşken bant görünmez).';
         }
@@ -684,7 +852,7 @@ function yonetim_ayarlar(): void
                 unset($degisen['bakim.acik']);
             }
             if ($degisen) {
-                $adlar = array_map(fn($a) => AYAR_ALANLARI[$a][1] . (is_bool($veri[$a]) ? ($veri[$a] ? ' (açık)' : ' (kapalı)') : ''), array_keys($degisen));
+                $adlar = array_map(fn($a) => AYAR_ALANLARI[$a][1] . (is_bool($veri[$a]) ? ($veri[$a] ? ' (açık)' : ' (kapalı)') : (in_array($a, GIZLI_AYARLAR, true) ? ($veri[$a] === '' ? ' (silindi)' : ' (değişti)') : '')), array_keys($degisen));
                 yonetim_kaydet($u, 'ayar_guncelle', 'sistem', null, implode(', ', $adlar));
             }
             flas('basari', 'Ayarlar kaydedildi.' . ($veri['bakim.acik'] && !$mevcut['bakim.acik'] ? ' Bakım modu açık: siteyi şu an yalnızca ekip görebiliyor.' : ''));
@@ -692,6 +860,24 @@ function yonetim_ayarlar(): void
         }
     }
     yonetim_sayfa('ayarlar', ['baslik' => 'Site ayarları', 'u' => $u, 'veri' => $veri, 'hatalar' => $hatalar]);
+}
+
+/** Kayıtlı Telegram ayarlarıyla deneme mesajı */
+function yonetim_test_telegram(): void
+{
+    $u = yonetim_erisim('ayar_yonet');
+    if (!sinir_kontrol('test-telegram:' . $u['id'], 10, 3600)) {
+        flas('hata', 'Son bir saatte çok fazla deneme mesajı gönderildi. Biraz sonra tekrar deneyin.');
+        yonlendir(url('/yonetim/ayarlar') . '#telegram');
+    }
+    if ((string) ayar('telegram.token', '') === '' || (string) ayar('telegram.sohbet', '') === '') {
+        flas('hata', 'Önce bot jetonunu ve sohbet kimliğini kaydedin.');
+        yonlendir(url('/yonetim/ayarlar') . '#telegram');
+    }
+    [$tamam, $hata] = telegram_gonder('✅ <b>' . telegram_kacis((string) ayar('site.ad', 'Forum')) . "</b>\nTelegram bildirimleri çalışıyor. Bu bir deneme mesajıdır.");
+    yonetim_kaydet($u, 'test_telegram', 'sistem', null, $tamam ? 'Gönderildi' : 'Gönderilemedi');
+    flas($tamam ? 'basari' : 'hata', $tamam ? 'Deneme mesajı Telegram’a gönderildi.' : 'Mesaj gönderilemedi: ' . $hata);
+    yonlendir(url('/yonetim/ayarlar') . '#telegram');
 }
 
 /** Yöneticinin kendi adresine deneme e-postası (ayar.php'deki e-posta yapılandırmasını sınamak için) */

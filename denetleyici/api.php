@@ -218,6 +218,7 @@ function api_gonderi_duzenle(string $id): void
     if ($g['durum'] === 'taslak' && ($veri['durum'] ?? '') === 'yayinda') {
         sorgu("UPDATE gonderiler SET durum = 'yayinda', olusturma = NOW(), son_etkinlik = NOW() WHERE id = ?", [$g['id']]);
         kategori_sayaclarini_yenile((int) $temiz['kategori_id']);
+        telegram_yeni_gonderi((int) $g['id']);
     }
     foreach (['sabit' => 'sabitle', 'kilitli' => 'kilitle', 'one_cikan' => 'one_cikar'] as $alan => $eylem) {
         if (array_key_exists($alan, $veri) && yetkili($u, $eylem, $g)) {

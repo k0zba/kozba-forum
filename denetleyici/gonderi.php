@@ -110,6 +110,7 @@ function duzenle(string $id): void
                 sorgu("UPDATE gonderiler SET durum = 'yayinda', olusturma = NOW(), son_etkinlik = NOW() WHERE id = ?", [$g['id']]);
                 sorgu('UPDATE kullanicilar SET gonderi_sayisi = gonderi_sayisi + 1 WHERE id = ?', [$g['kullanici_id']]);
                 kategori_sayaclarini_yenile((int) $temiz['kategori_id']);
+                telegram_yeni_gonderi((int) $g['id']);
             }
             flas('basari', 'Değişiklikler kaydedildi.');
             yonlendir(gonderi_url(['id' => $g['id'], 'slug' => slug($temiz['baslik']), 'tur' => $temiz['tur']]));

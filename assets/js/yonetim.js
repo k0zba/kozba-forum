@@ -245,4 +245,70 @@
     }
     guncelle();
   });
+
+  // Katlanır bölümler (<details data-katlanir="ad">): açık / kapalı durumu tarayıcıda hatırlanır; hatalı alan içeren bölüm hep açılır
+  $$('details[data-katlanir]').forEach(function (k) {
+    var anahtar = 'yonetim-katlanir:' + k.getAttribute('data-katlanir');
+    if (k.querySelector('[aria-invalid="true"]')) {
+      k.open = true;
+    } else {
+      try { var v = localStorage.getItem(anahtar); if (v !== null) { k.open = v === '1'; } } catch (e) {}
+    }
+    k.addEventListener('toggle', function () { try { localStorage.setItem(anahtar, k.open ? '1' : '0'); } catch (e) {} });
+  });
+
+  // Onay isteyen tek düğmeler (formun diğer düğmeleri sormadan gönderir)
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-onay]');
+    if (b && !window.confirm(b.getAttribute('data-onay'))) { e.preventDefault(); }
+  });
+
+  // Adet seçici (− sayı +)
+  $$('[data-adet]').forEach(function (kutu) {
+    var g = kutu.querySelector('input');
+    $$('[data-adim]', kutu).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var min = +(g.min || 1), max = +(g.max || 50), v = (parseInt(g.value, 10) || 0) + (+b.getAttribute('data-adim'));
+        g.value = Math.max(min, Math.min(max, v));
+      });
+    });
+  });
+
+  // Bot görev işleyici: zamanı gelmiş görevleri tek tek çalıştırır (sayfa kapanırsa cron devam eder)
+  $$('[data-bot-isleyici]').forEach(function (kutu) {
+    var adres = kutu.getAttribute('data-adres');
+    var sayac = kutu.querySelector('[data-bot-sayac]');
+    var gunluk = kutu.querySelector('[data-bot-gunluk]');
+    var durum = kutu.querySelector('[data-bot-durum]');
+    var dur = kutu.querySelector('[data-bot-dur]');
+    var jeton = function () { var i = d.querySelector('input[name="_jeton"]'); return i ? i.value : ''; };
+    var durdu = false, hata = 0, islenen = 0;
+    if (dur) { dur.addEventListener('click', function () { durdu = true; dur.disabled = true; durum.textContent = 'Durduruldu. Kalan görevleri arka plan cron çalıştıracak.'; }); }
+    var satir = function (metin, iyi) {
+      var li = d.createElement('li');
+      li.className = 'flex items-start gap-2 ' + (iyi ? 'text-ink' : 'text-rose-600 dark:text-rose-400');
+      li.textContent = (iyi ? '✓ ' : '✕ ') + metin;
+      gunluk.insertBefore(li, gunluk.firstChild);
+    };
+    var adim = function () {
+      if (durdu) { return; }
+      var fd = new FormData(); fd.append('_jeton', jeton());
+      fetch(adres, { method: 'POST', body: fd, headers: { 'Accept': 'application/json', 'X-CSRF-Token': jeton() }, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.islenen) { islenen++; satir(j.islenen.metin, j.islenen.durum === 'tamam'); }
+          if (sayac) { sayac.textContent = j.bekleyen; }
+          if (j.bekleyen > 0 && !durdu) { durum.textContent = 'Çalışıyor… (' + islenen + ' görev bitti)'; setTimeout(adim, 400); return; }
+          durum.textContent = islenen + ' görev işlendi. Sayfa yenileniyor…';
+          if (dur) { dur.hidden = true; }
+          setTimeout(function () { location.reload(); }, 1500);
+        })
+        .catch(function () {
+          hata++;
+          if (hata < 3) { setTimeout(adim, 3000); return; }
+          durum.textContent = 'Bağlantı hatası. Kalan görevleri arka plan cron çalıştıracak.';
+        });
+    };
+    adim();
+  });
 })();

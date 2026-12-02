@@ -12,7 +12,7 @@ $bolumSayisi = count($agac);
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <p class="max-w-2xl text-sm text-muted">Bölümler anasayfada başlık olarak görünür, konular ve blog yazıları bölümlerin altındaki forumlarda açılır. Sırayı oklarla değiştirin.</p>
     <div class="flex shrink-0 gap-2">
-      <a href="/yonetim/kategori/yeni?tur=bolum" class="btn btn-outline flex-1 justify-center sm:flex-none"><?= ikon('folder-simple-plus') ?>Yeni bölüm</a>
+      <a href="/yonetim/kategori/yeni?tur=bolum" class="btn btn-outline flex-1 justify-center sm:flex-none"><?= ikon('folder-simple-plus') ?>Yeni Kategori</a>
       <?php if ($agac) { ?><a href="/yonetim/kategori/yeni" class="btn btn-primary flex-1 justify-center sm:flex-none"><?= ikon('plus') ?>Yeni forum</a><?php } ?>
     </div>
   </div>
@@ -22,7 +22,7 @@ $bolumSayisi = count($agac);
     <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><?= ikon('folder-simple', 'text-2xl') ?></span>
     <h2 class="mt-4 font-bold">Henüz kategori yok</h2>
     <p class="mt-1 text-sm text-muted">Önce bir bölüm açın, sonra altına forumlar ekleyin.</p>
-    <a href="/yonetim/kategori/yeni?tur=bolum" class="btn btn-primary mt-5"><?= ikon('folder-simple-plus') ?>İlk bölümü oluştur</a>
+    <a href="/yonetim/kategori/yeni?tur=bolum" class="btn btn-primary mt-5"><?= ikon('folder-simple-plus') ?>İlk kategoriyi oluştur</a>
   </div>
   <?php } else { ?>
   <form method="post" action="/yonetim/kategoriler/sira" class="space-y-5">

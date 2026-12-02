@@ -10,8 +10,11 @@ $donus = $_SERVER['REQUEST_URI'] ?? '/yonetim/gonderiler';
 $kucuk = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors';
 ?>
 <div class="space-y-4">
-  <div class="flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar sm:inline-flex" role="group" aria-label="Duruma göre">
-    <?= y_sekme('Tümü', ['durum' => null], $durum === '', $tumu) ?><?= y_sekme('Yayında', ['durum' => 'yayinda'], $durum === 'yayinda', (int) ($sayilar['yayinda'] ?? 0)) ?><?= y_sekme('Taslak', ['durum' => 'taslak'], $durum === 'taslak', (int) ($sayilar['taslak'] ?? 0)) ?><?= y_sekme('Onay bekleyen', ['durum' => 'beklemede'], $durum === 'beklemede', (int) ($sayilar['beklemede'] ?? 0)) ?><?= y_sekme('Silinen', ['durum' => 'silindi'], $durum === 'silindi', (int) ($sayilar['silindi'] ?? 0)) ?>
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar sm:inline-flex" role="group" aria-label="Duruma göre">
+      <?= y_sekme('Tümü', ['durum' => null], $durum === '', $tumu) ?><?= y_sekme('Yayında', ['durum' => 'yayinda'], $durum === 'yayinda', (int) ($sayilar['yayinda'] ?? 0)) ?><?= y_sekme('Taslak', ['durum' => 'taslak'], $durum === 'taslak', (int) ($sayilar['taslak'] ?? 0)) ?><?= y_sekme('Onay bekleyen', ['durum' => 'beklemede'], $durum === 'beklemede', (int) ($sayilar['beklemede'] ?? 0)) ?><?= y_sekme('Silinen', ['durum' => 'silindi'], $durum === 'silindi', (int) ($sayilar['silindi'] ?? 0)) ?>
+    </div>
+    <a href="/yonetim/gonderi/yeni<?= $kategori ? '?kategori=' . $kategori : '' ?>" class="btn btn-primary shrink-0 justify-center"><?= ikon('plus') ?>Yeni gönderi</a>
   </div>
 
   <form method="get" class="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]" role="search">
@@ -55,6 +58,7 @@ $kucuk = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semi
           <p class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted"><span>#<?= (int) $g['id'] ?></span><a href="/yonetim/gonderiler?q=<?= rawurlencode($g['kadi']) ?>" class="font-semibold text-ink hover:text-brand-600">@<?= h($g['kadi']) ?></a><span class="rounded px-1.5 <?= renk_sinifi($g['kategori_renk']) ?>"><?= h($g['kategori_ad']) ?></span><span><?= h(tarih_tr($g['olusturma'], true)) ?></span><a href="/yonetim/yanitlar?gonderi=<?= (int) $g['id'] ?>" class="hover:text-brand-600"><?= (int) $g['yanit_sayisi'] ?> yanıt</a><span><?= sayi_kisa($g['goruntulenme']) ?> görüntülenme</span></p>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <a href="/gonderi/<?= (int) $g['id'] ?>/duzenle" class="<?= $kucuk ?> bg-surface-2 hover:text-brand-600"><?= ikon('pencil-simple') ?>Düzenle</a>
+            <?php if ($g['durum'] === 'yayinda' && yetki_var($u, 'yanit_yonet')) { ?><a href="/yonetim/yanit/yeni?gonderi=<?= (int) $g['id'] ?>" class="<?= $kucuk ?> bg-brand-600/10 text-brand-700 hover:bg-brand-600/20 dark:text-brand-300"><?= ikon('arrow-bend-up-left') ?>Yanıt ekle</a><?php } ?>
             <?php if ($silindi) { ?>
             <button type="submit" name="tek" value="geri_al:<?= (int) $g['id'] ?>" class="<?= $kucuk ?> bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400"><?= ikon('arrow-counter-clockwise') ?>Geri al</button>
             <?php if ($yonetici) { ?><button type="submit" name="tek" value="kalici_sil:<?= (int) $g['id'] ?>" class="<?= $kucuk ?> bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-400"><?= ikon('trash') ?>Kalıcı sil</button><?php } ?>

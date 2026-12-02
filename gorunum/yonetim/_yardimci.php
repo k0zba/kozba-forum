@@ -36,7 +36,10 @@ function y_kayit(array $k): array
         'kategori_ekle' => ['folder-simple-plus', 'Kategori eklendi'], 'kategori_guncelle' => ['folder-simple', 'Kategori güncellendi'],
         'kategori_sil' => ['trash', 'Kategori silindi'], 'kategori_sira' => ['arrows-down-up', 'Kategori sırası değişti'],
         'ayar_guncelle' => ['gear-six', 'Site ayarları güncellendi'], 'menu_guncelle' => ['list', 'Menüler güncellendi'], 'menu_sifirla' => ['list', 'Menüler varsayılana döndürüldü'], 'bakim_ac' => ['wrench', 'Bakım modu açıldı'], 'bakim_kapat' => ['wrench', 'Bakım modu kapatıldı'],
-        'test_posta' => ['envelope-simple', 'Test e-postası gönderildi'],
+        'test_posta' => ['envelope-simple', 'Test e-postası gönderildi'], 'test_telegram' => ['telegram-logo', 'Telegram deneme mesajı'],
+        'gonderi_ekle' => ['plus-circle', 'Panelden gönderi eklendi'], 'yanit_ekle' => ['arrow-bend-up-left', 'Panelden yanıt eklendi'],
+        'bot_ayar' => ['robot', 'Bot ayarları güncellendi'], 'bot_prompt' => ['robot', 'Bot promptları güncellendi'], 'bot_gorev' => ['robot', 'Bot günlük görevi değişti'],
+        'bot_calistir' => ['robot', 'Bot görevi başlatıldı'], 'bot_uye' => ['robot', 'Bot hesapları değişti'],
         'rol_ekle' => ['identification-badge', 'Rol eklendi'], 'rol_guncelle' => ['identification-badge', 'Rol güncellendi'], 'rol_sil' => ['trash', 'Rol silindi'],
     ];
     return $adlar[$k['eylem']] ?? ['info', $k['eylem']];
@@ -146,4 +149,39 @@ function y_grafik(string $id, string $baslik, array $gunler, array $seriler): st
     $tablo .= '</tbody></table></div>';
     return '<div class="relative" data-grafik="' . h(json_encode($veri, JSON_UNESCAPED_UNICODE)) . '">' . $svg
         . '<div data-grafik-ipucu class="pointer-events-none absolute left-0 top-0 z-10 hidden min-w-[150px] rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-lg" aria-hidden="true"></div></div>' . $tablo;
+}
+
+/** AI Bot bölüm sekmeleri */
+function y_bot_sekmeler(string $aktif): string
+{
+    $s = '<nav aria-label="AI Bot bölümleri" class="-mx-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0"><ul class="flex gap-1 rounded-xl bg-surface-2 p-1 sm:inline-flex">';
+    foreach (['' => ['gauge', 'Genel durum'], '/kullanicilar' => ['users-three', 'Kullanıcılar'], '/promptlar' => ['pencil-simple-line', 'Promptlar'], '/ayarlar' => ['gear-six', 'Ayarlar']] as $yol => [$ik, $ad]) {
+        $a = $aktif === $yol;
+        $s .= '<li><a href="/yonetim/bot' . $yol . '" class="tab-btn inline-flex items-center gap-1.5 whitespace-nowrap"' . ($a ? ' aria-current="page"' : '') . '>' . ikon($ik, 'text-base') . h($ad) . '</a></li>';
+    }
+    return $s . '</ul></nav>';
+}
+
+/** Adet seçici (− sayı +); yonetim.js [data-adet] */
+function y_adet(string $ad = 'adet', int $deger = 1, int $enCok = 20, string $etiket = 'Adet'): string
+{
+    $d = 'flex h-full w-9 items-center justify-center text-lg font-bold text-muted transition-colors hover:bg-surface-2 hover:text-ink';
+    return '<div class="inline-flex h-10 shrink-0 items-stretch overflow-hidden rounded-xl border border-line bg-surface" data-adet>'
+        . '<button type="button" class="' . $d . '" data-adim="-1" aria-label="Azalt">−</button>'
+        . '<input type="number" name="' . h($ad) . '" value="' . $deger . '" min="1" max="' . $enCok . '" inputmode="numeric" aria-label="' . h($etiket) . '" class="w-12 border-x border-line bg-transparent text-center text-sm font-bold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">'
+        . '<button type="button" class="' . $d . '" data-adim="1" aria-label="Artır">+</button></div>';
+}
+
+/** Kategori seçici: bölümler ("Tüm …") ve forumlar */
+function y_kategori_secici(array $agac, string $ad, int $secili = 0, string $bos = 'Kategori seç', string $sinif = ''): string
+{
+    $s = '<select name="' . h($ad) . '" class="h-10 rounded-xl border border-line bg-surface px-3 text-sm ' . $sinif . '"><option value="">' . h($bos) . '</option>';
+    foreach ($agac as $b) {
+        $s .= '<optgroup label="' . h($b['bolum']['ad']) . '"><option value="' . (int) $b['bolum']['id'] . '"' . ($secili === (int) $b['bolum']['id'] ? ' selected' : '') . '>Tüm ' . h($b['bolum']['ad']) . '</option>';
+        foreach ($b['forumlar'] as $f) {
+            $s .= '<option value="' . (int) $f['id'] . '"' . ($secili === (int) $f['id'] ? ' selected' : '') . '>' . h($f['ad']) . ($f['yalniz_ekip'] ? ' (yalnız ekip)' : '') . '</option>';
+        }
+        $s .= '</optgroup>';
+    }
+    return $s . '</select>';
 }

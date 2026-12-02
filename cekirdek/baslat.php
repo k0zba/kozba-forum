@@ -39,6 +39,7 @@ require CEKIRDEK . '/yukleme.php';
 require CEKIRDEK . '/gorunum.php';
 require CEKIRDEK . '/sema.php';
 require CEKIRDEK . '/menu.php';
+require CEKIRDEK . '/entegrasyon.php';
 require CEKIRDEK . '/yonlendirici.php';
 
 set_exception_handler(function (Throwable $e) use ($hataAyiklama): void {
@@ -63,8 +64,9 @@ if (!headers_sent()) {
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: SAMEORIGIN');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . $GLOBALS['CSP_NONCE'] . "'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
 }
+csp_gonder();
 
 ayarlari_yukle();
 oturum_baslat();
+bot_sanal_cron();

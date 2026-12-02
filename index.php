@@ -86,6 +86,16 @@ $r->ekle('GET|POST', '/yonetim/kategori/{id:\d+}/sil', 'yonetim@yonetim_kategori
 $r->ekle('GET|POST', '/yonetim/ayarlar', 'yonetim@yonetim_ayarlar');
 $r->ekle('GET|POST', '/yonetim/menuler', 'yonetim@yonetim_menuler');
 $r->ekle('POST', '/yonetim/ayarlar/test-posta', 'yonetim@yonetim_test_posta');
+$r->ekle('POST', '/yonetim/ayarlar/test-telegram', 'yonetim@yonetim_test_telegram');
+$r->ekle('GET|POST', '/yonetim/gonderi/yeni', 'yonetim@yonetim_gonderi_yeni');
+$r->ekle('GET|POST', '/yonetim/yanit/yeni', 'yonetim@yonetim_yanit_yeni');
+$r->ekle('GET', '/yonetim/bot', 'bot@bot_ozet');
+$r->ekle('POST', '/yonetim/bot/calistir', 'bot@bot_calistir');
+$r->ekle('POST', '/yonetim/bot/gorev', 'bot@bot_gorev_ayarla');
+$r->ekle('POST', '/yonetim/bot/isle', 'bot@bot_isle');
+$r->ekle('GET|POST', '/yonetim/bot/kullanicilar', 'bot@bot_kullanicilar');
+$r->ekle('GET|POST', '/yonetim/bot/promptlar', 'bot@bot_promptlar');
+$r->ekle('GET|POST', '/yonetim/bot/ayarlar', 'bot@bot_ayarlar');
 
 // REST API (uygulama parolası ile HTTP Basic)
 $r->ekle('GET', '/api/v1', 'api@api_kok');

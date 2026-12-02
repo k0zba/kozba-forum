@@ -6,8 +6,11 @@ $donus = $_SERVER['REQUEST_URI'] ?? '/yonetim/yanitlar';
 $kucuk = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors';
 ?>
 <div class="space-y-4">
-  <div class="flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar sm:inline-flex" role="group" aria-label="Duruma göre">
-    <?= y_sekme('Tümü', ['durum' => null], $durum === '', $tumu) ?><?= y_sekme('Yayında', ['durum' => 'yayinda'], $durum === 'yayinda', (int) ($sayilar['yayinda'] ?? 0)) ?><?= y_sekme('Silinen', ['durum' => 'silindi'], $durum === 'silindi', (int) ($sayilar['silindi'] ?? 0)) ?>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar sm:inline-flex" role="group" aria-label="Duruma göre">
+      <?= y_sekme('Tümü', ['durum' => null], $durum === '', $tumu) ?><?= y_sekme('Yayında', ['durum' => 'yayinda'], $durum === 'yayinda', (int) ($sayilar['yayinda'] ?? 0)) ?><?= y_sekme('Silinen', ['durum' => 'silindi'], $durum === 'silindi', (int) ($sayilar['silindi'] ?? 0)) ?>
+    </div>
+    <a href="/yonetim/yanit/yeni<?= girdi('gonderi') !== '' ? '?gonderi=' . (int) girdi('gonderi') : '' ?>" class="btn btn-primary shrink-0 justify-center"><?= ikon('plus') ?>Yeni yanıt</a>
   </div>
   <form method="get" class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:flex-row" role="search">
     <?php foreach (['durum' => $durum, 'gonderi' => girdi('gonderi')] as $a => $d) { if ($d !== '') { ?><input type="hidden" name="<?= $a ?>" value="<?= h($d) ?>"><?php } } ?>

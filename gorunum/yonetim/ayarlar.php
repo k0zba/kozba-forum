@@ -9,7 +9,19 @@ $metinAlan = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-b
 $kimlik = fn(string $a) => 'a-' . str_replace('.', '-', $a);
 $hataAlan = fn(string $a) => isset($hatalar[$a]) ? '<p id="' . $kimlik($a) . '-hata" class="mt-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">' . h($hatalar[$a]) . '</p>' : '';
 $aria = fn(string $a) => isset($hatalar[$a]) ? ' aria-invalid="true" aria-describedby="' . $kimlik($a) . '-hata"' : '';
-$bolumler = [['genel', 'Genel'], ['duyuru', 'Duyuru bandı'], ['uyelik', 'Üyelik'], ['bakim', 'Bakım modu'], ['etiketler', 'Etiketler'], ['kurallar', 'Kurallar'], ['eposta', 'E-posta']];
+$bolumler = [['genel', 'Genel'], ['duyuru', 'Duyuru bandı'], ['uyelik', 'Üyelik'], ['kayit-dogrulama', 'Kayıt doğrulama'], ['bakim', 'Bakım modu'], ['etiketler', 'Etiketler'], ['kurallar', 'Kurallar'], ['eposta', 'E-posta'], ['telegram', 'Telegram']];
+/** Gizli alan: değer sayfaya basılmaz; kayıtlıysa "kayıtlı" rozeti ve silme kutusu çıkar */
+$gizliAlan = function (string $anahtar, string $formAd, string $etiket, string $yerTutucu, string $yardim) use ($veri, $alan, $aria, $hataAlan, $kimlik): string {
+    $kayitli = $veri[$anahtar] !== '';
+    $id = $kimlik($anahtar);
+    return '<div><div class="mb-1.5 flex items-center justify-between gap-2"><label for="' . $id . '" class="text-sm font-semibold">' . h($etiket) . '</label>'
+        . ($kayitli ? '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">' . ikon('lock-simple', 'text-xs') . 'Kayıtlı</span>' : '') . '</div>'
+        . '<input id="' . $id . '" name="' . $formAd . '" type="password" autocomplete="off" spellcheck="false" placeholder="' . h($kayitli ? '•••••••• (değiştirmek için yenisini yazın)' : $yerTutucu) . '" class="' . $alan . ' font-mono"' . $aria($anahtar) . '>'
+        . $hataAlan($anahtar)
+        . '<p class="mt-1.5 text-xs text-muted">' . $yardim . ' Kaydedilen değer güvenlik için bir daha gösterilmez; boş bırakırsanız eskisi korunur.</p>'
+        . ($kayitli ? '<label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-400"><input type="checkbox" name="' . $formAd . '_sil" value="1" class="h-4 w-4 rounded border-line">Kayıtlı değeri sil</label>' : '')
+        . '</div>';
+};
 $varsayilanKurallar = implode("\n\n", array_map(fn($i, $k) => '## ' . ($i + 1) . '. ' . $k[1] . "\n\n" . $k[2], array_keys(VARSAYILAN_KURALLAR), VARSAYILAN_KURALLAR));
 $yontem = (string) ayar('eposta.yontem', 'mail');
 $kutu = 'scroll-mt-24 space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6';
@@ -73,6 +85,37 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
         <?= $anahtar('kayit_acik', 'Yeni üye kaydı açık', 'Kapalıyken "Kayıt ol" bağlantıları gizlenir ve /kayit sayfası kayıtların kapalı olduğunu söyler. Mevcut üyeler giriş yapmaya devam eder; yeni üyeyi isterseniz kayıtları kısa süreliğine açabilirsiniz.', $veri['uyelik.kayit_acik']) ?>
       </section>
 
+      <section id="kayit-dogrulama" class="<?= $kutu ?>" aria-labelledby="kayit-dogrulama-b">
+        <div><h2 id="kayit-dogrulama-b" class="kutu-baslik"><span class="kutu-ikon bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><?= ikon('shield-check') ?></span>Kayıt doğrulama</h2><p class="mt-1 text-sm text-muted">Sahte ve otomatik kayıtlara karşı kayıt formunda istenecek doğrulamaları seçin. Birden fazlasını aynı anda açabilirsiniz; görünmez bot tuzağı ve hız sınırı her zaman açıktır.</p></div>
+
+        <div class="space-y-4 rounded-xl border border-line p-4">
+          <?= $anahtar('kayit_eposta_onay', 'E-posta onayı', 'Yeni üyeye doğrulama bağlantısı gönderilir; bağlantıya tıklayana kadar hesap "doğrulama bekliyor" durumunda kalır. Kapalıyken hesap hemen açılır ve üye doğrudan giriş yapar.', $veri['kayit.eposta_onay'], '!border-0 !p-0 hover:!bg-transparent has-[:checked]:!bg-transparent') ?>
+        </div>
+
+        <div class="space-y-4 rounded-xl border border-line p-4">
+          <?= $anahtar('kayit_turnstile', 'Cloudflare Turnstile', 'Kayıt formuna Cloudflare\'in insan doğrulama kutusu eklenir (CAPTCHA\'sız, çoğu ziyaretçi için görünmez). Anahtarları <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener" class="font-semibold text-brand-600 hover:underline">Cloudflare panelinde Turnstile</a> bölümünden alırsınız; alan adı olarak sitenizi ekleyin.', $veri['kayit.turnstile'], '!border-0 !p-0 hover:!bg-transparent has-[:checked]:!bg-transparent') ?>
+          <div class="grid gap-4 md:grid-cols-2">
+            <div>
+              <label for="a-kayit-turnstile_site" class="mb-1.5 block text-sm font-semibold">Site anahtarı (site key)</label>
+              <input id="a-kayit-turnstile_site" name="turnstile_site" value="<?= h($veri['kayit.turnstile_site']) ?>" maxlength="120" autocomplete="off" spellcheck="false" placeholder="0x4AAAAAAA…" class="<?= $alan ?> font-mono"<?= $aria('kayit.turnstile_site') ?>>
+              <?= $hataAlan('kayit.turnstile_site') ?>
+              <p class="mt-1.5 text-xs text-muted">Herkese açık anahtar; sayfada görünür.</p>
+            </div>
+            <?= $gizliAlan('kayit.turnstile_gizli', 'turnstile_gizli', 'Gizli anahtar (secret key)', '0x4AAAAAAA…', 'Sunucunun Cloudflare\'e doğrulatmak için kullandığı anahtar.') ?>
+          </div>
+        </div>
+
+        <div class="space-y-4 rounded-xl border border-line p-4">
+          <?= $anahtar('kayit_soru', 'Soru – cevap', 'Kayıt formunda aşağıdaki sorulardan biri rastgele sorulur; cevap büyük / küçük harf ayrımı yapılmadan karşılaştırılır.', $veri['kayit.soru'], '!border-0 !p-0 hover:!bg-transparent has-[:checked]:!bg-transparent') ?>
+          <div>
+            <label for="a-kayit-sorular" class="mb-1.5 block text-sm font-semibold">Sorular</label>
+            <textarea id="a-kayit-sorular" name="kayit_sorular" rows="4" maxlength="4000" spellcheck="false" placeholder="Türkiye'nin başkenti neresidir? = Ankara&#10;Beş artı üç kaç eder? = 8 | sekiz" class="<?= $metinAlan ?> font-mono !text-sm"<?= $aria('kayit.sorular') ?>><?= h($veri['kayit.sorular']) ?></textarea>
+            <?= $hataAlan('kayit.sorular') ?>
+            <p class="mt-1.5 text-xs text-muted">Her satıra bir soru: <code>Soru = cevap</code>. Birden fazla doğru cevabı <code>|</code> ile ayırın.</p>
+          </div>
+        </div>
+      </section>
+
       <section id="etiketler" class="<?= $kutu ?>" aria-labelledby="etiketler-b">
         <div><h2 id="etiketler-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('hash') ?></span>Etiketler</h2><p class="mt-1 text-sm text-muted">Konu ve blog yazılarına eklenen etiketler, /etiketler ve /etiket/… sayfaları.</p></div>
         <?= $anahtar('etiket_acik', 'Etiket sistemi açık', 'Kapalıyken etiketler hiçbir yerde gösterilmez, yazma formunda etiket alanı çıkmaz, etiket sayfaları 404 verir ve site haritasından çıkar. Var olan etiketler silinmez; yeniden açınca geri gelir.', $veri['etiket.acik']) ?>
@@ -131,6 +174,32 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
         </div>
       </section>
 
+      <section id="telegram" class="<?= $kutu ?>" aria-labelledby="telegram-b">
+        <div><h2 id="telegram-b" class="kutu-baslik"><span class="kutu-ikon bg-sky-500/10 text-sky-600 dark:text-sky-400"><?= ikon('telegram-logo') ?></span>Telegram bildirimleri</h2><p class="mt-1 text-sm text-muted">Yeni gönderi yayınlandığında ve yeni üye kaydolduğunda bir Telegram sohbetine, gruba ya da kanala mesaj gönderilir.</p></div>
+        <?= $anahtar('telegram_acik', 'Bildirimler açık', 'Mesajlar sayfa yanıtı gönderildikten sonra arka planda yollanır; Telegram yavaşsa ziyaretçiler beklemez.', $veri['telegram.acik']) ?>
+        <div class="grid gap-4 md:grid-cols-2">
+          <?= $gizliAlan('telegram.token', 'telegram_token', 'Bot jetonu (token)', '123456789:AA…', 'Telegram\'da <b>@BotFather</b> ile bot oluşturunca verilen jeton.') ?>
+          <div>
+            <label for="a-telegram-sohbet" class="mb-1.5 block text-sm font-semibold">Sohbet kimliği (chat id)</label>
+            <input id="a-telegram-sohbet" name="telegram_sohbet" value="<?= h($veri['telegram.sohbet']) ?>" maxlength="60" autocomplete="off" spellcheck="false" placeholder="-1001234567890 ya da @kanaladi" class="<?= $alan ?> font-mono"<?= $aria('telegram.sohbet') ?>>
+            <?= $hataAlan('telegram.sohbet') ?>
+            <p class="mt-1.5 text-xs text-muted">Botu gruba / kanala ekleyin (kanalda yönetici yapın). Kişisel sohbet için bota bir mesaj yazıp <code>getUpdates</code> çıktısındaki <code>chat.id</code> değerini kullanın.</p>
+          </div>
+        </div>
+        <fieldset>
+          <legend class="mb-1.5 text-sm font-semibold">Hangi olaylar bildirilsin?</legend>
+          <div class="grid gap-2 md:grid-cols-3">
+            <?= $anahtar('telegram_gonderi', 'Yeni gönderi', 'Konu ya da blog yazısı yayınlandığında.', $veri['telegram.gonderi']) ?>
+            <?= $anahtar('telegram_uye', 'Yeni üye', 'Biri kayıt formundan kaydolduğunda.', $veri['telegram.uye']) ?>
+            <?= $anahtar('telegram_bot_icerik', 'Bot içerikleri de', 'AI bot hesaplarının açtığı konular da bildirilsin.', $veri['telegram.bot_icerik']) ?>
+          </div>
+        </fieldset>
+        <div class="flex flex-col items-start gap-2 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-muted">Deneme mesajı <b class="text-ink">kayıtlı</b> jeton ve sohbet kimliğiyle gönderilir; önce kaydedin.</p>
+          <button type="submit" form="test-telegram" class="btn btn-outline !h-10 text-sm"><?= ikon('paper-plane-tilt', 'text-base') ?>Deneme mesajı gönder</button>
+        </div>
+      </section>
+
       <div class="sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 xl:hidden">
         <button type="submit" class="btn btn-primary w-full justify-center"><?= ikon('floppy-disk') ?>Ayarları kaydet</button>
       </div>
@@ -148,6 +217,8 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Bakım modu</span><?= $veri['bakim.acik'] ? '<span class="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-400">Açık</span>' : '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Kapalı</span>' ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Yeni üye kaydı</span><?= $veri['uyelik.kayit_acik'] ? '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Açık</span>' : '<span class="rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400">Kapalı</span>' ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Etiketler</span><?= $veri['etiket.acik'] ? '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">' . (str_starts_with($veri['etiket.robots'], 'index') ? 'Açık · index' : 'Açık · noindex') . '</span>' : '<span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-muted">Kapalı</span>' ?></li>
+          <li class="flex items-center justify-between gap-2"><span class="text-muted">Kayıt doğrulama</span><span class="text-right text-[11px] font-bold text-muted"><?= h(implode(' · ', array_filter([$veri['kayit.eposta_onay'] ? 'E-posta' : '', $veri['kayit.turnstile'] ? 'Turnstile' : '', $veri['kayit.soru'] ? 'Soru' : ''])) ?: 'Yalnız bot tuzağı') ?></span></li>
+          <li class="flex items-center justify-between gap-2"><span class="text-muted">Telegram</span><?= $veri['telegram.acik'] ? '<span class="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-400">Açık</span>' : '<span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-muted">Kapalı</span>' ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Duyuru bandı</span><?= $veri['duyuru.metin'] !== '' ? '<span class="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-400">Yayında</span>' : '<span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-muted">Yok</span>' ?></li>
         </ul>
         <div class="border-t border-line pt-3"><p class="text-xs text-muted">Site adresi (ayar.php)</p><p class="truncate font-mono text-xs font-semibold"><?= h((string) ayar('site.url', '')) ?></p></div>
@@ -155,4 +226,5 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
     </div>
   </form>
   <form id="test-posta" method="post" action="/yonetim/ayarlar/test-posta" hidden><?= csrf_alani() ?></form>
+  <form id="test-telegram" method="post" action="/yonetim/ayarlar/test-telegram" hidden><?= csrf_alani() ?></form>
 </div>

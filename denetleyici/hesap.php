@@ -91,6 +91,11 @@ function kayit(): void
         sayfa('hesap/kayit-kapali', ['baslik' => 'Kayıtlar kapalı', 'robots' => 'noindex']);
     }
     $hatalar = [];
+    $turnstile = turnstile_acik();
+    $soruAcik = kayit_soru_acik();
+    if ($turnstile) {
+        csp_gonder(['script' => [TURNSTILE_KAYNAK], 'frame' => [TURNSTILE_KAYNAK], 'connect' => [TURNSTILE_KAYNAK]]);
+    }
     if (istek_yontemi() === 'POST') {
         $kadi = girdi('kadi');
         $eposta = tr_kucuk(girdi('eposta'));
@@ -99,6 +104,11 @@ function kayit(): void
             $hatalar['genel'] = 'Kayıt tamamlanamadı. Lütfen tekrar deneyin.';
         } elseif (!sinir_kontrol('kayit-ip:' . istek_ip(), 5, 3600)) {
             $hatalar['genel'] = 'Bu ağdan çok fazla kayıt denemesi yapıldı. Bir saat sonra tekrar deneyin.';
+        } elseif ($turnstile && !turnstile_dogrula()) {
+            $hatalar['turnstile'] = 'Güvenlik doğrulaması tamamlanamadı. Kutucuğu işaretleyip tekrar deneyin.';
+        }
+        if ($soruAcik && !kayit_cevabi_dogru(girdi('kayit_cevap'))) {
+            $hatalar['kayit_cevap'] = 'Cevap doğru değil. Soruyu okuyup tekrar deneyin.';
         }
         if (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $kadi)) {
             $hatalar['kadi'] = 'Kullanıcı adı 3–30 karakter olmalı; yalnızca harf (Türkçe karakter olmadan), rakam ve alt çizgi kullanılabilir.';
@@ -116,6 +126,21 @@ function kayit(): void
         if (empty($_POST['kurallar'])) {
             $hatalar['kurallar'] = 'Devam etmek için topluluk kurallarını kabul edin.';
         }
+        if (!$hatalar && !kayit_eposta_onayi()) {
+            // E-posta onayı kapalı: hesap hemen açılır ve oturum başlar
+            if (deger('SELECT 1 FROM kullanicilar WHERE eposta = ?', [$eposta])) {
+                $hatalar['eposta'] = 'Bu e-posta adresiyle zaten bir hesap var. Giriş yapın ya da şifrenizi sıfırlayın.';
+            } else {
+                $id = ekle('kullanicilar', ['kadi' => $kadi, 'eposta' => $eposta, 'sifre_ozet' => password_hash($sifre, PASSWORD_DEFAULT), 'ad' => mb_substr(girdi('ad'), 0, 80), 'durum' => 'aktif', 'eposta_dogrulandi' => date('Y-m-d H:i:s')]);
+                $yeni = kullanici($id);
+                unset($_SESSION['kayit_soru']);
+                eski_temizle();
+                telegram_yeni_uye($yeni);
+                giris_yap($yeni);
+                flas('basari', 'Hoş geldiniz, ' . gorunen_ad($yeni) . '! Hesabınız açıldı.');
+                yonlendir(url('/'));
+            }
+        }
         if (!$hatalar) {
             $mevcut = tek('SELECT * FROM kullanicilar WHERE eposta = ?', [$eposta]);
             if ($mevcut) {
@@ -123,15 +148,19 @@ function kayit(): void
                 eposta_gonder($eposta, ayar('site.ad') . ' — bu adresle zaten bir hesap var', 'hesap-var', ['u' => $mevcut, 'giris' => tam_url('/giris'), 'sifirla' => tam_url('/sifremi-unuttum')]);
             } else {
                 $id = ekle('kullanicilar', ['kadi' => $kadi, 'eposta' => $eposta, 'sifre_ozet' => password_hash($sifre, PASSWORD_DEFAULT), 'ad' => mb_substr(girdi('ad'), 0, 80), 'durum' => 'bekliyor']);
-                dogrulama_postasi(kullanici($id));
+                $yeni = kullanici($id);
+                dogrulama_postasi($yeni);
+                telegram_yeni_uye($yeni);
             }
+            unset($_SESSION['kayit_soru']);
             eski_temizle();
             $_SESSION['dogrulama_eposta'] = $eposta;
             sayfa('hesap/posta-gonderildi', ['baslik' => 'E-postanızı kontrol edin', 'eposta' => $eposta, 'tur' => 'kayit', 'robots' => 'noindex']);
         }
         eski_girdi_sakla(['kadi', 'eposta', 'ad']);
     }
-    sayfa('hesap/kayit', ['baslik' => 'Kayıt ol', 'hatalar' => $hatalar, 'robots' => 'noindex']);
+    sayfa('hesap/kayit', ['baslik' => 'Kayıt ol', 'hatalar' => $hatalar, 'robots' => 'noindex', 'eposta_onayi' => kayit_eposta_onayi(),
+        'turnstile_site' => $turnstile ? (string) ayar('kayit.turnstile_site') : '', 'kayit_sorusu' => $soruAcik ? kayit_sorusu()[1] : '']);
 }
 
 function dogrula(string $jeton): void

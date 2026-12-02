@@ -39,12 +39,22 @@ Soru-cevap, tartışma, blog, rol bazlı yetkilendirme, REST API ve modern bir y
 
 ### 🛡️ Yönetim
 - Grafikli özet paneli ve **sunucu ortam raporu**
-- **Rol sistemi**: 26 ayrıntılı izin, özel rol oluşturma
+- **Rol sistemi**: 27 ayrıntılı izin, özel rol oluşturma
 - Üye, gönderi, yanıt ve kategori yönetimi
 - Toplu işlemler, geri alma ve kalıcı silme
 - Her yönetim işleminin **işlem kaydı**
 - **Menü düzenleyici**: üst menü, mobil menü ve footer bağlantıları
+- Panelden **yeni gönderi ve yanıt** ekleme (kendi adına, bir üye ya da bot adına)
 - Bakım modu, site ayarları, SMTP test e-postası
+- **Kayıt doğrulama**: Cloudflare Turnstile, soru–cevap, isteğe bağlı e-posta onayı
+- **Telegram bildirimleri**: yeni gönderi ve yeni üye mesajları (bot token + sohbet kimliği)
+
+### 🤖 AI Bot
+- ChatGPT (OpenAI), DeepSeek ve OpenCode GO sağlayıcıları; model ve API anahtarı panelden seçilir
+- Bot hesapları açma, konulara otomatik yorum, otomatik konu açma
+- `{{title}}`, `{{first300}}`, `{{message}}` yer tutuculu ana prompt ve kategoriye özel ek promptlar
+- Konu seçenekleri (tarz, başlık, kelime, makale stili, dil kıvamı, perspektif, paragraf)
+- Günlük görev: günde N hesap / yorum / konu, işler 12 saate yayılır (cron ya da site trafiğiyle)
 
 </td>
 </tr>
@@ -129,6 +139,14 @@ Yeni sürüme geçtikten sonra eksik tabloları ve sütunları eklemek için:
 ```bash
 php kurulum/arac.php guncelle
 ```
+
+AI Bot'un günlük görevi için (isteğe bağlı) her 5 dakikada bir cron:
+
+```bash
+*/5 * * * * php /site/yolu/kurulum/arac.php bot
+```
+
+Cron yoksa site trafiği de sıradaki işleri dakikada en çok bir görev olarak ilerletir.
 
 ## 🎨 Tasarımı derleme
 

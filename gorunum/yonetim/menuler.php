@@ -7,7 +7,7 @@
 require_once __DIR__ . '/_yardimci.php';
 $alanS = 'h-10 w-full rounded-xl border border-line bg-surface px-3 text-base focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm';
 $hataS = 'border-rose-400 dark:border-rose-500';
-$kutuS = 'scroll-mt-24 space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6';
+$kutuS = 'group scroll-mt-24 rounded-2xl border border-line bg-surface shadow-sm';
 $dugmeS = 'inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink';
 $hataMetni = fn(string $k) => isset($hatalar[$k]) ? '<p class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">' . h($hatalar[$k]) . '</p>' : '';
 $aria = fn(string $k) => isset($hatalar[$k]) ? ' aria-invalid="true"' : '';
@@ -34,7 +34,7 @@ $ustSatir = function (array $o, string $i) use ($alanS, $hataS, $hataMetni, $ari
     <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold" data-satir-baslik><?= h($o['ad'] !== '' ? $o['ad'] : 'Yeni bağlantı') ?></span><span class="block text-xs text-muted"><?= $forum ? 'Açılır menü · tüm forumları listeler' : 'Bağlantı' ?></span></span>
     <?= $kontroller('Öğeyi') ?>
   </div>
-  <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_10rem_11rem]">
+  <div class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_10rem_11rem]">
     <div><label class="mb-1 block text-xs font-semibold text-muted" for="m-<?= $i ?>-ad">Metin</label><input id="m-<?= $i ?>-ad" name="<?= $ad ?>[ad]" value="<?= h($o['ad']) ?>" maxlength="<?= MENU_UST_AD_EN_UZUN ?>" required class="<?= $alanS ?> <?= isset($hatalar[$k . '.ad']) ? $hataS : '' ?>"<?= $aria($k . '.ad') ?> data-satir-ad><?= $hataMetni($k . '.ad') ?></div>
     <?php if ($forum) { ?>
     <div><p class="mb-1 text-xs font-semibold text-muted">Adres</p><p class="flex h-10 items-center truncate rounded-xl border border-dashed border-line px-3 text-sm text-muted">Forum listesi (otomatik)</p></div>
@@ -56,15 +56,15 @@ $altSatir = function (array $o, string $c, string $i) use ($alanS, $hataS, $hata
     ob_start(); ?>
 <li class="rounded-xl border border-line bg-surface p-2.5" data-menu-satir>
   <div class="flex items-start gap-2">
-    <div class="grid min-w-0 flex-1 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_10rem_auto] md:items-start">
+    <div class="grid min-w-0 flex-1 gap-2 sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_10rem_auto] sm:items-start">
       <div><label class="sr-only" for="f-<?= $c ?>-<?= $i ?>-ad">Bağlantı metni</label><input id="f-<?= $c ?>-<?= $i ?>-ad" name="<?= $ad ?>[ad]" value="<?= h($o['ad']) ?>" maxlength="40" required placeholder="Bağlantı metni" class="<?= $alanS ?> font-semibold <?= isset($hatalar[$k . '.ad']) ? $hataS : '' ?>"<?= $aria($k . '.ad') ?>><?= $hataMetni($k . '.ad') ?></div>
       <div><label class="sr-only" for="f-<?= $c ?>-<?= $i ?>-adres">Adres</label><input id="f-<?= $c ?>-<?= $i ?>-adres" name="<?= $ad ?>[adres]" value="<?= h($o['adres']) ?>" maxlength="255" required placeholder="/sayfa ya da https://…" class="<?= $alanS ?> font-mono <?= isset($hatalar[$k . '.adres']) ? $hataS : '' ?>"<?= $aria($k . '.adres') ?>><?= $hataMetni($k . '.adres') ?></div>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 md:contents">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 sm:col-span-2 2xl:contents">
         <div class="min-w-[9rem] flex-1"><label class="sr-only" for="f-<?= $c ?>-<?= $i ?>-gor">Kimler görsün</label><select id="f-<?= $c ?>-<?= $i ?>-gor" name="<?= $ad ?>[gorunurluk]" class="<?= $alanS ?>"><?= $secenekler(MENU_GORUNURLUK, $o['gorunurluk']) ?></select></div>
         <label class="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-sm" title="Yeni sekmede aç"><input type="checkbox" name="<?= $ad ?>[yeni_sekme]" value="1" class="h-4 w-4 rounded border-line text-brand-600 focus:ring-brand-500"<?= $o['yeni_sekme'] ? ' checked' : '' ?>>Yeni sekme</label>
       </div>
     </div>
-    <?= str_replace('flex shrink-0 items-center gap-0.5', 'flex shrink-0 flex-col items-center gap-0.5 md:flex-row md:pt-1', $kontroller('Bağlantıyı')) ?>
+    <?= str_replace('flex shrink-0 items-center gap-0.5', 'flex shrink-0 flex-col items-center gap-0.5 2xl:flex-row 2xl:pt-1', $kontroller('Bağlantıyı')) ?>
   </div>
 </li>
 <?php return (string) ob_get_clean();
@@ -98,15 +98,17 @@ $ozel = menu_ozel_mi();
 <div class="space-y-5">
   <?php if ($hatalar) { ?><p class="rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">Kaydedilmedi: işaretli alanları düzeltin.<?php foreach (['ust', 'alt'] as $gk) { if (isset($hatalar[$gk])) { echo ' ' . h($hatalar[$gk]); } } ?></p><?php } ?>
 
-  <form method="post" class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]" data-menu-form novalidate>
+  <form method="post" class="grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]" data-menu-form novalidate>
     <?= csrf_alani() ?>
     <input type="hidden" name="islem" value="kaydet">
     <div class="min-w-0 space-y-6">
-      <section id="ust-menu" class="<?= $kutuS ?>" aria-labelledby="ust-menu-b">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0 flex-1"><h2 id="ust-menu-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('list') ?></span>Üst menü</h2><p class="mt-1 text-sm text-muted">Masaüstünde başlıktaki menü, mobilde soldan açılan çekmece. Sıra burada nasılsa sitede de öyle. En fazla <?= MENU_UST_EN_COK ?> öğe.</p></div>
-          <span class="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold text-muted"><span data-menu-sayac="ust"><?= count($ust) ?></span>/<?= MENU_UST_EN_COK ?></span>
-        </div>
+      <details id="ust-menu" class="<?= $kutuS ?>" data-katlanir="menu-ust" open>
+        <summary class="flex cursor-pointer list-none items-start gap-3 rounded-2xl p-4 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <div class="min-w-0 flex-1"><h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('list') ?></span>Üst menü (header)</h2><p class="mt-1 text-sm text-muted">Masaüstünde başlıktaki menü, mobilde soldan açılan çekmece. Sıra burada nasılsa sitede de öyle. En fazla <?= MENU_UST_EN_COK ?> öğe.</p></div>
+          <span class="mt-1 shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold text-muted"><span data-menu-sayac="ust"><?= count($ust) ?></span>/<?= MENU_UST_EN_COK ?></span>
+          <span class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted transition-transform group-open:rotate-180" aria-hidden="true"><?= ikon('caret-down', 'text-base') ?></span>
+        </summary>
+        <div class="space-y-5 border-t border-line p-4 sm:p-6">
         <ol class="space-y-3" data-menu-liste="ust" data-en-cok="<?= MENU_UST_EN_COK ?>">
           <?php foreach ($ust as $ui => $uo) { echo $ustSatir($uo, (string) $ui); } ?>
         </ol>
@@ -114,26 +116,30 @@ $ozel = menu_ozel_mi();
           <button type="button" class="btn btn-outline !h-10 text-sm" data-menu-ekle="ust-baglanti"><?= ikon('plus', 'text-base') ?>Bağlantı ekle</button>
           <button type="button" class="btn btn-outline !h-10 text-sm" data-menu-ekle="ust-forumlar"<?= $forumVar ? ' hidden' : '' ?>><?= ikon('squares-four', 'text-base') ?>Forumlar açılır menüsü</button>
         </div>
-      </section>
-
-      <section id="alt-bilgi" class="<?= $kutuS ?>" aria-labelledby="alt-bilgi-b">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0 flex-1"><h2 id="alt-bilgi-b" class="kutu-baslik"><span class="kutu-ikon bg-violet-500/10 text-violet-600 dark:text-violet-400"><?= ikon('columns') ?></span>Alt bilgi (footer)</h2><p class="mt-1 text-sm text-muted">Logonun yanındaki bağlantı sütunları. En fazla <?= MENU_ALT_SUTUN_EN_COK ?> sütun, her sütunda en fazla <?= MENU_ALT_BAGLANTI_EN_COK ?> bağlantı.</p></div>
-          <span class="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold text-muted"><span data-menu-sayac="alt"><?= count($alt) ?></span>/<?= MENU_ALT_SUTUN_EN_COK ?> sütun</span>
         </div>
+      </details>
+
+      <details id="alt-bilgi" class="<?= $kutuS ?>" data-katlanir="menu-alt" open>
+        <summary class="flex cursor-pointer list-none items-start gap-3 rounded-2xl p-4 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <div class="min-w-0 flex-1"><h2 class="kutu-baslik"><span class="kutu-ikon bg-violet-500/10 text-violet-600 dark:text-violet-400"><?= ikon('columns') ?></span>Alt menü (footer)</h2><p class="mt-1 text-sm text-muted">Logonun yanındaki bağlantı sütunları. En fazla <?= MENU_ALT_SUTUN_EN_COK ?> sütun, her sütunda en fazla <?= MENU_ALT_BAGLANTI_EN_COK ?> bağlantı.</p></div>
+          <span class="mt-1 shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold text-muted"><span data-menu-sayac="alt"><?= count($alt) ?></span>/<?= MENU_ALT_SUTUN_EN_COK ?><span class="hidden sm:inline"> sütun</span></span>
+          <span class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted transition-transform group-open:rotate-180" aria-hidden="true"><?= ikon('caret-down', 'text-base') ?></span>
+        </summary>
+        <div class="space-y-5 border-t border-line p-4 sm:p-6">
         <ol class="space-y-4" data-menu-liste="alt" data-en-cok="<?= MENU_ALT_SUTUN_EN_COK ?>">
           <?php foreach ($alt as $ci => $co) { echo $altSutun($co, (string) $ci); } ?>
         </ol>
         <button type="button" class="btn btn-outline !h-10 text-sm" data-menu-ekle="alt-sutun"><?= ikon('plus', 'text-base') ?>Sütun ekle</button>
-      </section>
+        </div>
+      </details>
 
-      <div class="sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 xl:hidden">
+      <div class="sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 2xl:hidden">
         <button type="submit" class="btn btn-primary w-full justify-center"><?= ikon('floppy-disk') ?>Menüleri kaydet</button>
       </div>
     </div>
 
-    <div class="space-y-6 xl:sticky xl:top-24 xl:self-start">
-      <section class="hidden rounded-2xl border border-line bg-surface p-5 shadow-sm xl:block" aria-labelledby="m-kaydet">
+    <div class="grid gap-6 md:grid-cols-2 2xl:sticky 2xl:top-24 2xl:block 2xl:space-y-6 2xl:self-start">
+      <section class="hidden rounded-2xl border border-line bg-surface p-5 shadow-sm 2xl:block" aria-labelledby="m-kaydet">
         <h2 id="m-kaydet" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('floppy-disk') ?></span>Kaydet</h2>
         <p class="mt-1 text-sm text-muted">Değişiklikler kaydettiğiniz anda sitede geçerli olur ve işlem kaydına yazılır.</p>
         <button type="submit" class="btn btn-primary mt-4 w-full justify-center"><?= ikon('floppy-disk') ?>Menüleri kaydet</button>
