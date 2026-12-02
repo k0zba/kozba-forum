@@ -12,10 +12,9 @@ $bildirimSayisi = $u ? okunmamis_bildirim((int) $u['id']) : 0;
 $sonBildirimler = $u ? bildirimler((int) $u['id'], 6) : [];
 $agac = kategori_agaci();
 $aktif = fn(string $p): string => ($p === '/' ? $yol === '/' : str_starts_with($yol, $p)) ? ' aria-current="page"' : '';
-$menu = [['/', 'Anasayfa'], ['/konular', 'Son konular'], ['/blog', 'Blog'], ['/uyeler', 'Üyeler']];
-if (etiket_acik()) {
-    $menu[] = ['/etiketler', 'Etiketler'];
-}
+$ustMenu = array_values(array_filter(ust_menu(), fn($o) => menu_gorunur($o, $u)));
+$altMenu = array_values(array_filter(array_map(fn($s) => ['baslik' => $s['baslik'], 'baglantilar' => array_values(array_filter($s['baglantilar'], fn($o) => menu_gorunur($o, $u)))], alt_menu()), fn($s) => $s['baglantilar']));
+$altIzgara = [0 => '', 1 => 'lg:grid-cols-[1.6fr_1fr]', 2 => 'lg:grid-cols-[1.6fr_1fr_1fr]', 3 => 'lg:grid-cols-[1.6fr_1fr_1fr_1fr]', 4 => 'lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]'][min(4, count($altMenu))];
 $nonce = h($GLOBALS['CSP_NONCE']);
 $yeniAdres = url('/yeni');
 $kayitAcik = kayit_acik();
@@ -61,12 +60,12 @@ $kayitAcik = kayit_acik();
 <header id="site-header" class="relative z-30">
   <div class="container-site flex h-[68px] items-center gap-3 lg:h-[88px]">
     <button type="button" class="hdr-circle lg:hidden" data-drawer-open="#drawer" aria-label="Menüyü aç" aria-expanded="false" aria-controls="drawer"><?= ikon('list', 'text-2xl') ?></button>
-    <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="40" height="40" class="h-10 w-10"><span class="hidden text-xl font-extrabold tracking-tight min-[400px]:inline"><?= h($siteAd) ?></span></a>
+    <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="40" height="40" class="h-10 w-10"><span class="hidden text-xl font-extrabold tracking-tight min-[400px]:inline lg:hidden xl:inline"><?= h($siteAd) ?></span></a>
     <nav class="mx-auto hidden rounded-full bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur lg:block" aria-label="Ana menü">
       <ul class="flex items-center gap-0.5">
-        <?php foreach (array_slice($menu, 0, 1) as [$p, $ad]) { ?><li><a href="<?= h($p) ?>" class="flex h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors <?= $aktif($p) ? 'bg-white text-[#0067b2]' : 'text-white hover:bg-white/15' ?>"<?= $aktif($p) ?>><?= h($ad) ?></a></li><?php } ?>
+        <?php foreach ($ustMenu as $mo) { $mAktif = menu_aktif($mo, $yol); if ($mo['tur'] === 'forumlar') { ?>
         <li class="relative" data-dropdown data-hover>
-          <button type="button" class="flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors <?= str_starts_with($yol, '/forum') ? 'bg-white text-[#0067b2]' : 'text-white hover:bg-white/15' ?>" aria-haspopup="true" aria-expanded="false" aria-controls="dd-forumlar" data-dropdown-toggle>Forumlar <?= ikon('caret-down', 'text-sm') ?></button>
+          <button type="button" class="flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors xl:px-4 <?= $mAktif ? 'bg-white text-[#0067b2]' : 'text-white hover:bg-white/15' ?>" aria-haspopup="true" aria-expanded="false" aria-controls="dd-forumlar" data-dropdown-toggle><?= h($mo['ad']) ?> <?= ikon('caret-down', 'text-sm') ?></button>
           <div id="dd-forumlar" class="dropdown-panel left-1/2 top-full mt-2 w-[min(92vw,560px)] -translate-x-1/2 p-3 text-ink" hidden>
             <div class="grid grid-cols-1 gap-1 sm:grid-cols-2">
               <?php foreach ($agac as $b) { foreach ($b['forumlar'] as $f) { ?>
@@ -76,7 +75,7 @@ $kayitAcik = kayit_acik();
             <a href="/forumlar" class="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-surface-2 py-2 text-sm font-semibold text-brand-600">Tüm forumlar <?= ikon('arrow-right') ?></a>
           </div>
         </li>
-        <?php foreach (array_slice($menu, 1) as [$p, $ad]) { ?><li><a href="<?= h($p) ?>" class="flex h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors <?= $aktif($p) ? 'bg-white text-[#0067b2]' : 'text-white hover:bg-white/15' ?>"<?= $aktif($p) ?>><?= h($ad) ?></a></li><?php } ?>
+        <?php } else { ?><li><a href="<?= h($mo['adres']) ?>" class="flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors xl:px-4 <?= $mAktif ? 'bg-white text-[#0067b2]' : 'text-white hover:bg-white/15' ?>"<?= $mAktif ? ' aria-current="page"' : '' ?><?= menu_oznitelik($mo) ?>><?= h($mo['ad']) ?><?= menu_dis_adres($mo['adres']) && $mo['yeni_sekme'] ? ikon('arrow-up-right', 'text-xs opacity-70') : '' ?></a></li><?php } } ?>
       </ul>
     </nav>
     <div class="ml-auto flex items-center gap-2 lg:ml-0">
@@ -112,9 +111,9 @@ $kayitAcik = kayit_acik();
         </div>
       </div>
       <?php } else { ?>
-      <div class="hidden items-center gap-2 sm:flex"><a href="<?= h(url('/giris', ['donus' => $yol !== '/giris' ? $_SERVER['REQUEST_URI'] ?? null : null])) ?>" class="<?= $kayitAcik ? 'px-3 text-sm font-semibold text-white hover:underline' : 'inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]' ?>">Giriş yap</a><?php if ($kayitAcik) { ?><a href="/kayit" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]">Kayıt ol</a><?php } ?></div>
+      <div class="hidden items-center gap-2 whitespace-nowrap sm:flex"><a href="<?= h(url('/giris', ['donus' => $yol !== '/giris' ? $_SERVER['REQUEST_URI'] ?? null : null])) ?>" class="<?= $kayitAcik ? 'px-3 text-sm font-semibold text-white hover:underline' : 'inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]' ?>">Giriş yap</a><?php if ($kayitAcik) { ?><a href="/kayit" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]">Kayıt ol</a><?php } ?></div>
       <?php } ?>
-      <a href="<?= h($yeniAdres) ?>" class="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-300 px-3 text-sm font-bold text-slate-900 shadow-sm transition-colors hover:bg-amber-200 sm:inline-flex sm:h-[46px] sm:px-5"><?= ikon('plus', 'text-base') ?><span>Yeni konu</span></a>
+      <a href="<?= h($yeniAdres) ?>" class="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-300 px-3 text-sm font-bold text-slate-900 shadow-sm transition-colors hover:bg-amber-200 sm:inline-flex sm:h-[46px] sm:px-5<?= $u ? '' : ' lg:hidden xl:inline-flex' ?>"><?= ikon('plus', 'text-base') ?><span class="lg:sr-only xl:not-sr-only">Yeni konu</span></a>
     </div>
   </div>
 </header>
@@ -129,11 +128,11 @@ $kayitAcik = kayit_acik();
   <div class="container-site relative z-10 -mb-16"><div class="relative isolate overflow-hidden rounded-3xl bg-gradient-to-r from-amber-300 to-amber-200 p-8 text-slate-900 shadow-xl sm:p-10"><div class="bg-dots pointer-events-none absolute inset-0 -z-10 opacity-30 [filter:invert(1)]"></div><div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center"><div><p class="text-2xl font-extrabold tracking-tight sm:text-3xl">Sohbete katılmaya hazır mısınız?</p><p class="mt-1 text-slate-800/80">Ücretsiz hesabınızı bir dakikada açın; soru sorun, blog yazısı okuyun, deneyiminizi paylaşın.</p></div><div class="flex flex-wrap gap-3"><a href="/kayit" class="inline-flex h-12 items-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800"><?= ikon('user-plus', 'text-lg') ?>Kayıt ol</a><a href="/giris" class="inline-flex h-12 items-center gap-2 rounded-xl border border-slate-900/20 px-5 text-sm font-bold hover:bg-white/40"><?= ikon('sign-in', 'text-lg') ?>Giriş yap</a></div></div></div></div>
   <?php } ?>
   <div class="rounded-t-[40px] bg-foot <?= $u || !$kayitAcik ? 'pt-16' : 'pt-28' ?> text-white">
-    <div class="container-site grid grid-cols-1 gap-8 pb-12 text-center md:grid-cols-2 md:gap-10 md:pb-14 md:text-left lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <div class="container-site grid grid-cols-1 gap-8 pb-12 text-center md:grid-cols-2 md:gap-10 md:pb-14 md:text-left <?= $altIzgara ?>">
       <div class="flex flex-col items-center md:items-start"><a href="/" class="inline-flex items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="40" height="40" class="h-10 w-10"><span class="text-xl font-extrabold"><?= h($siteAd) ?></span></a><p class="mt-4 max-w-xs text-sm leading-relaxed text-white/75 md:mt-5"><?= h(ayar('site.aciklama')) ?></p></div>
-      <div><p class="text-sm font-bold uppercase tracking-wider text-white">Topluluk</p><ul class="mt-4 space-y-3 text-[15px] md:text-sm"><li><a href="/forumlar" class="text-white/75 transition-colors hover:text-white">Tüm forumlar</a></li><li><a href="/konular" class="text-white/75 transition-colors hover:text-white">Son konular</a></li><li><a href="/konular?sirala=yanitsiz" class="text-white/75 transition-colors hover:text-white">Yanıt bekleyenler</a></li><li><a href="/uyeler" class="text-white/75 transition-colors hover:text-white">Üyeler</a></li></ul></div>
-      <div><p class="text-sm font-bold uppercase tracking-wider text-white">Keşfet</p><ul class="mt-4 space-y-3 text-[15px] md:text-sm"><li><a href="/blog" class="text-white/75 transition-colors hover:text-white">Blog</a></li><?php if (etiket_acik()) { ?><li><a href="/etiketler" class="text-white/75 transition-colors hover:text-white">Etiketler</a></li><?php } ?><li><a href="/konular?sirala=cozulmus" class="text-white/75 transition-colors hover:text-white">Çözülen sorular</a></li><li><a href="/konular?sirala=populer" class="text-white/75 transition-colors hover:text-white">Popüler</a></li></ul></div>
-      <div><p class="text-sm font-bold uppercase tracking-wider text-white">Yardım</p><ul class="mt-4 space-y-3 text-[15px] md:text-sm"><li><a href="/kurallar" class="text-white/75 transition-colors hover:text-white">Topluluk kuralları</a></li><li><a href="/api/v1" class="text-white/75 transition-colors hover:text-white">Geliştirici API'si</a></li><?php if ($u) { ?><li><a href="/hesap" class="text-white/75 transition-colors hover:text-white">Hesap ayarları</a></li><?php } else { ?><li><a href="/sifremi-unuttum" class="text-white/75 transition-colors hover:text-white">Şifremi unuttum</a></li><?php } ?></ul></div>
+      <?php foreach ($altMenu as $ms) { ?>
+      <div><p class="text-sm font-bold uppercase tracking-wider text-white"><?= h($ms['baslik']) ?></p><ul class="mt-4 space-y-3 text-[15px] md:text-sm"><?php foreach ($ms['baglantilar'] as $mo) { ?><li><a href="<?= h($mo['adres']) ?>" class="text-white/75 transition-colors hover:text-white"<?= menu_oznitelik($mo) ?>><?= h($mo['ad']) ?></a></li><?php } ?></ul></div>
+      <?php } ?>
     </div>
     <div class="border-t border-white/10"><div class="container-site flex flex-col items-center justify-between gap-2 py-5 text-center text-sm text-white/70 sm:flex-row sm:text-left"><p>© <?= date('Y') ?> <?= h($siteAd) ?>. Tüm hakları saklıdır.</p><p class="flex items-center justify-center gap-1.5"><a href="https://www.kozba.net/" class="font-bold text-white/80 transition-colors hover:text-white">KOZBA</a> tarafından <?= ikon('heart', 'text-base text-rose-400') ?> ile geliştirildi.</p></div></div>
   </div>
@@ -171,18 +170,16 @@ $kayitAcik = kayit_acik();
       <?php } ?>
       <nav aria-label="Mobil menü">
         <ul class="space-y-0.5">
-          <li><a href="/" class="menu-item font-medium"<?= $aktif('/') ?>><?= ikon('house', 'text-lg text-muted') ?>Anasayfa</a></li>
-          <li><button type="button" class="menu-item justify-between font-medium" aria-expanded="false" aria-controls="m-forumlar" data-accordion-toggle><span class="flex items-center gap-3"><?= ikon('squares-four', 'text-lg text-muted') ?>Forumlar</span><?= ikon('caret-down', 'text-base transition-transform') ?></button>
+          <?php foreach ($ustMenu as $mo) { if ($mo['tur'] === 'forumlar') { ?>
+          <li><button type="button" class="menu-item justify-between font-medium" aria-expanded="false" aria-controls="m-forumlar" data-accordion-toggle><span class="flex items-center gap-3"><?= ikon($mo['ikon'], 'text-lg text-muted') ?><?= h($mo['ad']) ?></span><?= ikon('caret-down', 'text-base transition-transform') ?></button>
             <ul id="m-forumlar" class="ml-3 space-y-0.5 border-l border-line pl-3" hidden>
               <li><a href="/forumlar" class="menu-item">Tüm forumlar</a></li>
               <?php foreach ($agac as $b) { foreach ($b['forumlar'] as $f) { ?><li><a href="<?= h(kategori_url($f)) ?>" class="menu-item"><?= h($f['ad']) ?></a></li><?php } } ?>
             </ul>
           </li>
-          <li><a href="/konular" class="menu-item font-medium"<?= $aktif('/konular') ?>><?= ikon('chats-circle', 'text-lg text-muted') ?>Son konular</a></li>
-          <li><a href="/konular?sirala=yanitsiz" class="menu-item font-medium"><?= ikon('question', 'text-lg text-muted') ?>Yanıt bekleyenler</a></li>
-          <li><a href="/blog" class="menu-item font-medium"<?= $aktif('/blog') ?>><?= ikon('article', 'text-lg text-muted') ?>Blog</a></li>
-          <li><a href="/uyeler" class="menu-item font-medium"<?= $aktif('/uyeler') ?>><?= ikon('users', 'text-lg text-muted') ?>Üyeler</a></li>
-          <?php if (etiket_acik()) { ?><li><a href="/etiketler" class="menu-item font-medium"<?= $aktif('/etiketler') ?>><?= ikon('hash', 'text-lg text-muted') ?>Etiketler</a></li><?php } ?>
+          <?php } else { ?>
+          <li><a href="<?= h($mo['adres']) ?>" class="menu-item font-medium"<?= menu_aktif($mo, $yol) ? ' aria-current="page"' : '' ?><?= menu_oznitelik($mo) ?>><?= ikon($mo['ikon'], 'text-lg text-muted') ?><?= h($mo['ad']) ?></a></li>
+          <?php } } ?>
         </ul>
       </nav>
       <?php if ($u) { ?>

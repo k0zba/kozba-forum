@@ -112,6 +112,9 @@
 .ph.ph-caret-right:before {
   content: "\e13a";
 }
+.ph.ph-caret-up:before {
+  content: "\e13c";
+}
 .ph.ph-chart-line-up:before {
   content: "\e156";
 }
@@ -154,6 +157,9 @@
 .ph.ph-coffee:before {
   content: "\e1c2";
 }
+.ph.ph-columns:before {
+  content: "\e546";
+}
 .ph.ph-confetti:before {
   content: "\e81a";
 }
@@ -171,6 +177,9 @@
 }
 .ph.ph-device-mobile:before {
   content: "\e1e0";
+}
+.ph.ph-discord-logo:before {
+  content: "\e61a";
 }
 .ph.ph-dna:before {
   content: "\e924";
@@ -229,6 +238,9 @@
 .ph.ph-gear-six:before {
   content: "\e272";
 }
+.ph.ph-github-logo:before {
+  content: "\e576";
+}
 .ph.ph-globe:before {
   content: "\e288";
 }
@@ -267,6 +279,9 @@
 }
 .ph.ph-info:before {
   content: "\e2ce";
+}
+.ph.ph-instagram-logo:before {
+  content: "\e2d0";
 }
 .ph.ph-key:before {
   content: "\e2d6";
@@ -367,6 +382,9 @@
 .ph.ph-pencil-simple-line:before {
   content: "\ebc6";
 }
+.ph.ph-phone:before {
+  content: "\e3b8";
+}
 .ph.ph-plus:before {
   content: "\e3d4";
 }
@@ -451,6 +469,9 @@
 .ph.ph-target:before {
   content: "\e47c";
 }
+.ph.ph-telegram-logo:before {
+  content: "\e5bc";
+}
 .ph.ph-terminal-window:before {
   content: "\eae8";
 }
@@ -525,4 +546,10 @@
 }
 .ph.ph-x-circle:before {
   content: "\e4f8";
+}
+.ph.ph-x-logo:before {
+  content: "\e4bc";
+}
+.ph.ph-youtube-logo:before {
+  content: "\e4fc";
 }

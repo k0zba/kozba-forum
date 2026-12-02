@@ -35,7 +35,7 @@ function y_kayit(array $k): array
         'yanit_sil' => ['trash', 'Yanıt silindi'], 'yanit_geri_al' => ['arrow-counter-clockwise', 'Yanıt geri alındı'],
         'kategori_ekle' => ['folder-simple-plus', 'Kategori eklendi'], 'kategori_guncelle' => ['folder-simple', 'Kategori güncellendi'],
         'kategori_sil' => ['trash', 'Kategori silindi'], 'kategori_sira' => ['arrows-down-up', 'Kategori sırası değişti'],
-        'ayar_guncelle' => ['gear-six', 'Site ayarları güncellendi'], 'bakim_ac' => ['wrench', 'Bakım modu açıldı'], 'bakim_kapat' => ['wrench', 'Bakım modu kapatıldı'],
+        'ayar_guncelle' => ['gear-six', 'Site ayarları güncellendi'], 'menu_guncelle' => ['list', 'Menüler güncellendi'], 'menu_sifirla' => ['list', 'Menüler varsayılana döndürüldü'], 'bakim_ac' => ['wrench', 'Bakım modu açıldı'], 'bakim_kapat' => ['wrench', 'Bakım modu kapatıldı'],
         'test_posta' => ['envelope-simple', 'Test e-postası gönderildi'],
         'rol_ekle' => ['identification-badge', 'Rol eklendi'], 'rol_guncelle' => ['identification-badge', 'Rol güncellendi'], 'rol_sil' => ['trash', 'Rol silindi'],
     ];

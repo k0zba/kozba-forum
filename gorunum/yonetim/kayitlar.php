@@ -1,7 +1,7 @@
 <?php
 /** Yönetim işlem kaydı: kim, ne zaman, hangi işlemi yaptı (en yeni üstte) */
 require_once __DIR__ . '/_yardimci.php';
-$hedefAdres = fn(array $k) => match ($k['hedef_tur']) { 'kullanici' => '/yonetim/uye/' . (int) $k['hedef_id'], 'gonderi' => '/yonetim/gonderiler?q=' . (int) $k['hedef_id'], 'yanit' => '/yonetim/yanitlar?q=', 'kategori' => '/yonetim/kategoriler#k-' . (int) $k['hedef_id'], 'sistem' => '/yonetim/ayarlar', default => null };
+$hedefAdres = fn(array $k) => match ($k['hedef_tur']) { 'kullanici' => '/yonetim/uye/' . (int) $k['hedef_id'], 'gonderi' => '/yonetim/gonderiler?q=' . (int) $k['hedef_id'], 'yanit' => '/yonetim/yanitlar?q=', 'kategori' => '/yonetim/kategoriler#k-' . (int) $k['hedef_id'], 'sistem' => str_starts_with((string) $k['eylem'], 'menu_') ? '/yonetim/menuler' : '/yonetim/ayarlar', default => null };
 ?>
 <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
   <?php if ($liste) { ?>

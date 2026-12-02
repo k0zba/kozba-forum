@@ -40,6 +40,7 @@ const YETKI_GRUPLARI = [
         'uye_yonet' => ['Üyeleri yönetme', 'Rol (Yönetici hariç) ve durum değiştirme, oturum kapatma, içerik gizleme.', 'users'],
         'kategori_yonet' => ['Kategorileri yönetme', 'Bölüm ve forum ekleme, düzenleme, sıralama, silme.', 'folder-simple'],
         'kayit_gor' => ['İşlem kaydını görme', 'Tüm yönetim işlemlerinin geçmişini görür.', 'clock-counter-clockwise'],
+        'menu_yonet' => ['Menüleri yönetme', 'Üst menü, mobil menü ve alt bilgi bağlantılarını düzenleme.', 'list'],
         'ayar_yonet' => ['Site ayarları', 'Site ayarları, bakım modu, etiketler ve sunucu ortam raporu.', 'gear-six'],
     ]],
 ];

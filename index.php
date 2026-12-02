@@ -84,6 +84,7 @@ $r->ekle('GET|POST', '/yonetim/kategori/yeni', 'yonetim@yonetim_kategori');
 $r->ekle('GET|POST', '/yonetim/kategori/{id:\d+}', 'yonetim@yonetim_kategori');
 $r->ekle('GET|POST', '/yonetim/kategori/{id:\d+}/sil', 'yonetim@yonetim_kategori_sil');
 $r->ekle('GET|POST', '/yonetim/ayarlar', 'yonetim@yonetim_ayarlar');
+$r->ekle('GET|POST', '/yonetim/menuler', 'yonetim@yonetim_menuler');
 $r->ekle('POST', '/yonetim/ayarlar/test-posta', 'yonetim@yonetim_test_posta');
 
 // REST API (uygulama parolası ile HTTP Basic)

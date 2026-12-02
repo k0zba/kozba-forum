@@ -23,7 +23,7 @@ function ayar(string $yol, mixed $varsayilan = null): mixed
  * Yönetim panelinden düzenlenebilen ayarlar. "ayarlar" tablosundaki değerler (JSON) ayar.php'dekilerin üzerine yazılır;
  * veritabanı ve e-posta sunucusu bilgileri yalnızca ayar.php'de kalır.
  */
-const PANEL_AYARLARI = ['site.ad', 'site.aciklama', 'duyuru.metin', 'duyuru.adres', 'duyuru.tur', 'uyelik.kayit_acik', 'bakim.acik', 'bakim.mesaj', 'kurallar.metin', 'eposta.gonderen_ad', 'etiket.acik', 'etiket.robots'];
+const PANEL_AYARLARI = ['site.ad', 'site.aciklama', 'duyuru.metin', 'duyuru.adres', 'duyuru.tur', 'uyelik.kayit_acik', 'bakim.acik', 'bakim.mesaj', 'kurallar.metin', 'eposta.gonderen_ad', 'etiket.acik', 'etiket.robots', 'menu.ust', 'menu.alt'];
 
 function ayar_ata(string $yol, mixed $deger): void
 {

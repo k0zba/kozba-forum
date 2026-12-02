@@ -711,3 +711,113 @@ function yonetim_test_posta(): void
     }
     yonlendir(url('/yonetim/ayarlar') . '#eposta');
 }
+
+/* ---------- Menüler (üst menü + alt bilgi) ---------- */
+
+/** Formdan gelen bir bağlantı satırı; boş satır null döner */
+function yonetim_menu_satiri(mixed $s, bool $ust): ?array
+{
+    if (!is_array($s)) {
+        return null;
+    }
+    $tek = fn(string $a) => trim((string) preg_replace('/\s+/u', ' ', is_string($s[$a] ?? null) ? $s[$a] : ''));
+    $tur = $ust && ($s['tur'] ?? '') === 'forumlar' ? 'forumlar' : 'baglanti';
+    $o = ['tur' => $tur, 'ad' => $tek('ad'), 'adres' => $tur === 'forumlar' ? '/forumlar' : $tek('adres'), 'ikon' => $tek('ikon'), 'gorunurluk' => $tek('gorunurluk'), 'yeni_sekme' => !empty($s['yeni_sekme'])];
+    if ($tur === 'baglanti' && $o['ad'] === '' && $o['adres'] === '') {
+        return null;
+    }
+    $o = menu_ogesi($o);
+    if (!$ust) {
+        unset($o['tur'], $o['ikon']);
+    }
+    return $o;
+}
+
+/** Bağlantı satırını doğrular; hataları $hatalar[$on . '.ad' | '.adres'] içine yazar */
+function yonetim_menu_dogrula(array $o, string $on, array &$hatalar, int $enUzun = 40): void
+{
+    if ($o['ad'] === '') {
+        $hatalar[$on . '.ad'] = 'Bağlantı metnini yazın.';
+    } elseif (mb_strlen($o['ad']) > $enUzun) {
+        $hatalar[$on . '.ad'] = 'En fazla ' . $enUzun . ' karakter olabilir' . ($enUzun < 40 ? ' (başlığa sığması için).' : '.');
+    }
+    if (($o['tur'] ?? 'baglanti') === 'baglanti') {
+        if ($o['adres'] === '') {
+            $hatalar[$on . '.adres'] = 'Adresi yazın.';
+        } elseif (mb_strlen($o['adres']) > 255 || !menu_adres_gecerli($o['adres'])) {
+            $hatalar[$on . '.adres'] = 'Site içi bir yol (ör. /kurallar) ya da https:// ile başlayan bir adres girin.';
+        }
+    }
+}
+
+function yonetim_menuler(): void
+{
+    $u = yonetim_erisim('menu_yonet');
+    $ust = ust_menu();
+    $alt = array_map(fn($s) => ['baslik' => $s['baslik'], 'baglantilar' => array_map(fn($o) => array_diff_key($o, ['tur' => 1, 'ikon' => 1]), $s['baglantilar'])], alt_menu());
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        if (girdi('islem') === 'varsayilan') {
+            sorgu("DELETE FROM ayarlar WHERE anahtar IN ('menu.ust', 'menu.alt')");
+            yonetim_kaydet($u, 'menu_sifirla', 'sistem', null);
+            flas('basari', 'Menüler varsayılan hâline döndürüldü.');
+            yonlendir(url('/yonetim/menuler'));
+        }
+        $eskiUst = $ust;
+        $eskiAlt = $alt;
+        $ust = array_values(array_filter(array_map(fn($s) => yonetim_menu_satiri($s, true), array_values((array) ($_POST['ust'] ?? []))), fn($o) => $o !== null));
+        $alt = [];
+        foreach (array_values((array) ($_POST['alt'] ?? [])) as $sutun) {
+            if (!is_array($sutun)) {
+                continue;
+            }
+            $baslik = trim((string) preg_replace('/\s+/u', ' ', is_string($sutun['baslik'] ?? null) ? $sutun['baslik'] : ''));
+            $baglantilar = array_values(array_filter(array_map(fn($s) => yonetim_menu_satiri($s, false), array_values((array) ($sutun['b'] ?? []))), fn($o) => $o !== null));
+            if ($baslik === '' && !$baglantilar) {
+                continue;
+            }
+            $alt[] = ['baslik' => $baslik, 'baglantilar' => $baglantilar];
+        }
+        if (!$ust) {
+            $hatalar['ust'] = 'Üst menüde en az bir bağlantı olmalı.';
+        } elseif (count($ust) > MENU_UST_EN_COK) {
+            $hatalar['ust'] = 'Üst menüde en fazla ' . MENU_UST_EN_COK . ' öğe olabilir; fazlası başlığa sığmaz.';
+        }
+        if (count(array_filter($ust, fn($o) => $o['tur'] === 'forumlar')) > 1) {
+            $hatalar['ust'] = 'Forumlar açılır menüsü yalnızca bir kez eklenebilir.';
+        }
+        foreach ($ust as $i => $o) {
+            yonetim_menu_dogrula($o, 'ust.' . $i, $hatalar, MENU_UST_AD_EN_UZUN);
+        }
+        if (count($alt) > MENU_ALT_SUTUN_EN_COK) {
+            $hatalar['alt'] = 'Alt bilgide en fazla ' . MENU_ALT_SUTUN_EN_COK . ' sütun olabilir.';
+        }
+        foreach ($alt as $c => $s) {
+            if ($s['baslik'] === '') {
+                $hatalar['alt.' . $c . '.baslik'] = 'Sütun başlığını yazın.';
+            } elseif (mb_strlen($s['baslik']) > 40) {
+                $hatalar['alt.' . $c . '.baslik'] = 'En fazla 40 karakter olabilir.';
+            }
+            if (!$s['baglantilar']) {
+                $hatalar['alt.' . $c . '.baslik'] ??= 'Bu sütuna en az bir bağlantı ekleyin ya da sütunu kaldırın.';
+            } elseif (count($s['baglantilar']) > MENU_ALT_BAGLANTI_EN_COK) {
+                $hatalar['alt.' . $c . '.baslik'] ??= 'Bir sütunda en fazla ' . MENU_ALT_BAGLANTI_EN_COK . ' bağlantı olabilir.';
+            }
+            foreach ($s['baglantilar'] as $i => $o) {
+                yonetim_menu_dogrula($o, 'alt.' . $c . '.' . $i, $hatalar);
+            }
+        }
+        if (!$hatalar) {
+            $degisen = array_filter(['menu.ust' => $ust !== $eskiUst ? $ust : null, 'menu.alt' => $alt !== $eskiAlt ? $alt : null], fn($v) => $v !== null);
+            if (!$degisen) {
+                flas('bilgi', 'Değişiklik yapılmadı.');
+                yonlendir(url('/yonetim/menuler'));
+            }
+            ayarlari_kaydet($degisen);
+            yonetim_kaydet($u, 'menu_guncelle', 'sistem', null, implode(', ', array_map(fn($a) => $a === 'menu.ust' ? 'Üst menü' : 'Alt bilgi', array_keys($degisen))));
+            flas('basari', 'Menüler kaydedildi.');
+            yonlendir(url('/yonetim/menuler'));
+        }
+    }
+    yonetim_sayfa('menuler', ['baslik' => 'Menüler', 'u' => $u, 'ust' => $ust, 'alt' => $alt, 'hatalar' => $hatalar]);
+}

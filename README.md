@@ -39,10 +39,11 @@ Soru-cevap, tartışma, blog, rol bazlı yetkilendirme, REST API ve modern bir y
 
 ### 🛡️ Yönetim
 - Grafikli özet paneli ve **sunucu ortam raporu**
-- **Rol sistemi**: 25 ayrıntılı izin, özel rol oluşturma
+- **Rol sistemi**: 26 ayrıntılı izin, özel rol oluşturma
 - Üye, gönderi, yanıt ve kategori yönetimi
 - Toplu işlemler, geri alma ve kalıcı silme
 - Her yönetim işleminin **işlem kaydı**
+- **Menü düzenleyici**: üst menü, mobil menü ve footer bağlantıları
 - Bakım modu, site ayarları, SMTP test e-postası
 
 </td>

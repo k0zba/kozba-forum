@@ -38,6 +38,7 @@ require CEKIRDEK . '/model.php';
 require CEKIRDEK . '/yukleme.php';
 require CEKIRDEK . '/gorunum.php';
 require CEKIRDEK . '/sema.php';
+require CEKIRDEK . '/menu.php';
 require CEKIRDEK . '/yonlendirici.php';
 
 set_exception_handler(function (Throwable $e) use ($hataAyiklama): void {
