@@ -363,6 +363,22 @@ function bot_promptlar(): void
 
 /* ---------- Sağlayıcı ayarları ---------- */
 
+/** API adresi localhost / özel / ayrılmış bir IP'ye mi gidiyor? (iç ağ taraması ve anahtar sızıntısına karşı) */
+function bot_adres_yerel_mi(string $adres): bool
+{
+    $host = strtolower(trim((string) parse_url($adres, PHP_URL_HOST), '[]'));
+    if ($host === '' || $host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local') || str_ends_with($host, '.internal')) {
+        return true;
+    }
+    $ipler = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
+    foreach ($ipler as $ip) {
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function bot_saglayici_yapisi(string $s): array
 {
     return bot_yapilandirma($s) + ['model_ham' => (string) ayar('bot.model.' . $s, ''), 'adres_ham' => (string) ayar('bot.adres.' . $s, '')];
@@ -418,8 +434,16 @@ function bot_ayarlar(): void
             $adres = trim(girdi('adres_' . $s));
             if ($adres !== '' && (!filter_var($adres, FILTER_VALIDATE_URL) || !str_starts_with($adres, 'https://'))) {
                 $hatalar['adres_' . $s] = 'https:// ile başlayan tam bir adres girin (boş bırakırsanız varsayılan kullanılır).';
+            } elseif ($adres !== '' && bot_adres_yerel_mi($adres)) {
+                $hatalar['adres_' . $s] = 'Yerel ya da iç ağ adresleri kullanılamaz.';
             }
             $kayit['bot.adres.' . $s] = $adres === $varsayilanAdres ? '' : $adres;
+            // Adres değişirse kayıtlı anahtar yeni adrese gitmesin: anahtar yeniden girilmeli
+            $eskiAdres = (string) ayar('bot.adres.' . $s, '');
+            if ($kayit['bot.adres.' . $s] !== $eskiAdres && (string) ayar('bot.anahtar.' . $s, '') !== ''
+                && trim((string) ($_POST['anahtar_' . $s] ?? '')) === '' && empty($_POST['anahtar_' . $s . '_sil'])) {
+                $hatalar['anahtar_' . $s] = 'API adresini değiştirdiğiniz için anahtarı yeniden girin.';
+            }
             if (!empty($_POST['anahtar_' . $s . '_sil'])) {
                 $kayit['bot.anahtar.' . $s] = '';
             } elseif (($a = trim((string) ($_POST['anahtar_' . $s] ?? ''))) !== '') {

@@ -98,30 +98,34 @@ function md_guvenli_adres(string $adres): ?string
 /** Satır içi biçimler (girdi kaçışsız ham metindir; burada kaçışlanır). */
 function md_satir_ici(string $s): string
 {
-    // Satır içi kodları ayır (içleri biçimlenmesin)
+    // Üretilen HTML etiketleri yer tutucuda saklanır; sonraki adımlar (çıplak adres, vurgu, @bahsetme)
+    // nitelik değerlerinin içine dokunamaz. Kullanıcının yazdığı \x01 karakterleri önce silinir.
     $kodlar = [];
-    $s = preg_replace_callback('/`([^`\n]+)`/', function ($m) use (&$kodlar) {
-        $kodlar[] = '<code>' . h($m[1]) . '</code>';
+    $sakla = function (string $html) use (&$kodlar): string {
+        $kodlar[] = $html;
         return "\x01" . (count($kodlar) - 1) . "\x01";
-    }, $s);
+    };
+    $s = str_replace("\x01", '', $s);
+    // Satır içi kodları ayır (içleri biçimlenmesin)
+    $s = preg_replace_callback('/`([^`\n]+)`/', fn($m) => $sakla('<code>' . h($m[1]) . '</code>'), $s);
     $s = h($s);
     // Görsel ![alt](adres)
-    $s = preg_replace_callback('/!\[([^\]]{0,200})\]\(([^)\s]+)\)/', function ($m) {
+    $s = preg_replace_callback('/!\[([^\]]{0,200})\]\(([^)\s]+)\)/', function ($m) use ($sakla) {
         $adres = md_guvenli_adres($m[2]);
-        return $adres ? '<img src="' . h($adres) . '" alt="' . $m[1] . '" loading="lazy" decoding="async">' : $m[0];
+        return $adres ? $sakla('<img src="' . h($adres) . '" alt="' . $m[1] . '" loading="lazy" decoding="async">') : $m[0];
     }, $s);
     // Bağlantı [metin](adres)
-    $s = preg_replace_callback('/\[([^\]]{1,300})\]\(([^)\s]+)\)/', function ($m) {
+    $s = preg_replace_callback('/\[([^\]]{1,300})\]\(([^)\s]+)\)/', function ($m) use ($sakla) {
         $adres = md_guvenli_adres($m[2]);
         if (!$adres) {
             return $m[0];
         }
         $dis = preg_match('~^https?://~i', $adres) && !str_starts_with($adres, tam_url(''));
-        return '<a href="' . h($adres) . '"' . ($dis ? ' rel="nofollow ugc noopener" target="_blank"' : '') . '>' . $m[1] . '</a>';
+        return $sakla('<a href="' . h($adres) . '"' . ($dis ? ' rel="nofollow ugc noopener" target="_blank"' : '') . '>') . $m[1] . $sakla('</a>');
     }, $s);
-    // Çıplak adresler
-    $s = preg_replace_callback('~(?<!["=>/])\bhttps?://[^\s<]+[^\s<.,;:!?)\]]~i', function ($m) {
-        return '<a href="' . $m[0] . '" rel="nofollow ugc noopener" target="_blank">' . $m[0] . '</a>';
+    // Çıplak adresler (bağlantı metninin başındaki adres tekrar bağlantılanmasın: yer tutucudan sonra gelmez)
+    $s = preg_replace_callback('~(?<!["=>/\x01])\bhttps?://[^\s<\x01]+[^\s<.,;:!?)\]\x01]~i', function ($m) use ($sakla) {
+        return $sakla('<a href="' . $m[0] . '" rel="nofollow ugc noopener" target="_blank">' . $m[0] . '</a>');
     }, $s);
     $s = preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*/u', '<strong>$1</strong>', $s);
     $s = preg_replace('/(?<![*\w])\*(?=\S)(.+?)(?<=\S)\*(?![*\w])/u', '<em>$1</em>', $s);
@@ -129,7 +133,11 @@ function md_satir_ici(string $s): string
     $s = preg_replace('/~~(?=\S)(.+?)(?<=\S)~~/u', '<del>$1</del>', $s);
     // @bahsetme
     $s = preg_replace('/(^|[\s(])@([a-zA-Z0-9_]{3,30})\b/', '$1<a href="/uye/$2" class="bahsetme">@$2</a>', $s);
-    return preg_replace_callback("/\x01(\d+)\x01/", fn($m) => $kodlar[(int) $m[1]], $s);
+    // Yer tutucular iç içe olabilir (ör. görsel alt metnindeki kod): birkaç turda açılır
+    for ($i = 0; $i < 3 && str_contains($s, "\x01"); $i++) {
+        $s = preg_replace_callback("/\x01(\d+)\x01/", fn($m) => $kodlar[(int) $m[1]] ?? '', $s);
+    }
+    return str_replace("\x01", '', $s);
 }
 
 /** Metindeki @kullanıcı adları (bildirim için) */

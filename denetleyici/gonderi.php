@@ -16,6 +16,16 @@ function gonderi_bul_veya_404(int $id): array
     return $g;
 }
 
+/** Yayımlanmamış (taslak / beklemede) gönderiye yalnızca düzenleyebilenler erişir. */
+function gonderi_gorunur_veya_404(int $id, ?array $u): array
+{
+    $g = gonderi_bul_veya_404($id);
+    if ($g['durum'] !== 'yayinda' && !yetkili($u, 'duzenle', $g)) {
+        bulunamadi();
+    }
+    return $g;
+}
+
 function goster(string $tur, string $slug, string $id): void
 {
     $g = gonderi_bul_veya_404((int) $id);
@@ -149,7 +159,7 @@ function moderasyon(string $id): void
 function yanitla(string $id): void
 {
     $u = giris_gerekli();
-    $g = gonderi_bul_veya_404((int) $id);
+    $g = gonderi_gorunur_veya_404((int) $id, $u);
     $icerik = (string) ($_POST['icerik'] ?? '');
     if (!yetkili($u, 'yanitla')) {
         flas('hata', 'Rolünüzün yanıt yazma izni yok.');
@@ -179,7 +189,7 @@ function yanit_duzenle(string $id): void
 {
     $u = giris_gerekli();
     $y = yanit((int) $id) ?? bulunamadi();
-    $g = gonderi_bul_veya_404((int) $y['gonderi_id']);
+    $g = gonderi_gorunur_veya_404((int) $y['gonderi_id'], $u);
     if (!yetkili($u, 'duzenle', $y)) {
         erisim_yok('Bu yanıtı düzenleme izniniz yok.');
     }
@@ -246,7 +256,7 @@ function begen(): void
 function takip(string $id): void
 {
     $u = giris_gerekli();
-    $g = gonderi_bul_veya_404((int) $id);
+    $g = gonderi_gorunur_veya_404((int) $id, $u);
     $var = deger('SELECT 1 FROM takipler WHERE kullanici_id = ? AND gonderi_id = ?', [$u['id'], $g['id']]);
     if ($var) {
         sorgu('DELETE FROM takipler WHERE kullanici_id = ? AND gonderi_id = ?', [$u['id'], $g['id']]);

@@ -165,7 +165,8 @@ function yonlendir(string $adres, int $kod = 303): never
 function guvenli_donus(?string $adres, string $varsayilan = '/'): string
 {
     $adres = (string) $adres;
-    if ($adres === '' || !str_starts_with($adres, '/') || str_starts_with($adres, '//') || str_contains($adres, '\\')) {
+    // Kontrol karakterleri / boşluk reddedilir: tarayıcılar sekme ve satır sonlarını silip "/\t/evil.com"u "//evil.com" yapar
+    if ($adres === '' || !str_starts_with($adres, '/') || str_starts_with($adres, '//') || str_contains($adres, '\\') || preg_match('/[\x00-\x20\x7f]/', $adres)) {
         return $varsayilan;
     }
     return $adres;

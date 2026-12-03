@@ -102,17 +102,25 @@ function yonetim_uye(string $id): void
     $p = kullanici((int) $id) ?? bulunamadi('Üye bulunamadı.');
     $kendisi = (int) $p['id'] === (int) $u['id'];
     $hatalar = [];
+    $benYonetici = $u['rol'] === 'yonetici';
     if (istek_yontemi() === 'POST') {
         $eylem = girdi('eylem');
+        // Yönetici olmayan üye yöneticisi, bir yöneticinin hesabında hiçbir işlem yapamaz
+        if (!$benYonetici && !$kendisi && $p['rol'] === 'yonetici') {
+            erisim_yok('Yöneticilerin hesaplarında yalnızca yöneticiler işlem yapabilir.');
+        }
+        // Kendi rolünde olmayan bir yetkiyi içeren role kimse atanamaz / böyle bir rolden alınamaz
+        $kapsar = fn(string $r) => $benYonetici || !array_diff(rol_bilgi($r)['yetkiler'], rol_bilgi($u['rol'])['yetkiler']);
         if ($eylem === 'kaydet') {
             $rol = array_key_exists(girdi('rol'), roller()) ? girdi('rol') : $p['rol'];
             $durum = in_array(girdi('durum'), ['aktif', 'bekliyor', 'askida'], true) ? girdi('durum') : $p['durum'];
             $sonYonetici = $p['rol'] === 'yonetici' && $p['durum'] === 'aktif' && yonetici_sayisi() <= 1;
-            $benYonetici = $u['rol'] === 'yonetici';
             if ($kendisi && ($rol !== $p['rol'] || $durum !== $p['durum'])) {
                 $hatalar['genel'] = 'Kendi rolünüzü ya da hesap durumunuzu değiştiremezsiniz.';
             } elseif (!$benYonetici && ($rol !== $p['rol'] || $durum !== $p['durum']) && ($p['rol'] === 'yonetici' || $rol === 'yonetici')) {
                 $hatalar['genel'] = 'Yönetici rolünü yalnızca yöneticiler verebilir ya da kaldırabilir.';
+            } elseif ($rol !== $p['rol'] && (!$kapsar($rol) || !$kapsar($p['rol']))) {
+                $hatalar['genel'] = 'Sizin rolünüzde olmayan yetkileri içeren bir rolü veremez ya da kaldıramazsınız.';
             } elseif ($sonYonetici && ($rol !== 'yonetici' || $durum !== 'aktif')) {
                 $hatalar['genel'] = 'Sitede en az bir etkin yönetici kalmalı.';
             }
@@ -299,6 +307,10 @@ function yonetim_yazar_sec(array $u, string $girdi): array
     }
     if ($k['durum'] !== 'aktif') {
         return [null, '@' . $k['kadi'] . ' etkin değil (doğrulama bekliyor ya da askıda).'];
+    }
+    // Yönetici olmayanlar bir yöneticinin adına içerik yayımlayamaz (sahte duyuru)
+    if ($k['rol'] === 'yonetici' && $u['rol'] !== 'yonetici' && (int) $k['id'] !== (int) $u['id']) {
+        return [null, 'Yöneticilerin adına yalnızca yöneticiler içerik ekleyebilir.'];
     }
     return [$k, ''];
 }

@@ -32,7 +32,7 @@ function api_kullanici(bool $zorunlu = true): ?array
     }
     if ($kadi === null || $kadi === '') {
         if ($zorunlu) {
-            header('WWW-Authenticate: Basic realm="' . ayar('site.ad', 'Forum') . ' API"');
+            // WWW-Authenticate gönderilmez: tarayıcı kimlik sorup saklamasın (saklanan kimlikle siteler arası API isteği yapılamasın)
             api_hata('kimlik_gerekli', 'Bu işlem için kullanıcı adı ve uygulama parolası gerekli.', 401);
         }
         return null;
@@ -51,7 +51,7 @@ function api_kullanici(bool $zorunlu = true): ?array
         }
     }
     sinir_kontrol('api-ip:' . istek_ip(), 30, 900);
-    header('WWW-Authenticate: Basic realm="' . ayar('site.ad', 'Forum') . ' API"');
+    // WWW-Authenticate gönderilmez: tarayıcı kimlik sorup saklamasın (saklanan kimlikle siteler arası API isteği yapılamasın)
     api_hata('gecersiz_kimlik', 'Kullanıcı adı ya da uygulama parolası hatalı. (Hesap şifresi API\'de çalışmaz; Hesap > Uygulama parolaları bölümünden parola oluşturun.)', 401);
 }
 

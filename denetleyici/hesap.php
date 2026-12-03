@@ -45,11 +45,12 @@ function giris(): void
         $kimlik = mb_substr(girdi('kimlik'), 0, 190);
         $sifre = (string) ($_POST['sifre'] ?? '');
         $ipAnahtar = 'giris-ip:' . istek_ip();
-        $hesapAnahtar = 'giris-hesap:' . tr_kucuk($kimlik);
+        $u = tek('SELECT * FROM kullanicilar WHERE kadi = ? OR eposta = ?', [$kimlik, tr_kucuk($kimlik)]);
+        // Hesap sayacı bulunan hesabın kimliğine bağlı: "ádmin", "àdmin" gibi harmanlama eşdeğerleri ayrı sayaç açamaz
+        $hesapAnahtar = $u ? 'giris-hesap:#' . $u['id'] : 'giris-hesap:' . tr_kucuk($kimlik);
         if (!sinir_kontrol($ipAnahtar, 20, 900, false) || !sinir_kontrol($hesapAnahtar, 6, 900, false)) {
             $hata = 'Çok fazla başarısız deneme. 15 dakika sonra tekrar deneyin ya da şifrenizi sıfırlayın.';
         } else {
-            $u = tek('SELECT * FROM kullanicilar WHERE kadi = ? OR eposta = ?', [$kimlik, tr_kucuk($kimlik)]);
             // Hesap yoksa da sabit bir özet doğrulanır (zamanlama farkıyla hesap tespiti yapılmasın)
             $dogru = password_verify($sifre, $u['sifre_ozet'] ?? password_hash('sahte-' . random_int(0, PHP_INT_MAX), PASSWORD_DEFAULT));
             if (!$u || !$dogru) {
@@ -237,8 +238,8 @@ function sifre_sifirla(string $jeton): void
             sorgu("UPDATE kullanicilar SET sifre_ozet = ?, durum = IF(durum = 'bekliyor', 'aktif', durum), eposta_dogrulandi = COALESCE(eposta_dogrulandi, NOW()) WHERE id = ?", [password_hash($sifre, PASSWORD_DEFAULT), $u['id']]);
             sorgu("DELETE FROM jetonlar WHERE kullanici_id = ? AND tur = 'sifre'", [$u['id']]);
             diger_oturumlari_kapat((int) $u['id']);
-            sinir_sifirla('giris-hesap:' . tr_kucuk($u['kadi']));
-            sinir_sifirla('giris-hesap:' . tr_kucuk($u['eposta']));
+            sinir_sifirla('giris-hesap:#' . $u['id']);
+            sorgu('DELETE FROM uygulama_parolalari WHERE kullanici_id = ?', [$u['id']]); // ele geçirilmiş hesapta kalıcı API erişimi kalmasın
             eposta_gonder($u['eposta'], ayar('site.ad') . ' şifreniz değiştirildi', 'sifre-degisti', ['u' => $u, 'ip' => istek_ip()]);
             flas('basari', 'Şifreniz değiştirildi. Yeni şifrenizle giriş yapabilirsiniz.');
             yonlendir(url('/giris'));
@@ -321,14 +322,30 @@ function sifre_degistir(): void
     sayfa('hesap/sifre', ['baslik' => 'Şifre değiştir', 'u' => $u, 'hatalar' => $hatalar, 'sekme' => 'sifre', 'robots' => 'noindex']);
 }
 
+/** Hesap şifresini deneme sınırıyla doğrular (15 dakikada 8 hatalı deneme). */
+function sifre_dogrula_sinirli(array $u, string $sifre, ?string &$hata, string $hataMetni = 'Şifreniz hatalı.'): bool
+{
+    $anahtar = 'sifre-dogrula:' . $u['id'];
+    if (!sinir_kontrol($anahtar, 8, 900, false)) {
+        $hata = 'Çok fazla hatalı deneme yapıldı. 15 dakika sonra tekrar deneyin.';
+        return false;
+    }
+    if (!password_verify($sifre, $u['sifre_ozet'])) {
+        sinir_kontrol($anahtar, 8, 900);
+        $hata = $hataMetni;
+        return false;
+    }
+    return true;
+}
+
 function eposta_degistir(): void
 {
     $u = giris_gerekli();
     $hatalar = [];
     if (istek_yontemi() === 'POST') {
         $yeni = tr_kucuk(girdi('eposta'));
-        if (!password_verify((string) ($_POST['sifre'] ?? ''), $u['sifre_ozet'])) {
-            $hatalar['sifre'] = 'Şifreniz hatalı.';
+        if (!sifre_dogrula_sinirli($u, (string) ($_POST['sifre'] ?? ''), $hata)) {
+            $hatalar['sifre'] = $hata;
         }
         if (!filter_var($yeni, FILTER_VALIDATE_EMAIL) || $yeni === $u['eposta']) {
             $hatalar['eposta'] = 'Mevcut adresinizden farklı, geçerli bir e-posta girin.';
@@ -383,8 +400,8 @@ function uygulama_parolalari(): void
             $hatalar['ad'] = 'Parolaya tanıyabileceğiniz bir ad verin (ör. "Otomasyon betiği").';
         } elseif ((int) deger('SELECT COUNT(*) FROM uygulama_parolalari WHERE kullanici_id = ?', [$u['id']]) >= 20) {
             $hatalar['ad'] = 'En fazla 20 uygulama parolası oluşturabilirsiniz. Kullanmadıklarınızı silin.';
-        } elseif (!password_verify((string) ($_POST['sifre'] ?? ''), $u['sifre_ozet'])) {
-            $hatalar['sifre'] = 'Hesap şifreniz hatalı.';
+        } elseif (!sifre_dogrula_sinirli($u, (string) ($_POST['sifre'] ?? ''), $hata, 'Hesap şifreniz hatalı.')) {
+            $hatalar['sifre'] = $hata;
         } else {
             $parola = uygulama_parolasi_uret();
             $sade = str_replace(' ', '', $parola);
