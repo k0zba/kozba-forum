@@ -56,7 +56,7 @@ $kayitAcik = kayit_acik();
 <?php if (bakim_acik() && $u && yetki_var($u, 'bakimda_gir')) { ?><div class="bg-slate-900 text-white"><div class="container-site flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm"><?= ikon('wrench', 'text-lg text-amber-300') ?><p class="flex-1"><b>Bakım modu açık.</b> Siteyi yalnızca ekip görüyor; ziyaretçiler bakım sayfasını görüyor.</p><?php if (yetki_var($u, 'ayar_yonet')) { ?><a href="/yonetim/ayarlar#bakim" class="font-semibold text-amber-300 hover:underline">Ayarlar</a><?php } ?></div></div><?php } ?>
 <?php if (($duyuruMetin = trim((string) ayar('duyuru.metin', ''))) !== '') { parca('duyuru', ['metin' => $duyuruMetin, 'adres' => (string) ayar('duyuru.adres', ''), 'tur' => (string) ayar('duyuru.tur', 'bilgi')]); } ?>
 <section class="relative text-white">
-<div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden <?= !empty($hero) ? 'rounded-b-[40px]' : 'rounded-b-[32px]' ?> bg-gradient-to-br from-head via-head to-[#0a4f8f] dark:to-[#16264a]" aria-hidden="true"><div class="bg-dots absolute inset-0 opacity-30"></div><div class="absolute -left-24 top-1/3 h-96 w-96 rounded-full bg-white/10 blur-3xl"></div></div>
+<div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden <?= !empty($hero) ? 'rounded-b-[40px]' : 'rounded-b-[32px]' ?> bg-gradient-to-br from-head via-head to-[#0a4f8f] dark:to-[#16264a]" aria-hidden="true"><div class="bg-dots absolute inset-0 opacity-30"></div><div class="absolute -left-24 top-1/3 hidden h-96 w-96 rounded-full bg-white/10 blur-3xl lg:block"></div></div>
 <header id="site-header" class="relative z-30">
   <div class="container-site flex h-[68px] items-center gap-3 lg:h-[88px]">
     <button type="button" class="hdr-circle lg:hidden" data-drawer-open="#drawer" aria-label="Menüyü aç" aria-expanded="false" aria-controls="drawer"><?= ikon('list', 'text-2xl') ?></button>
@@ -134,7 +134,7 @@ $kayitAcik = kayit_acik();
   <?php if (!$u && $kayitAcik) { ?>
   <div class="container-site relative z-10 -mb-16"><div class="relative isolate overflow-hidden rounded-3xl bg-gradient-to-r from-amber-300 to-amber-200 p-8 text-slate-900 shadow-xl sm:p-10"><div class="bg-dots pointer-events-none absolute inset-0 -z-10 opacity-30 [filter:invert(1)]"></div><div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center"><div><p class="text-2xl font-extrabold tracking-tight sm:text-3xl">Sohbete katılmaya hazır mısınız?</p><p class="mt-1 text-slate-800/80">Ücretsiz hesabınızı bir dakikada açın; soru sorun, blog yazısı okuyun, deneyiminizi paylaşın.</p></div><div class="flex flex-wrap gap-3"><a href="/kayit" class="inline-flex h-12 items-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800"><?= ikon('user-plus', 'text-lg') ?>Kayıt ol</a><a href="/giris" class="inline-flex h-12 items-center gap-2 rounded-xl border border-slate-900/20 px-5 text-sm font-bold hover:bg-white/40"><?= ikon('sign-in', 'text-lg') ?>Giriş yap</a></div></div></div></div>
   <?php } ?>
-  <div class="rounded-t-[40px] bg-foot <?= $u || !$kayitAcik ? 'pt-16' : 'pt-28' ?> text-white">
+  <div class="ekran-disi rounded-t-[40px] bg-foot <?= $u || !$kayitAcik ? 'pt-16' : 'pt-28' ?> text-white">
     <div class="container-site grid grid-cols-1 gap-8 pb-12 text-center md:grid-cols-2 md:gap-10 md:pb-14 md:text-left <?= $altIzgara ?>">
       <div class="flex flex-col items-center md:items-start"><a href="/" class="inline-flex items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="40" height="40" class="h-10 w-10"><span class="text-xl font-extrabold"><?= h($siteAd) ?></span></a><p class="mt-4 max-w-xs text-sm leading-relaxed text-white/75 md:mt-5"><?= h(ayar('site.aciklama')) ?></p></div>
       <?php foreach ($altMenu as $ms) { ?>
@@ -146,7 +146,7 @@ $kayitAcik = kayit_acik();
 </footer>
 
 <!-- Mobil alt sekme çubuğu -->
-<nav class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgb(0_0_0/0.3)] backdrop-blur lg:hidden" aria-label="Hızlı erişim">
+<nav class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgb(0_0_0/0.3)] lg:hidden" aria-label="Hızlı erişim">
   <ul class="mx-auto grid h-16 max-w-lg grid-cols-5 text-[11px] font-semibold text-muted">
     <li><a href="/" class="flex h-full flex-col items-center justify-center gap-0.5 <?= $yol === '/' ? 'text-brand-600' : '' ?>"<?= $aktif('/') ?>><?= ikon('house', 'text-[22px]') ?>Anasayfa</a></li>
     <li><a href="/forumlar" class="flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/forum') ? 'text-brand-600' : '' ?>"><?= ikon('squares-four', 'text-[22px]') ?>Forumlar</a></li>

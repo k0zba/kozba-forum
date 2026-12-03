@@ -1104,13 +1104,13 @@ function onbellek_panel_ayarlari(): array
         $a = onbellek_ayar();
         $r = $a['redis'];
         return ['acik' => (bool) $a['acik'], 'tur' => (string) $a['tur'], 'sure' => (int) $a['sure'], 'redis_sunucu' => (string) $r['sunucu'], 'redis_port' => (int) $r['port'],
-            'redis_sifre' => (string) $r['sifre'], 'redis_vt' => (int) $r['vt'], 'redis_onek' => (string) $r['onek'], 'css_gom' => (bool) ayar('performans.css_gom', true)];
+            'redis_sifre' => (string) $r['sifre'], 'redis_vt' => (int) $r['vt'], 'redis_onek' => (string) $r['onek'], 'css_gom' => (bool) ayar('performans.css_gom', true), 'inter' => (bool) ayar('performans.inter', false)];
     }
     return [
         'acik' => false, 'tur' => (string) ayar('onbellek.tur', 'dosya'), 'sure' => (int) ayar('onbellek.sure', 600),
         'redis_sunucu' => (string) ayar('onbellek.redis_sunucu', '127.0.0.1'), 'redis_port' => (int) ayar('onbellek.redis_port', 6379),
         'redis_sifre' => (string) ayar('onbellek.redis_sifre', ''), 'redis_vt' => (int) ayar('onbellek.redis_vt', 0),
-        'redis_onek' => (string) ayar('onbellek.redis_onek', 'forum:'), 'css_gom' => (bool) ayar('performans.css_gom', true),
+        'redis_onek' => (string) ayar('onbellek.redis_onek', 'forum:'), 'css_gom' => (bool) ayar('performans.css_gom', true), 'inter' => (bool) ayar('performans.inter', false),
     ];
 }
 
@@ -1155,7 +1155,7 @@ function yonetim_onbellek(): void
             'acik' => !empty($_POST['onbellek_acik']), 'tur' => isset(ONBELLEK_TURLERI[girdi('onbellek_tur')]) ? girdi('onbellek_tur') : $mevcut['tur'],
             'sure' => (int) girdi('onbellek_sure'), 'redis_sunucu' => trim(girdi('redis_sunucu')), 'redis_port' => (int) girdi('redis_port'),
             'redis_sifre' => $mevcut['redis_sifre'], 'redis_vt' => (int) girdi('redis_vt'), 'redis_onek' => trim(girdi('redis_onek')),
-            'css_gom' => !empty($_POST['css_gom']),
+            'css_gom' => !empty($_POST['css_gom']), 'inter' => !empty($_POST['inter']),
         ];
         if (!empty($_POST['redis_sifre_sil'])) {
             $veri['redis_sifre'] = '';
@@ -1190,10 +1190,10 @@ function yonetim_onbellek(): void
             } else {
                 ayarlari_kaydet(['onbellek.acik' => $veri['acik'], 'onbellek.tur' => $veri['tur'], 'onbellek.sure' => $veri['sure'],
                     'onbellek.redis_sunucu' => $veri['redis_sunucu'], 'onbellek.redis_port' => $veri['redis_port'], 'onbellek.redis_sifre' => $veri['redis_sifre'],
-                    'onbellek.redis_vt' => $veri['redis_vt'], 'onbellek.redis_onek' => $veri['redis_onek'], 'performans.css_gom' => $veri['css_gom']]);
+                    'onbellek.redis_vt' => $veri['redis_vt'], 'onbellek.redis_onek' => $veri['redis_onek'], 'performans.css_gom' => $veri['css_gom'], 'performans.inter' => $veri['inter']]);
                 onbellek_temizle();
                 yonetim_kaydet($u, 'ayar_guncelle', 'sistem', null, 'Önbellek: ' . ($veri['acik'] ? ONBELLEK_TURLERI[$veri['tur']] . ', ' . $veri['sure'] . ' sn' : 'kapalı')
-                    . ($veri['redis_sifre'] !== $mevcut['redis_sifre'] ? ', Redis şifresi değişti' : '') . ', CSS ' . ($veri['css_gom'] ? 'satır içi' : 'ayrı dosya'));
+                    . ($veri['redis_sifre'] !== $mevcut['redis_sifre'] ? ', Redis şifresi değişti' : '') . ', CSS ' . ($veri['css_gom'] ? 'satır içi' : 'ayrı dosya') . ', Inter ' . ($veri['inter'] ? 'açık' : 'kapalı'));
                 flas('basari', 'Önbellek ayarları kaydedildi ve önbellek temizlendi.');
                 yonlendir(url('/yonetim/onbellek'));
             }

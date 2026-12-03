@@ -152,11 +152,14 @@ function varlik(string $yol): string
 
 /**
  * Sayfa başı yazı tipi yüklemesi (kritik istek zincirini kısaltır):
- * - Inter: style.css'teki adresle birebir aynı adres önceden yüklenir (farklı adres = boşa giden ikinci indirme)
+ * - Inter yalnızca panelde açıksa (Önbellek ve hız > Inter yazı tipi) yüklenir; kapalıyken sistem yazı tipi kullanılır.
+ *   Inter her dosyası geldiğinde sayfanın tamamı yeniden yerleştirildiği için mobil Speed Index'i belirgin yükseltir.
  * - İkon CSS'i satır içi basılır (ayrı istek yok); ikon yazı tipi sürümlü adresle hem CSS'te hem ön yüklemede kullanılır,
  *   böylece ikon seti değişince uzun süreli önbellek eski dosyayı göstermez
  * - font-display: swap; ikon yazı tipi gelene kadar ikonlar saydam tutulur (yedek yazı tipinde kutucuk görünmez), en geç 3 sn
  */
+const INTER_YUZLERI = "@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url('/assets/fonts/inter-latin-400-800.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url('/assets/fonts/inter-tr-400-800.woff2') format('woff2');unicode-range:U+011E-011F,U+0130,U+015E-015F}@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url('/assets/fonts/inter-latin-ext-400-800.woff2') format('woff2');unicode-range:U+0100-011D,U+0120-012F,U+0132-015D,U+0160-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}";
+
 function ikon_yazi_tipi_bas(string $nonce): string
 {
     $ikonFont = varlik('assets/fonts/phosphor.woff2');
@@ -164,8 +167,10 @@ function ikon_yazi_tipi_bas(string $nonce): string
     $css = str_replace('url("../fonts/phosphor.woff2")', 'url("' . $ikonFont . '")', $css);
     $css = preg_replace(['#/\*.*?\*/#s', '/\s*([{};:,])\s*/', '/;}/'], ['', '$1', '}'], $css);
     $on = fn(string $yol) => '<link rel="preload" href="' . h($yol) . '" as="font" type="font/woff2" crossorigin>';
-    return $on($ikonFont) . "\n  " . $on('/assets/fonts/inter-latin-400-800.woff2') . "\n  " . $on('/assets/fonts/inter-tr-400-800.woff2')
-        . "\n  <style>" . $css . '.ikon-bekle .ph:before{color:transparent!important}</style>'
+    // Inter önceden yüklenmez (Chrome önceden yüklenen yazı tiplerini ilk boyamada bekler); "optional": yetişmezse sistem yazı tipi kalır
+    $inter = ayar('performans.inter', false) ? INTER_YUZLERI : '';
+    return $on($ikonFont)
+        . "\n  <style>" . $inter . $css . '.ikon-bekle .ph:before{color:transparent!important}</style>'
         . "\n  <script nonce=\"" . $nonce . "\">(function(){var r=document.documentElement,f=document.fonts;if(!f||!f.load||f.check('1em Phosphor','\ue900'))return;r.classList.add('ikon-bekle');var b=function(){r.classList.remove('ikon-bekle')};f.load('1em Phosphor').then(b,b);setTimeout(b,3000)})()</script>";
 }
 

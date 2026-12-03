@@ -86,8 +86,9 @@ $kod = 'block overflow-x-auto whitespace-pre rounded-xl bg-surface-2 p-4 font-mo
 
       <section id="sayfa-hizi" class="<?= $kutu ?>" aria-labelledby="sayfa-hizi-b">
         <div><h2 id="sayfa-hizi-b" class="kutu-baslik"><span class="kutu-ikon bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><?= ikon('gauge') ?></span>Sayfa hızı</h2>
-          <p class="mt-1 text-sm text-muted">PageSpeed'in "oluşturmayı engelleyen kaynak" uyarısı için.</p></div>
+          <p class="mt-1 text-sm text-muted">Mobil PageSpeed (ilk boyama, Speed Index) için.</p></div>
         <?= $anahtar('css_gom', 'Stil dosyasını sayfaya göm', 'Site CSS\'i ayrı dosya yerine sayfanın içinde gelir; ilk boyama bir ağ isteği beklemez. Kapatırsanız tarayıcı önbelleğine alınan ayrı dosya kullanılır.', $veri['css_gom']) ?>
+        <?= $anahtar('inter', 'Inter yazı tipini kullan', 'Kapalıyken cihazın kendi yazı tipi kullanılır (Android: Roboto, iPhone: San Francisco, Windows: Segoe UI); indirme olmaz. Açıkken yaklaşık 40 KB iner ve geldiğinde sayfa yeniden yerleştirilir, mobil Speed Index yükselir.', $veri['inter']) ?>
       </section>
 
       <section id="sunucu-ayari" class="<?= $kutu ?>" aria-labelledby="sunucu-ayari-b">
@@ -153,6 +154,7 @@ CacheLookup on
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Redis</span><?= $durum['redis'] ? $rozet('Bağlı', 'yesil') : $rozet('Bağlanamadı', 'kirmizi') ?></li>
           <?php } ?>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">phpredis</span><?= $phpredis ? $rozet('Var', 'yesil') : $rozet('Yok', 'gri') ?></li>
+          <li class="flex items-center justify-between gap-2"><span class="text-muted">Yazı tipi</span><?= $mevcut['inter'] ? $rozet('Inter', 'mavi') : $rozet('Sistem', 'gri') ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">CSS</span><?= $mevcut['css_gom'] ? $rozet('Sayfaya gömülü', 'mavi') : $rozet('Ayrı dosya', 'gri') ?></li>
         </ul>
         <div class="border-t border-line pt-3">

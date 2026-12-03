@@ -13,7 +13,7 @@ ob_start();
   <h1 class="sr-only"><?= h(ayar('site.ad')) ?> — <?= h(ayar('site.aciklama')) ?></h1>
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
     <?php if ($one_cikan) { $kapak = $one_cikan['kapak'] ?: '/assets/img/covers/c08.svg'; ?>
-    <article class="group relative flex flex-col overflow-hidden rounded-3xl bg-white/[.06] ring-1 ring-white/15 backdrop-blur lg:col-span-7">
+    <article class="group relative flex flex-col overflow-hidden rounded-3xl bg-white/[.06] ring-1 ring-white/15 lg:col-span-7 lg:backdrop-blur">
       <div class="relative aspect-[16/10] overflow-hidden bg-black/20">
         <img src="<?= h($kapak) ?>"<?= gorsel_duyarli($kapak, '(min-width: 1440px) 785px, (min-width: 1024px) 55vw, calc(100vw - 32px)') ?> alt="" width="1200" height="750" fetchpriority="high" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
         <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-900 shadow-lg shadow-black/20 sm:left-5 sm:top-5"><?= ikon('star', 'text-sm') ?><?= $one_cikan['tur'] === 'makale' ? 'Öne çıkan blog yazısı' : 'Öne çıkan tartışma' ?></span>
@@ -58,7 +58,7 @@ ob_start();
           <?php foreach (array_slice($etiketler, 0, 3) as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="etiket-cip">#<?= h($e['ad']) ?></a><?php } ?>
         </div>
       </div>
-      <section class="flex flex-1 flex-col rounded-3xl bg-white/[.07] p-5 ring-1 ring-white/15 backdrop-blur sm:p-6" aria-labelledby="topluluk-nabzi">
+      <section class="flex flex-1 flex-col rounded-3xl bg-white/[.07] p-5 ring-1 ring-white/15 sm:p-6 lg:backdrop-blur" aria-labelledby="topluluk-nabzi">
         <div class="flex items-center justify-between gap-3">
           <h2 id="topluluk-nabzi" class="font-extrabold">Topluluk nabzı</h2>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse"></span>Son 7 gün</span>
@@ -106,13 +106,13 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
       <p class="mt-4 text-right"><a href="/konular" class="link-arrow text-sm">Tüm konular <?= ikon('arrow-right') ?></a></p>
     </section>
 
-    <section id="forumlar" class="scroll-mt-24" aria-labelledby="forumlar-baslik">
+    <section id="forumlar" class="ekran-disi scroll-mt-24" aria-labelledby="forumlar-baslik">
       <div class="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2"><div class="flex min-w-0 flex-1 basis-72 items-center gap-3"><span class="bolum-ikon"><?= ikon('squares-four') ?></span><div class="min-w-0"><h2 id="forumlar-baslik" class="text-xl font-extrabold tracking-tight sm:text-2xl">Forumlar</h2><p class="mt-0.5 text-sm text-muted">Sorunuzu doğru forumda açın; her forumun son mesajını buradan takip edin.</p></div></div><a href="/forumlar" class="link-arrow ml-auto shrink-0 text-sm">Tüm forumlar <?= ikon('arrow-right') ?></a></div>
       <?php parca('forum-tablosu', ['agac' => $agac, 'sonlar' => $son_mesajlar]); ?>
     </section>
 
     <?php if ($cozulenler) { ?>
-    <section aria-labelledby="cozulenler">
+    <section class="ekran-disi" aria-labelledby="cozulenler">
       <div class="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2"><div class="flex min-w-0 flex-1 basis-72 items-center gap-3"><span class="bolum-ikon"><?= ikon('seal-check') ?></span><div class="min-w-0"><h2 id="cozulenler" class="text-xl font-extrabold tracking-tight sm:text-2xl">Son çözülenler</h2><p class="mt-0.5 text-sm text-muted">Bu hafta birine yardımcı olan yanıtlar.</p></div></div><?= liste_dugmesi('/konular', 'cozulmus', 'Tümü ' . ikon('arrow-right'), 'link-arrow ml-auto shrink-0 text-sm') ?></div>
       <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <?php foreach ($cozulenler as $c) { ?>
@@ -127,7 +127,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
     <?php } ?>
 
     <?php if ($one_uye) { ?>
-    <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-50 to-surface p-6 ring-1 ring-line sm:p-8" aria-labelledby="ayin-uyesi">
+    <section class="ekran-disi overflow-hidden rounded-3xl bg-gradient-to-br from-brand-50 to-surface p-6 ring-1 ring-line sm:p-8" aria-labelledby="ayin-uyesi">
       <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
         <div class="relative mx-auto shrink-0 sm:mx-0"><img src="<?= h(avatar_url($one_uye)) ?>" alt="" width="112" height="112" loading="lazy" class="h-28 w-28 rounded-full object-cover ring-4 ring-surface"><span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-600 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white dark:text-page">Ayın üyesi</span></div>
         <div class="min-w-0 text-center sm:text-left">
@@ -142,7 +142,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
     <?php } ?>
 
     <?php if ($makaleler) { ?>
-    <section aria-labelledby="son-makaleler">
+    <section class="ekran-disi" aria-labelledby="son-makaleler">
       <div class="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2"><div class="flex min-w-0 flex-1 basis-72 items-center gap-3"><span class="bolum-ikon"><?= ikon('article') ?></span><div class="min-w-0"><h2 id="son-makaleler" class="text-xl font-extrabold tracking-tight sm:text-2xl">Blog</h2><p class="mt-0.5 text-sm text-muted">Rehberler, incelemeler ve topluluktan yazılar.</p></div></div><a href="/blog" class="link-arrow ml-auto shrink-0 text-sm">Tüm blog yazıları <?= ikon('arrow-right') ?></a></div>
       <div class="relative flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-2 sm:overflow-visible xl:grid-cols-3" data-kaydirici aria-roledescription="carousel" aria-label="Blog yazıları">
         <?php foreach ($makaleler as $i => $g) { ?><div class="w-full shrink-0 snap-center snap-always sm:w-auto" id="blog-kart-<?= $i ?>" aria-roledescription="slide" aria-label="<?= $i + 1 ?> / <?= count($makaleler) ?>"><?php parca('makale-karti', ['g' => $g]); ?></div><?php } ?>
@@ -156,7 +156,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
     <?php } ?>
   </div>
 
-  <aside class="space-y-6" aria-label="Kenar çubuğu">
+  <aside class="ekran-disi space-y-6 lg:[content-visibility:visible]" aria-label="Kenar çubuğu">
     <?php if ($trend) { ?>
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <h2 class="kutu-baslik"><span class="kutu-ikon bg-rose-500/10 text-rose-600 dark:text-rose-400"><?= ikon('trend-up') ?></span>Haftanın gündemi</h2>

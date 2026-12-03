@@ -70,7 +70,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
     </section>
     <?php } ?>
 
-    <section aria-labelledby="yanitlar-baslik" class="space-y-5">
+    <section aria-labelledby="yanitlar-baslik" class="ekran-disi space-y-5">
       <div class="flex items-center justify-between gap-3"><h2 id="yanitlar-baslik" class="text-lg font-extrabold"><?= sayi_kisa($g['yanit_sayisi']) ?> <?= tr_kucuk($yanitEtiketi) ?></h2><?php if ($g['yanit_sayisi'] > 0 && !$g['kilitli']) { ?><a href="#yanit-yaz" class="btn btn-outline !h-9"><?= ikon('arrow-bend-up-left') ?><?= $yanitEtiketi ?> yaz</a><?php } ?></div>
       <?php foreach ($yanitlar as $i => $y) { $sira = ($sayfa - 1) * 20 + $i + 2; $cozumMu = (int) $g['cozum_yanit_id'] === (int) $y['id']; $yb = !empty($begendiklerim['yanit'][$y['id']]); ?>
       <article id="yanit-<?= (int) $y['id'] ?>" class="scroll-mt-24 overflow-hidden rounded-2xl border bg-surface shadow-sm <?= $cozumMu ? 'border-emerald-500/60 ring-2 ring-emerald-500/20' : 'border-line' ?>">
@@ -95,7 +95,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
       <?php if ($toplam_sayfa > 1) { ?><div class="overflow-hidden rounded-2xl border border-line bg-surface"><?php parca('sayfalama', ['sayfa' => $sayfa, 'toplam' => (int) $g['yanit_sayisi'], 'limit' => 20]); ?></div><?php } ?>
     </section>
 
-    <section id="yanit-yaz" class="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6" aria-labelledby="yanit-yaz-baslik">
+    <section id="yanit-yaz" class="ekran-disi scroll-mt-24 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6" aria-labelledby="yanit-yaz-baslik">
       <h2 id="yanit-yaz-baslik" class="text-lg font-extrabold"><?= $makale ? 'Yorum yazın' : 'Yanıt yazın' ?></h2>
       <?php if ($g['kilitli'] && !yetki_var($u, 'kilitli_yanitla')) { ?>
       <p class="mt-4 flex items-center gap-2 rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted"><?= ikon('lock-simple', 'text-lg') ?>Bu konu yeni yanıtlara kapatıldı.</p>
@@ -113,7 +113,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
     </section>
   </div>
 
-  <aside class="space-y-6 lg:sticky lg:top-6 lg:self-start" aria-label="Gönderi bilgileri">
+  <aside class="ekran-disi space-y-6 lg:sticky lg:top-6 lg:self-start lg:[content-visibility:visible]" aria-label="Gönderi bilgileri">
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <h2 class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('info') ?></span><?= $makale ? 'Yazı bilgileri' : 'Konu bilgileri' ?></h2>
       <dl class="mt-4 space-y-3 text-sm">
