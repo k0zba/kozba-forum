@@ -6,6 +6,8 @@ location ^~ /cekirdek/ { deny all; }
 location ^~ /denetleyici/ { deny all; }
 location ^~ /gorunum/ { deny all; }
 location ^~ /kurulum/ { deny all; }
+# Kurulum sihirbazı: yalnızca /kurulum/ adresi ön denetleyiciye gider (ayar.php varken 404). "=" konumu ^~ önekinden önce eşleşir.
+location = /kurulum/ { rewrite ^ /index.php last; }
 location ^~ /onbellek/ { deny all; }
 location ^~ /_gelistirme/ { deny all; }
 location ^~ /src/ { deny all; }

@@ -5,6 +5,8 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Kurulum sihirbazı (/kurulum/) ön denetleyiciden çalışır; yalnızca ayar.php yokken açılır
+  RewriteRule ^kurulum/?$ index.php [L,QSA]
   # Kod, görünüm, kurulum ve geliştirme klasörleri dışarıdan erişilemez
   RewriteRule ^(cekirdek|denetleyici|gorunum|kurulum|onbellek|_gelistirme|src|node_modules|licenses)(/|$) - [F,L]
   RewriteRule ^(ayar\.php|ayar\.ornek\.php|tailwind\.config\.js|package(-lock)?\.json)$ - [F,L]

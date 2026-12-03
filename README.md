@@ -95,11 +95,22 @@ Soru-cevap, tartışma, blog, rol bazlı yetkilendirme, REST API ve modern bir y
 
 | Bileşen | Sürüm |
 |---|---|
-| PHP | 8.5+ (`pdo_mysql`, `gd` + WebP desteği, `mbstring`) |
+| PHP | 8.3+ (`pdo_mysql`, `gd` + WebP desteği, `mbstring`) |
 | Veritabanı | MySQL 8 / MariaDB 10.6+ |
 | Web sunucusu | nginx veya Apache (`mod_rewrite`) |
 
 ## 🚀 Kurulum
+
+### Web sihirbazıyla (paylaşımlı hosting)
+
+1. Hosting panelinizde boş bir MySQL / MariaDB veritabanı ve ona tam yetkili bir kullanıcı oluşturun.
+2. Dosyaları sitenin kök klasörüne yükleyin (`index.php` doğrudan `public_html` içinde olmalı, alt klasörde değil).
+3. Site adresini açın: kurulum sihirbazı (`/kurulum/`) kendiliğinden başlar. Sunucu gereksinimlerini denetler, veritabanı ve yönetici bilgilerini ister, tabloları (isteğe bağlı örnek içerikle) kurar ve `ayar.php` dosyasını yazar.
+4. Kurulum bitince sihirbaz kapanır; yönetici hesabınızla giriş yapıp panelden e-posta (SMTP) ve diğer ayarları tamamlayın.
+
+nginx kullanıyorsanız `nginx.conf.ornek` içindeki kuralları ekleyin (`/kurulum/` adresi bu kurallarla açılır).
+
+### Komut satırıyla
 
 ```bash
 # 1. Depoyu klonlayın

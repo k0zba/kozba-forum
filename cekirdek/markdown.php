@@ -134,7 +134,7 @@ function md_satir_ici(string $s): string
     // @bahsetme
     // @kullanici yalnızca öyle bir üye varsa bağlantı olur (yoksa düz metin kalır; kırık /uye/... bağlantısı üretilmez)
     $s = preg_replace_callback('/(^|[\s(])@([a-zA-Z0-9_]{3,30})\b/', function ($m) {
-        $p = function_exists('kullanici_kadi') ? kullanici_kadi($m[2]) : null;
+        $p = function_exists('kullanici_kadi') && isset($GLOBALS['AYAR']['vt']) ? kullanici_kadi($m[2]) : null;
         return $p && ($p['durum'] ?? '') === 'aktif' ? $m[1] . '<a href="' . h(egik_yol(uye_url($p))) . '" class="bahsetme">@' . $m[2] . '</a>' : $m[0];
     }, $s);
     // Yer tutucular iç içe olabilir (ör. görsel alt metnindeki kod): birkaç turda açılır

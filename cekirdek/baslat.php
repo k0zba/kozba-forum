@@ -10,7 +10,12 @@ define('CEKIRDEK', __DIR__);
 define('SURUM', '1.0.0');
 
 if (!is_file(KOK . '/ayar.php')) {
-    if (is_dir(KOK . '/kurulum') && !str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/kurulum')) {
+    // Kurulmamış site: /kurulum/ web sihirbazını açar, diğer adresler oraya yönlenir. ayar.php yazılınca sihirbaz kapanır.
+    if (is_file(KOK . '/kurulum/sihirbaz.php')) {
+        if (preg_match('#^/kurulum/?(\?|$)#', (string) ($_SERVER['REQUEST_URI'] ?? ''))) {
+            require KOK . '/kurulum/sihirbaz.php';
+            exit;
+        }
         header('Location: /kurulum/');
         exit;
     }
