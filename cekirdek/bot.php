@@ -592,5 +592,8 @@ function bot_cron(int $limit = 3): int
     while ($n < $limit && time() - $bas < 240 && bot_siradaki_isle()) {
         $n++;
     }
+    if ($n > 0) {
+        onbellek_temizle(); // bot içerik üretti
+    }
     return $n;
 }

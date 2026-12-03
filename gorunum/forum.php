@@ -17,7 +17,7 @@ bant($k['ad'], $yol, $k['aciklama'], aktif_kullanici() ? '<a href="' . h($yeni) 
   <section aria-label="Konular">
     <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <form method="post" action="<?= h(url('/liste')) ?>" class="flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar" role="group" aria-label="Tür">
-        <?= csrf_alani() ?><input type="hidden" name="yol" value="<?= h(kategori_url($k)) ?>">
+        <input type="hidden" name="yol" value="<?= h(kategori_url($k)) ?>">
         <?php foreach (['' => 'Tümü', 'tartisma' => 'Tartışmalar', 'makale' => 'Blog'] as $d => $ad) { ?><button type="submit" name="tur" value="<?= h($d) ?>" class="tab-btn inline-flex items-center" aria-pressed="<?= $tur === $d ? 'true' : 'false' ?>"><?= h($ad) ?></button><?php } ?>
       </form>
       <?php parca('akis-sekmeleri', ['sekme' => $sekme, 'taban' => kategori_url($k)]); ?>

@@ -305,11 +305,13 @@
 
   /* ---------- Sticky header shadow ---------- */
   var header = $('#site-header');
-  if (header) {
-    var ticking = false;
-    var update = function () { header.classList.toggle('is-stuck', window.scrollY > 4); ticking = false; };
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+  if (header && 'IntersectionObserver' in window) {
+    // Sayfanın en üstündeki görünmez işaret ekrandan çıkınca gölge: açılışta ve kaydırmada yerleşim okuması (zorunlu yeniden düzenleme) yok
+    var isaret = doc.createElement('div');
+    isaret.setAttribute('aria-hidden', 'true');
+    isaret.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:5px;pointer-events:none';
+    doc.body.insertBefore(isaret, doc.body.firstChild);
+    new IntersectionObserver(function (g) { header.classList.toggle('is-stuck', !g[0].isIntersecting); }).observe(isaret);
   }
 })();
 

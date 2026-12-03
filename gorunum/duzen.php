@@ -39,7 +39,8 @@ $kayitAcik = kayit_acik();
   <link rel="apple-touch-icon" href="<?= h(varlik('assets/img/apple-touch-icon.png')) ?>">
   <link rel="manifest" href="/manifest.webmanifest">
   <?= ikon_yazi_tipi_bas($nonce) ?>
-  <link rel="stylesheet" href="<?= h(varlik('assets/css/style.css')) ?>">
+  <?php if (!empty($GLOBALS['GORUNTULE_ID'])) { ?><meta name="forum-goruntule" content="<?= (int) $GLOBALS['GORUNTULE_ID'] ?>"><?php } ?>
+  <?= site_stili() ?>
   <script src="<?= h(varlik('assets/js/main.js')) ?>" defer></script>
   <script src="<?= h(varlik('assets/js/forum.js')) ?>" defer></script>
 </head>

@@ -1,6 +1,9 @@
 # Yapılandırma (veritabanı ve e-posta şifreleri)
 ayar.php
 
+# Sayfa önbelleği (panelden üretilir)
+onbellek/
+
 # Kullanıcı yüklemeleri ve geliştirme e-postaları
 yuklemeler/*
 !yuklemeler/.htaccess

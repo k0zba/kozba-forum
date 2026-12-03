@@ -6,6 +6,7 @@ location ^~ /cekirdek/ { deny all; }
 location ^~ /denetleyici/ { deny all; }
 location ^~ /gorunum/ { deny all; }
 location ^~ /kurulum/ { deny all; }
+location ^~ /onbellek/ { deny all; }
 location ^~ /_gelistirme/ { deny all; }
 location ^~ /src/ { deny all; }
 location ^~ /licenses/ { deny all; }
@@ -32,3 +33,15 @@ location ^~ /assets/ {
     add_header Cache-Control "public, max-age=31536000, immutable";
     try_files $uri =404;
 }
+
+# --- İsteğe bağlı: Nginx sayfa önbelleği (Yönetim > Önbellek ve hız > Nginx) ---
+# http { } bloğuna:
+#   proxy_cache_path /var/cache/nginx/forum levels=1:2 keys_zone=forum:20m max_size=512m inactive=60m use_temp_path=off;
+# PHP'ye giden location bloğuna (PHP-FPM'de proxy_ yerine fastcgi_):
+#   proxy_cache forum;
+#   proxy_cache_key $scheme$host$request_uri;
+#   proxy_cache_bypass $cookie_forum_ozel $cookie_forum_hatirla;
+#   proxy_no_cache $cookie_forum_ozel $cookie_forum_hatirla;
+#   proxy_cache_use_stale error timeout updating;
+#   proxy_cache_lock on;
+# Süre, forumun gönderdiği X-Accel-Expires başlığından gelir.

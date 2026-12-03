@@ -6,7 +6,7 @@ DirectoryIndex index.php
   RewriteEngine On
 
   # Kod, görünüm, kurulum ve geliştirme klasörleri dışarıdan erişilemez
-  RewriteRule ^(cekirdek|denetleyici|gorunum|kurulum|_gelistirme|src|node_modules|licenses)(/|$) - [F,L]
+  RewriteRule ^(cekirdek|denetleyici|gorunum|kurulum|onbellek|_gelistirme|src|node_modules|licenses)(/|$) - [F,L]
   RewriteRule ^(ayar\.php|ayar\.ornek\.php|tailwind\.config\.js|package(-lock)?\.json)$ - [F,L]
   RewriteRule \.(sql|md|py|sh|ornek|bak|log)$ - [F,L]
   RewriteRule ^yuklemeler/(_posta/|.*\.(php|phtml|phar|pl|cgi)$) - [F,L]
@@ -25,4 +25,9 @@ DirectoryIndex index.php
   <FilesMatch "\.(css|js|woff2|svg|png|jpe?g|webp|gif|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
+</IfModule>
+
+# LiteSpeed sunucularda sayfa önbelleği (Yönetim > Önbellek ve hız > LiteSpeed)
+<IfModule LiteSpeed>
+  CacheLookup on
 </IfModule>

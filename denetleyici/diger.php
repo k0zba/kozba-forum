@@ -126,6 +126,18 @@ function llms_txt(): void
     exit;
 }
 
+/** POST /goruntule/{id}: önbellekten sunulan gönderi sayfalarının görüntülenme sayacı (IP başına 30 dakikada bir) */
+function goruntule(string $id): void
+{
+    $id = (int) $id;
+    if ($id > 0 && deger("SELECT 1 FROM gonderiler WHERE id = ? AND durum = 'yayinda'", [$id]) && sinir_kontrol('goruntule:' . istek_ip() . ':' . $id, 1, 1800)) {
+        sorgu('UPDATE gonderiler SET goruntulenme = goruntulenme + 1 WHERE id = ?', [$id]);
+    }
+    http_response_code(204);
+    header('Cache-Control: no-store');
+    exit;
+}
+
 function kurallar(): void
 {
     sayfa('kurallar', ['baslik' => 'Topluluk kuralları', 'aciklama' => 'Topluluğumuzda nasıl davrandığımız ve neleri paylaşmadığımız.', 'kanonik' => tam_url('/kurallar')]);

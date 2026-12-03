@@ -4,7 +4,7 @@ bant('Üyeler', [['Üyeler', null]], number_format($toplam, 0, ',', '.') . ' akt
 ?>
 <div class="container-site relative z-10 -mt-8 space-y-5">
   <form method="post" action="<?= h(url('/liste')) ?>" class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:flex-row" role="search">
-    <?= csrf_alani() ?><input type="hidden" name="yol" value="/uyeler">
+    <input type="hidden" name="yol" value="/uyeler">
     <label for="uye-q" class="sr-only">Üye ara</label>
     <input id="uye-q" type="search" name="q" value="<?= h($q) ?>" placeholder="Kullanıcı adı ya da isim…" class="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-4 text-base focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm">
     <label for="uye-sirala" class="sr-only">Sıralama</label>

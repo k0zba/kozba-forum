@@ -236,3 +236,12 @@
     });
   });
 })();
+
+// Önbellekten sunulan gönderi sayfası: görüntülenme sayacı tarayıcıdan (sekme başına bir kez)
+(function () {
+  var m = document.querySelector('meta[name="forum-goruntule"]');
+  if (!m || !/^\d+$/.test(m.content)) { return; }
+  var adres = '/goruntule/' + m.content, k = 'forum-gor-' + m.content;
+  try { if (sessionStorage.getItem(k)) { return; } sessionStorage.setItem(k, '1'); } catch (e) { /* özel pencere */ }
+  if (navigator.sendBeacon) { navigator.sendBeacon(adres); } else { fetch(adres, { method: 'POST', keepalive: true, credentials: 'same-origin' }); }
+})();

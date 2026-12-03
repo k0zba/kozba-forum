@@ -22,10 +22,34 @@ function oturum_baslat(): void
     session_name('forum_oturum');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => https_mi(), 'httponly' => true, 'samesite' => 'Lax']);
     session_start();
+    header_register_callback('onbellek_cerezi_ayarla');
+    // Çıktı tamponlanırsa başlıklar oturum kapandıktan sonra gider; çerez kararı kapanışta da verilir
+    register_shutdown_function(function (): void {
+        if (!headers_sent()) {
+            onbellek_cerezi_ayarla();
+        }
+    });
     // Oturum kimliğini ara sıra yenile (oturum sabitleme riskini azaltır)
     if (empty($_SESSION['_yenilendi']) || $_SESSION['_yenilendi'] < time() - 900) {
         session_regenerate_id(true);
         $_SESSION['_yenilendi'] = time();
+    }
+}
+
+/**
+ * "forum_ozel" çerezi: oturumda sayfaları kişiselleştiren bir durum (giriş, liste tercihi, bildirim mesajı, form verisi) varken konur.
+ * Sayfa önbelleği (PHP, nginx, LiteSpeed) bu çerez varken atlanır; durum bitince çerez silinir. Başlıklar gönderilmeden hemen önce çalışır.
+ */
+function onbellek_cerezi_ayarla(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE || !empty($GLOBALS['ONBELLEK_CEREZ_YAZILDI'])) {
+        return;
+    }
+    $GLOBALS['ONBELLEK_CEREZ_YAZILDI'] = true;
+    $ozel = !empty($_SESSION['kullanici_id']) || !empty($_SESSION['liste']) || !empty($_SESSION['flas']) || !empty($_SESSION['eski']) || !empty($_SESSION['taslak_yanit']);
+    $var = !empty($_COOKIE[ONBELLEK_CEREZ]);
+    if ($ozel !== $var) {
+        setcookie(ONBELLEK_CEREZ, $ozel ? '1' : '', ['expires' => $ozel ? 0 : time() - 3600, 'path' => '/', 'secure' => https_mi(), 'httponly' => true, 'samesite' => 'Lax']);
     }
 }
 

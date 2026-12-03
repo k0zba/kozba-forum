@@ -40,6 +40,7 @@ require CEKIRDEK . '/gorunum.php';
 require CEKIRDEK . '/sema.php';
 require CEKIRDEK . '/menu.php';
 require CEKIRDEK . '/entegrasyon.php';
+require CEKIRDEK . '/onbellek.php';
 require CEKIRDEK . '/yonlendirici.php';
 
 set_exception_handler(function (Throwable $e) use ($hataAyiklama): void {
@@ -67,6 +68,12 @@ if (!headers_sent()) {
 }
 csp_gonder();
 
+// Sayfa önbelleği: temiz misafir isteği önbellekteyse burada (veritabanı ve oturum açılmadan) sunulur ve biter
+onbellek_baslat();
+
 ayarlari_yukle();
-oturum_baslat();
+// Önbellek modundaki misafir isteğinde ve görüntülenme sayacında oturum açılmaz (yanıtta çerez olmasın)
+if (!onbellek_modu() && !str_starts_with(istek_yolu() . '/', '/goruntule/')) {
+    oturum_baslat();
+}
 bot_sanal_cron();

@@ -1094,3 +1094,123 @@ function yonetim_notlar(): void
     $notlar = hepsi('SELECT id, tarih, baslik FROM gelistirme_notlari ORDER BY tarih DESC, id ASC');
     yonetim_sayfa('gelistirme-notlari', ['baslik' => 'Geliştirme notları', 'u' => $u, 'veri' => $veri, 'hatalar' => $hatalar, 'notlar' => $notlar]);
 }
+
+/* ---------- Önbellek ve hız ---------- */
+
+/** Panelde gösterilen önbellek ayarları: çalışan değerler onbellek/ayar.php'den, dosya yoksa veritabanındaki yedekten */
+function onbellek_panel_ayarlari(): array
+{
+    if (is_file(onbellek_klasor() . '/ayar.php')) {
+        $a = onbellek_ayar();
+        $r = $a['redis'];
+        return ['acik' => (bool) $a['acik'], 'tur' => (string) $a['tur'], 'sure' => (int) $a['sure'], 'redis_sunucu' => (string) $r['sunucu'], 'redis_port' => (int) $r['port'],
+            'redis_sifre' => (string) $r['sifre'], 'redis_vt' => (int) $r['vt'], 'redis_onek' => (string) $r['onek'], 'css_gom' => (bool) ayar('performans.css_gom', true)];
+    }
+    return [
+        'acik' => false, 'tur' => (string) ayar('onbellek.tur', 'dosya'), 'sure' => (int) ayar('onbellek.sure', 600),
+        'redis_sunucu' => (string) ayar('onbellek.redis_sunucu', '127.0.0.1'), 'redis_port' => (int) ayar('onbellek.redis_port', 6379),
+        'redis_sifre' => (string) ayar('onbellek.redis_sifre', ''), 'redis_vt' => (int) ayar('onbellek.redis_vt', 0),
+        'redis_onek' => (string) ayar('onbellek.redis_onek', 'forum:'), 'css_gom' => (bool) ayar('performans.css_gom', true),
+    ];
+}
+
+/** Panel ayarlarından onbellek/ayar.php dizisi */
+function onbellek_dosya_ayari(array $v): array
+{
+    return ['acik' => $v['acik'], 'tur' => $v['tur'], 'sure' => $v['sure'],
+        'redis' => ['sunucu' => $v['redis_sunucu'], 'port' => $v['redis_port'], 'sifre' => $v['redis_sifre'], 'vt' => $v['redis_vt'], 'onek' => $v['redis_onek']]];
+}
+
+/** Redis bağlantı sınaması: null = başarılı, aksi hâlde hata metni */
+function onbellek_redis_sina(array $v): ?string
+{
+    try {
+        $r = onbellek_redis(['sunucu' => $v['redis_sunucu'], 'port' => $v['redis_port'], 'sifre' => $v['redis_sifre'], 'vt' => $v['redis_vt']]);
+        return $r && $r->ping() ? null : 'Redis yanıt vermedi.';
+    } catch (Throwable $e) {
+        return mb_substr($e->getMessage(), 0, 200);
+    }
+}
+
+function yonetim_onbellek(): void
+{
+    $u = yonetim_erisim('ayar_yonet');
+    $mevcut = onbellek_panel_ayarlari();
+    $veri = $mevcut;
+    $hatalar = [];
+    if (istek_yontemi() === 'POST') {
+        $islem = girdi('islem');
+        if ($islem === 'temizle') {
+            onbellek_temizle();
+            yonetim_kaydet($u, 'onbellek_temizle', 'sistem', null);
+            flas('basari', $mevcut['tur'] === 'nginx' ? 'Önbellek temizlendi. Nginx önbelleğindeki sayfalar süreleri dolunca yenilenir.' : 'Sayfa önbelleği temizlendi.');
+            yonlendir(url('/yonetim/onbellek'));
+        }
+        if ($islem === 'sina') {
+            $hata = onbellek_redis_sina($mevcut);
+            flas($hata ? 'hata' : 'basari', $hata ? 'Redis bağlantısı kurulamadı: ' . $hata : 'Redis bağlantısı başarılı.');
+            yonlendir(url('/yonetim/onbellek'));
+        }
+        $veri = [
+            'acik' => !empty($_POST['onbellek_acik']), 'tur' => isset(ONBELLEK_TURLERI[girdi('onbellek_tur')]) ? girdi('onbellek_tur') : $mevcut['tur'],
+            'sure' => (int) girdi('onbellek_sure'), 'redis_sunucu' => trim(girdi('redis_sunucu')), 'redis_port' => (int) girdi('redis_port'),
+            'redis_sifre' => $mevcut['redis_sifre'], 'redis_vt' => (int) girdi('redis_vt'), 'redis_onek' => trim(girdi('redis_onek')),
+            'css_gom' => !empty($_POST['css_gom']),
+        ];
+        if (!empty($_POST['redis_sifre_sil'])) {
+            $veri['redis_sifre'] = '';
+        } elseif (trim((string) ($_POST['redis_sifre'] ?? '')) !== '') {
+            $veri['redis_sifre'] = trim((string) $_POST['redis_sifre']);
+        }
+        if ($veri['sure'] < 30 || $veri['sure'] > 86400) {
+            $hatalar['sure'] = 'Süre 30 – 86.400 saniye arasında olmalı.';
+        }
+        if ($veri['redis_sunucu'] === '' || !preg_match('#^(/[\w./-]+|[A-Za-z0-9.-]{1,253}|\[?[0-9A-Fa-f:]+\]?)$#', $veri['redis_sunucu'])) {
+            $hatalar['redis_sunucu'] = 'Sunucu adı, IP adresi ya da soket yolu (ör. /var/run/redis/redis.sock) girin.';
+        }
+        if ($veri['redis_port'] < 1 || $veri['redis_port'] > 65535) {
+            $hatalar['redis_port'] = 'Port 1 – 65535 arasında olmalı.';
+        }
+        if ($veri['redis_vt'] < 0 || $veri['redis_vt'] > 15) {
+            $hatalar['redis_vt'] = 'Veritabanı numarası 0 – 15 arasında olmalı.';
+        }
+        if (!preg_match('/^[A-Za-z0-9_:.-]{1,40}$/', $veri['redis_onek'])) {
+            $hatalar['redis_onek'] = 'Önek yalnızca harf, rakam ve _ : . - içerebilir (en çok 40).';
+        }
+        if (mb_strlen($veri['redis_sifre']) > 200) {
+            $hatalar['redis_sifre'] = 'En fazla 200 karakter olabilir.';
+        }
+        if (!$hatalar && $veri['acik'] && $veri['tur'] === 'redis' && ($h = onbellek_redis_sina($veri))) {
+            $hatalar['redis_sunucu'] = 'Redis bağlantısı kurulamadı: ' . $h;
+        }
+        if (!$hatalar) {
+            onbellek_temizle(); // eski arka uç: geri dönüldüğünde bayat sayfa kalmasın
+            if (!onbellek_ayar_dosyasi_yaz(onbellek_dosya_ayari($veri))) {
+                $hatalar['acik'] = 'onbellek/ klasörüne yazılamadı. Site klasöründe "onbellek" klasörünü oluşturup PHP kullanıcısına yazma izni verin.';
+            } else {
+                ayarlari_kaydet(['onbellek.acik' => $veri['acik'], 'onbellek.tur' => $veri['tur'], 'onbellek.sure' => $veri['sure'],
+                    'onbellek.redis_sunucu' => $veri['redis_sunucu'], 'onbellek.redis_port' => $veri['redis_port'], 'onbellek.redis_sifre' => $veri['redis_sifre'],
+                    'onbellek.redis_vt' => $veri['redis_vt'], 'onbellek.redis_onek' => $veri['redis_onek'], 'performans.css_gom' => $veri['css_gom']]);
+                onbellek_temizle();
+                yonetim_kaydet($u, 'ayar_guncelle', 'sistem', null, 'Önbellek: ' . ($veri['acik'] ? ONBELLEK_TURLERI[$veri['tur']] . ', ' . $veri['sure'] . ' sn' : 'kapalı')
+                    . ($veri['redis_sifre'] !== $mevcut['redis_sifre'] ? ', Redis şifresi değişti' : '') . ', CSS ' . ($veri['css_gom'] ? 'satır içi' : 'ayrı dosya'));
+                flas('basari', 'Önbellek ayarları kaydedildi ve önbellek temizlendi.');
+                yonlendir(url('/yonetim/onbellek'));
+            }
+        }
+    }
+    $durum = ['sayfa' => null, 'boyut' => null, 'redis' => null];
+    if ($mevcut['tur'] === 'dosya') {
+        $durum = onbellek_dosya_istatistik() + $durum;
+    } elseif ($mevcut['tur'] === 'redis') {
+        try {
+            $r = onbellek_redis(['sunucu' => $mevcut['redis_sunucu'], 'port' => $mevcut['redis_port'], 'sifre' => $mevcut['redis_sifre'], 'vt' => $mevcut['redis_vt']]);
+            $durum['sayfa'] = $r->sayfa_sayisi($mevcut['redis_onek']);
+            $durum['redis'] = true;
+        } catch (Throwable) {
+            $durum['redis'] = false;
+        }
+    }
+    yonetim_sayfa('onbellek', ['baslik' => 'Önbellek ve hız', 'u' => $u, 'veri' => $veri, 'mevcut' => $mevcut, 'hatalar' => $hatalar, 'durum' => $durum,
+        'phpredis' => class_exists('Redis'), 'dosyaYazilir' => is_writable(is_dir(onbellek_klasor()) ? onbellek_klasor() : KOK)]);
+}

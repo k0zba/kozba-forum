@@ -16,7 +16,7 @@ import sys
 import tarfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HARIC_KLASOR = {'_gelistirme', 'src', 'node_modules', '.git'}
+HARIC_KLASOR = {'_gelistirme', 'src', 'node_modules', '.git', 'onbellek'}
 HARIC_DOSYA = {'ayar.php', 'tailwind.config.js'}
 
 

@@ -381,6 +381,10 @@ function gonderi_sil(array $g): void
 /** Görüntülenme: aynı oturumda bir gönderi bir kez sayılır */
 function goruntulenme_say(int $id): void
 {
+    if (onbellek_modu()) {
+        $GLOBALS['GORUNTULE_ID'] = $id; // önbelleğe girecek sayfa: sayım tarayıcıdan POST /goruntule/{id} ile
+        return;
+    }
     if (empty($_SESSION['goruldu'][$id])) {
         $_SESSION['goruldu'][$id] = 1;
         sorgu('UPDATE gonderiler SET goruntulenme = goruntulenme + 1 WHERE id = ?', [$id]);

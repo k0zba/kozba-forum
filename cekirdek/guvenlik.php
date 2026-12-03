@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 function csrf_jeton(): string
 {
+    if (onbellek_modu() && session_status() !== PHP_SESSION_ACTIVE) {
+        onbellek_iptal();
+        $once = $_SESSION ?? [];
+        oturum_baslat();
+        $_SESSION = array_merge($_SESSION, $once);
+    }
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
@@ -18,6 +24,11 @@ function csrf_alani(): string
 /** POST isteklerinde formdaki ya da X-CSRF-Token başlığındaki jetonu doğrular; uymazsa 419 */
 function csrf_dogrula(): void
 {
+    // Jetonsuz POST'lar: liste sıralama tercihi (yalnızca oturumdaki görünüm tercihi) ve görüntülenme sayacı
+    $yol = istek_yolu();
+    if ($yol === '/liste' || str_starts_with($yol, '/goruntule/')) {
+        return;
+    }
     $gelen = (string) ($_POST['_jeton'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     if ($gelen === '' || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $gelen)) {
         if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {

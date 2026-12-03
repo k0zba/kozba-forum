@@ -25,7 +25,7 @@ function ayar(string $yol, mixed $varsayilan = null): mixed
  */
 const PANEL_AYARLARI = ['site.ad', 'site.aciklama', 'duyuru.metin', 'duyuru.adres', 'duyuru.tur', 'uyelik.kayit_acik', 'bakim.acik', 'bakim.mesaj', 'kurallar.metin', 'eposta.gonderen_ad', 'etiket.acik', 'etiket.robots', 'menu.ust', 'menu.alt', 'api.acik'];
 /** Bu öneklerle başlayan anahtarlar da panelden yönetilir: kayıt doğrulama, Telegram bildirimleri, AI bot */
-const PANEL_AYAR_ONEKLERI = ['kayit.', 'telegram.', 'bot.'];
+const PANEL_AYAR_ONEKLERI = ['kayit.', 'telegram.', 'bot.', 'onbellek.', 'performans.'];
 
 function panel_ayari_mi(string $anahtar): bool
 {
@@ -169,6 +169,24 @@ function ikon_yazi_tipi_bas(string $nonce): string
         . "\n  <script nonce=\"" . $nonce . "\">(function(){var r=document.documentElement,f=document.fonts;if(!f||!f.load||f.check('1em Phosphor','\ue900'))return;r.classList.add('ikon-bekle');var b=function(){r.classList.remove('ikon-bekle')};f.load('1em Phosphor').then(b,b);setTimeout(b,3000)})()</script>";
 }
 
+/**
+ * Site stili: varsayılan olarak satır içi <style> (oluşturmayı engelleyen ayrı CSS isteği ve kritik istek zinciri olmaz;
+ * sayfa önbelleğiyle birlikte en hızlı ilk boyama). Panelden kapatılırsa sürümlü <link> kullanılır.
+ */
+function site_stili(): string
+{
+    if (!ayar('performans.css_gom', true)) {
+        return '<link rel="stylesheet" href="' . h(varlik('assets/css/style.css')) . '">';
+    }
+    $css = (string) @file_get_contents(KOK . '/assets/css/style.css');
+    if ($css === '') {
+        return '<link rel="stylesheet" href="' . h(varlik('assets/css/style.css')) . '">';
+    }
+    // Göreli adresler (../fonts, ../img) kök adrese çevrilir; </style> dizisi CSS'te geçemez
+    $css = str_replace(['url(../', "url('../", 'url("../', '</style'], ['url(/assets/', "url('/assets/", 'url("/assets/', '<\/style'], $css);
+    return '<style>' . $css . '</style>';
+}
+
 function istek_yolu(): string
 {
     $y = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
@@ -254,7 +272,7 @@ function liste_eski_adres(array $alanlar = ['sirala', 'tur']): void
  */
 function liste_dugmesi(string $yol, string $sirala, string $icerik, string $sinif = 'link-arrow'): string
 {
-    return '<form method="post" action="' . h(url('/liste')) . '" style="display:contents">' . csrf_alani()
+    return '<form method="post" action="' . h(url('/liste')) . '" style="display:contents">'
         . '<input type="hidden" name="yol" value="' . h($yol) . '"><button type="submit" name="sirala" value="' . h($sirala) . '" class="' . h($sinif) . '">' . $icerik . '</button></form>';
 }
 

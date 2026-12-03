@@ -85,6 +85,9 @@
 .ph.ph-briefcase:before {
   content: "\e0ee";
 }
+.ph.ph-broom:before {
+  content: "\ec54";
+}
 .ph.ph-browser:before {
   content: "\e0f4";
 }
@@ -250,6 +253,9 @@
 .ph.ph-globe:before {
   content: "\e288";
 }
+.ph.ph-globe-simple:before {
+  content: "\e28e";
+}
 .ph.ph-graduation-cap:before {
   content: "\e62c";
 }
@@ -258,6 +264,9 @@
 }
 .ph.ph-hand-waving:before {
   content: "\e580";
+}
+.ph.ph-hard-drives:before {
+  content: "\e2a0";
 }
 .ph.ph-hash:before {
   content: "\e2a2";

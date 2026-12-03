@@ -14,6 +14,17 @@ if (istek_yontemi() === 'OPTIONS' && str_starts_with(istek_yolu(), '/api/')) {
     exit;
 }
 
+// İçerik değiştiren istekler (giriş yapmış kullanıcı ya da API) bitince sayfa önbelleği temizlenir
+if (!in_array(istek_yontemi(), ['GET', 'HEAD', 'OPTIONS'], true) && onbellek_acik()) {
+    ob_start(); // LiteSpeed temizleme başlığı yanıt gövdesinden önce eklenebilsin
+    register_shutdown_function(function (): void {
+        $kod = (int) http_response_code();
+        if ($kod > 0 && $kod < 400 && (str_starts_with(istek_yolu(), '/api/') || (session_status() === PHP_SESSION_ACTIVE && aktif_kullanici()))) {
+            onbellek_temizle();
+        }
+    });
+}
+
 $r = new Yonlendirici();
 
 // Anasayfa ve akış
@@ -88,6 +99,7 @@ $r->ekle('GET|POST', '/yonetim/kategori/{id:\d+}/sil', 'yonetim@yonetim_kategori
 $r->ekle('GET|POST', '/yonetim/ayarlar', 'yonetim@yonetim_ayarlar');
 $r->ekle('GET|POST', '/yonetim/menuler', 'yonetim@yonetim_menuler');
 $r->ekle('GET|POST', '/yonetim/gelistirme-notlari', 'yonetim@yonetim_notlar');
+$r->ekle('GET|POST', '/yonetim/onbellek', 'yonetim@yonetim_onbellek');
 $r->ekle('POST', '/yonetim/ayarlar/test-posta', 'yonetim@yonetim_test_posta');
 $r->ekle('POST', '/yonetim/ayarlar/test-telegram', 'yonetim@yonetim_test_telegram');
 $r->ekle('GET|POST', '/yonetim/gonderi/yeni', 'yonetim@yonetim_gonderi_yeni');
@@ -121,6 +133,7 @@ $r->ekle('GET', '/sitemap.xml', 'diger@site_haritasi');
 $r->ekle('GET', '/robots.txt', 'diger@robots');
 $r->ekle('GET', '/llms.txt', 'diger@llms_txt');
 $r->ekle('GET', '/kurallar', 'diger@kurallar');
+$r->ekle('POST', '/goruntule/{id:\d+}', 'diger@goruntule');
 $r->ekle('GET', '/gelistirme-notlari', 'diger@gelistirme_notlari');
 
 // Bakım modu: yalnızca ekip siteyi görür (giriş sayfası açık kalır)

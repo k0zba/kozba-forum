@@ -30,7 +30,7 @@ ob_start(); ?>
   </aside>
   <section class="min-w-0" aria-label="Gönderiler">
     <form method="post" action="<?= h(url('/liste')) ?>" class="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar sm:inline-flex" role="group" aria-label="Profil sekmeleri">
-      <?= csrf_alani() ?><input type="hidden" name="yol" value="<?= h(uye_url($p)) ?>">
+      <input type="hidden" name="yol" value="<?= h(uye_url($p)) ?>">
       <?php foreach (['konular' => 'Tartışmalar', 'makaleler' => 'Blog', 'yanitlar' => 'Yanıtlar'] as $d => $ad) { ?><button type="submit" name="sekme" value="<?= h($d) ?>" class="tab-btn inline-flex items-center" aria-pressed="<?= $sekme === $d ? 'true' : 'false' ?>"><?= h($ad) ?></button><?php } ?>
     </form>
     <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
