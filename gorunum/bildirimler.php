@@ -10,7 +10,7 @@ $ikonlar = ['yanit' => ['arrow-bend-up-left', 'text-brand-600'], 'bahsetme' => [
     <ul class="divide-y divide-line">
       <?php foreach ($liste as $b) { [$ik, $renk] = $ikonlar[$b['tur']] ?? $ikonlar['sistem']; ?>
       <li><a href="/bildirim/<?= (int) $b['id'] ?>" class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-surface-2 sm:px-5 <?= $b['okundu'] ? '' : 'bg-brand-50/50' ?>">
-        <span class="relative shrink-0"><img src="<?= h(avatar_url(['id' => $b['aktor_id'], 'avatar' => $b['aktor_avatar']])) ?>" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover"><span class="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface ring-2 ring-surface"><?= ikon($ik, 'text-sm ' . $renk) ?></span></span>
+        <span class="relative shrink-0"><img src="<?= h(avatar_url(['id' => $b['aktor_id'], 'avatar' => $b['aktor_avatar']])) ?>" alt="<?= h(avatar_alt(['ad' => $b['aktor_ad'] ?? '', 'kadi' => $b['aktor_kadi'] ?? ''])) ?>" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover"><span class="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface ring-2 ring-surface"><?= ikon($ik, 'text-sm ' . $renk) ?></span></span>
         <span class="min-w-0 flex-1 text-sm"><span class="block"><?= bildirim_metni($b) ?></span><span class="mt-0.5 block text-xs text-muted"><?= h(zaman_once($b['olusturma'])) ?></span></span>
         <?php if (!$b['okundu']) { ?><span class="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" aria-label="Okunmamış"></span><?php } ?>
       </a></li>

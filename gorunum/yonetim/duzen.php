@@ -35,7 +35,7 @@ $aktifMi = fn(string $p) => $p === '/yonetim' ? $yol === '/yonetim' : str_starts
 ob_start(); ?>
 <div class="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" aria-hidden="true"></div>
 <div class="relative flex h-[72px] shrink-0 items-center gap-3 px-5">
-  <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="28" height="28" class="h-7 w-7"></span>
+  <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="<?= h($siteAd ?? (string) ayar('site.ad', 'Forum')) ?> logosu" width="28" height="28" class="h-7 w-7"></span>
   <span class="min-w-0"><span class="block truncate text-[15px] font-extrabold text-white"><?= h($siteAd) ?></span><span class="block text-[11px] font-semibold uppercase tracking-[.16em] text-white/45">Yönetim paneli</span></span>
 </div>
 <nav class="relative flex-1 overflow-y-auto px-3 pb-4" aria-label="Yönetim menüsü">
@@ -50,7 +50,7 @@ ob_start(); ?>
 </nav>
 <div class="relative border-t border-white/10 p-3">
   <div class="flex items-center gap-3 rounded-xl bg-white/5 p-2.5 ring-1 ring-inset ring-white/10">
-    <img src="<?= h(avatar_url($u)) ?>" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white/15">
+    <img src="<?= h(avatar_url($u)) ?>" alt="<?= h(avatar_alt($u)) ?>" width="36" height="36" class="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white/15">
     <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-white"><?= h(gorunen_ad($u)) ?></span><span class="block truncate text-xs text-white/50"><?= h(rol_adi($u['rol'])) ?></span></span>
     <a href="/" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white" title="Siteye dön" aria-label="Siteye dön"><?= ikon('arrow-square-out', 'text-lg') ?></a>
   </div>
@@ -91,7 +91,7 @@ ob_start(); ?>
       <a href="/" class="btn btn-outline hidden !h-10 md:inline-flex"><?= ikon('arrow-square-out') ?>Siteyi görüntüle</a>
       <button type="button" class="icon-btn rounded-xl border border-line bg-surface" data-theme-toggle aria-label="Temayı değiştir"><?= ikon('moon', 'text-xl dark:hidden') ?><?= ikon('sun', 'hidden text-xl dark:inline') ?></button>
       <div class="relative" data-dropdown>
-        <button type="button" class="flex items-center gap-2 rounded-full border border-line bg-surface p-0.5 pr-2.5 transition-colors hover:bg-surface-2" aria-haspopup="true" aria-expanded="false" aria-controls="dd-yonetici" data-dropdown-toggle><img src="<?= h(avatar_url($u)) ?>" alt="" width="36" height="36" class="h-9 w-9 rounded-full object-cover"><span class="hidden text-sm font-semibold sm:inline"><?= h(gorunen_ad($u)) ?></span><?= ikon('caret-down', 'hidden text-sm text-muted sm:inline') ?></button>
+        <button type="button" class="flex items-center gap-2 rounded-full border border-line bg-surface p-0.5 pr-2.5 transition-colors hover:bg-surface-2" aria-haspopup="true" aria-expanded="false" aria-controls="dd-yonetici" data-dropdown-toggle><img src="<?= h(avatar_url($u)) ?>" alt="<?= h(avatar_alt($u)) ?>" width="36" height="36" class="h-9 w-9 rounded-full object-cover"><span class="hidden text-sm font-semibold sm:inline"><?= h(gorunen_ad($u)) ?></span><?= ikon('caret-down', 'hidden text-sm text-muted sm:inline') ?></button>
         <div id="dd-yonetici" class="dropdown-panel right-0 top-full mt-2 w-56 p-1.5 text-ink" hidden>
           <p class="px-3 py-2 text-xs text-muted">@<?= h($u['kadi']) ?> · <?= h(rol_adi($u['rol'])) ?></p>
           <a href="<?= h(uye_url($u)) ?>" class="menu-item"><?= ikon('user', 'text-base text-muted') ?>Profilim</a>

@@ -15,7 +15,7 @@ bant('Üyeler', [['Üyeler', null]], number_format($toplam, 0, ',', '.') . ' akt
   <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
     <?php foreach ($uyeler as $p) { ?>
     <li class="group relative flex flex-col items-center rounded-2xl border border-line bg-surface p-5 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <img src="<?= h(avatar_url($p)) ?>" alt="" width="72" height="72" loading="lazy" class="h-18 w-18 h-[72px] w-[72px] rounded-full object-cover">
+      <img src="<?= h(avatar_url($p)) ?>" alt="<?= h(avatar_alt($p)) ?>" width="72" height="72" loading="lazy" class="h-18 w-18 h-[72px] w-[72px] rounded-full object-cover">
       <h2 class="mt-3 font-bold"><a href="<?= h(uye_url($p)) ?>" class="after:absolute after:inset-0 group-hover:text-brand-600"><?= h(gorunen_ad($p)) ?></a></h2>
       <p class="text-xs text-muted">@<?= h($p['kadi']) ?></p>
       <?php if ($rolSinif = rol_rozet_sinifi($p['rol'])) { ?><span class="mt-2 rounded-md px-2 py-0.5 text-[11px] font-bold <?= $rolSinif ?>"><?= h(rol_adi($p['rol'])) ?></span><?php } ?>

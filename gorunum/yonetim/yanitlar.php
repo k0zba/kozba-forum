@@ -31,7 +31,7 @@ $kucuk = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semi
       <?php foreach ($liste as $y) { $silindi = $y['durum'] === 'silindi'; ?>
       <li class="flex gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/50 sm:px-5 <?= $silindi ? 'bg-rose-500/[.03]' : '' ?>">
         <input type="checkbox" name="ids[]" value="<?= (int) $y['id'] ?>" class="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--brand-600))]" aria-label="#<?= (int) $y['id'] ?> yanıtını seç">
-        <img src="<?= h(avatar_url($y)) ?>" alt="" width="36" height="36" loading="lazy" class="hidden h-9 w-9 shrink-0 rounded-full object-cover sm:block">
+        <img src="<?= h(avatar_url($y)) ?>" alt="<?= h(avatar_alt($y)) ?>" width="36" height="36" loading="lazy" class="hidden h-9 w-9 shrink-0 rounded-full object-cover sm:block">
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted"><?= y_rozet($y['durum']) ?><a href="/yonetim/yanitlar?q=<?= rawurlencode($y['kadi']) ?>" class="font-semibold text-ink hover:text-brand-600">@<?= h($y['kadi']) ?></a><span><?= h(zaman_once($y['olusturma'])) ?></span><?php if ((int) $y['cozum_yanit_id'] === (int) $y['id']) { ?><span class="font-bold text-emerald-600">Çözüm</span><?php } ?><span class="min-w-0 truncate">› <a href="<?= h(gonderi_url($y)) ?>#yanit-<?= (int) $y['id'] ?>" class="hover:text-brand-600"><?= h($y['baslik']) ?></a></span></p>
           <p class="mt-1 line-clamp-2 text-sm <?= $silindi ? 'text-muted line-through decoration-1' : '' ?>"><?= h(kisalt($y['icerik'], 260)) ?></p>

@@ -5,7 +5,7 @@ $eylem = $benim ? '<a href="/hesap" class="inline-flex h-11 items-center gap-2 r
 ob_start(); ?>
 <div class="container-site pb-14 pt-2 lg:pb-16 lg:pt-4">
   <div class="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-end sm:text-left">
-    <img src="<?= h(avatar_url($p)) ?>" alt="" width="112" height="112" class="h-24 w-24 rounded-full object-cover ring-4 ring-white/30 sm:h-28 sm:w-28">
+    <img src="<?= h(avatar_url($p)) ?>" alt="<?= h(avatar_alt($p)) ?>" width="112" height="112" class="h-24 w-24 rounded-full object-cover ring-4 ring-white/30 sm:h-28 sm:w-28">
     <div class="min-w-0 flex-1">
       <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl"><?= h(gorunen_ad($p)) ?></h1>
       <p class="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-white/80 sm:justify-start"><span>@<?= h($p['kadi']) ?></span><span class="rounded-md bg-white/15 px-2 py-0.5 text-xs font-bold"><?= h(rol_adi($p['rol'])) ?></span><?php if ($p['unvan']) { ?><span><?= h($p['unvan']) ?></span><?php } ?><?php if ($p['konum']) { ?><span class="inline-flex items-center gap-1"><?= ikon('map-pin') ?><?= h($p['konum']) ?></span><?php } ?><span class="inline-flex items-center gap-1"><?= ikon('calendar-blank') ?><?= h(AYLAR[(int) date('n', strtotime($p['olusturma']))] . ' ' . date('Y', strtotime($p['olusturma']))) ?>'den beri üye</span></p>

@@ -9,7 +9,7 @@ $alan = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-base foc
 <div class="space-y-6">
   <a href="/yonetim/uyeler" class="link-arrow text-sm"><?= ikon('arrow-left') ?>Üye listesi</a>
   <section class="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:flex-row sm:items-center">
-    <img src="<?= h(avatar_url($p)) ?>" alt="" width="80" height="80" class="h-20 w-20 rounded-full object-cover">
+    <img src="<?= h(avatar_url($p)) ?>" alt="<?= h(avatar_alt($p)) ?>" width="80" height="80" class="h-20 w-20 rounded-full object-cover">
     <div class="min-w-0 flex-1">
       <h2 class="text-xl font-extrabold"><?= h(gorunen_ad($p)) ?> <span class="font-semibold text-muted">@<?= h($p['kadi']) ?></span></h2>
       <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted"><?= y_rol($p['rol']) ?><?= y_rozet($p['durum']) ?><span><?= h($p['eposta']) ?></span><?= $p['eposta_dogrulandi'] ? '<span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">' . ikon('check-circle') . 'doğrulandı</span>' : '<span class="text-amber-700 dark:text-amber-400">doğrulanmadı</span>' ?></p>

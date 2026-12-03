@@ -43,7 +43,7 @@ bant($duzenleme ? 'Gönderiyi düzenle' : 'Yeni gönderi', $duzenleme ? [[$g['ba
       </div>
       <div>
         <p class="mb-1.5 text-sm font-semibold">Kapak görseli <span class="font-normal text-muted">(1200×750 önerilir; 16:10 oranına ortadan kırpılır)</span></p>
-        <?php if ($veri['kapak']) { ?><img src="<?= h($veri['kapak']) ?>" alt="" width="1200" height="750" class="mb-3 aspect-[16/10] w-full max-w-md rounded-xl object-cover"><input type="hidden" name="kapak" value="<?= h($veri['kapak']) ?>"><label class="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" name="kapak" value="" class="h-4 w-4"> Kapağı kaldır</label><?php } ?>
+        <?php if ($veri['kapak']) { ?><img src="<?= h($veri['kapak']) ?>" alt="Kapak görseli önizlemesi" width="1200" height="750" class="mb-3 aspect-[16/10] w-full max-w-md rounded-xl object-cover"><input type="hidden" name="kapak" value="<?= h($veri['kapak']) ?>"><label class="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" name="kapak" value="" class="h-4 w-4"> Kapağı kaldır</label><?php } ?>
         <input type="file" name="kapak_dosya" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-surface-2 file:px-4 file:py-2 file:font-semibold file:text-ink">
         <?= $hata('kapak') ?>
       </div>

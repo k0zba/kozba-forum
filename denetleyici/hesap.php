@@ -134,7 +134,7 @@ function kayit(): void
         }
         if (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $kadi)) {
             $hatalar['kadi'] = 'Kullanıcı adı 3–30 karakter olmalı; yalnızca harf (Türkçe karakter olmadan), rakam ve alt çizgi kullanılabilir.';
-        } elseif (in_array(strtolower($kadi), ['admin', 'yonetim', 'yonetici', 'moderator', 'api', 'destek', 'sistem', 'root'], true) || deger('SELECT 1 FROM kullanicilar WHERE kadi = ?', [$kadi])) {
+        } elseif (in_array(strtolower($kadi), ['admin', 'yonetim', 'yonetici', 'moderator', 'api', 'destek', 'sistem', 'root'], true) || kadi_alinmis_mi($kadi)) {
             $hatalar['kadi'] = 'Bu kullanıcı adı alınmış.';
         }
         if (!filter_var($eposta, FILTER_VALIDATE_EMAIL) || mb_strlen($eposta) > 190) {

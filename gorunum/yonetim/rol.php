@@ -94,7 +94,7 @@ $sablonlar = ['uye' => ['Üye', 'user'], 'yazar' => ['Yazar', 'pen-nib'], 'moder
       <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm" aria-labelledby="r-ozet">
         <h2 id="r-ozet" class="flex items-center gap-1.5 text-sm font-bold text-muted"><?= ikon('eye', 'text-base') ?>Önizleme</h2>
         <div class="mt-3 flex items-center gap-3 rounded-xl bg-surface-2/60 p-3">
-          <img src="<?= h(avatar_url($u)) ?>" alt="" width="40" height="40" class="h-10 w-10 rounded-full object-cover">
+          <img src="<?= h(avatar_url($u)) ?>" alt="<?= h(avatar_alt($u)) ?>" width="40" height="40" class="h-10 w-10 rounded-full object-cover">
           <div class="min-w-0"><p class="truncate text-sm font-bold"><?= h(gorunen_ad($u)) ?></p><span class="<?= $rozetTaban ?> <?= (ROL_RENKLERI[$veri['renk']] ?? ROL_RENKLERI['slate'])[1] ?>" data-rol-rozet data-taban="<?= h($rozetTaban) ?>"><?= h($veri['ad'] !== '' ? $veri['ad'] : 'Rol adı') ?></span></div>
         </div>
         <dl class="mt-4 space-y-2.5 text-sm">

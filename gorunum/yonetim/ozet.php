@@ -72,7 +72,7 @@ $dikkat = array_filter([
     <section class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm" aria-labelledby="yeni-uyeler">
       <div class="flex items-center justify-between border-b border-line px-5 py-4"><h2 id="yeni-uyeler" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('user-plus') ?></span>Son kayıt olanlar</h2><a href="/yonetim/uyeler" class="text-sm font-semibold text-brand-600 hover:underline">Tümü</a></div>
       <ul class="divide-y divide-line">
-        <?php foreach ($yeni_uyeler as $p) { ?><li><a href="/yonetim/uye/<?= (int) $p['id'] ?>" class="flex items-center gap-3 px-5 py-3 hover:bg-surface-2/60"><img src="<?= h(avatar_url($p)) ?>" alt="" width="36" height="36" class="h-9 w-9 rounded-full object-cover"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold"><?= h(gorunen_ad($p)) ?> <span class="font-normal text-muted">@<?= h($p['kadi']) ?></span></span><span class="block text-xs text-muted"><?= h(zaman_once($p['olusturma'])) ?></span></span><?= y_rozet($p['durum']) ?></a></li><?php } ?>
+        <?php foreach ($yeni_uyeler as $p) { ?><li><a href="/yonetim/uye/<?= (int) $p['id'] ?>" class="flex items-center gap-3 px-5 py-3 hover:bg-surface-2/60"><img src="<?= h(avatar_url($p)) ?>" alt="<?= h(avatar_alt($p)) ?>" width="36" height="36" class="h-9 w-9 rounded-full object-cover"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold"><?= h(gorunen_ad($p)) ?> <span class="font-normal text-muted">@<?= h($p['kadi']) ?></span></span><span class="block text-xs text-muted"><?= h(zaman_once($p['olusturma'])) ?></span></span><?= y_rozet($p['durum']) ?></a></li><?php } ?>
       </ul>
     </section>
     <?php } ?>

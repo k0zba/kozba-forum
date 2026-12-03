@@ -307,7 +307,7 @@ function bot_ad_uret(): array
             default => $ad . '.' . $soyad,
         };
         $kadi = substr(str_replace('.', '_', $kadi), 0, 30);
-        if (strlen($kadi) >= 3 && !deger('SELECT 1 FROM kullanicilar WHERE kadi = ?', [$kadi])) {
+        if (strlen($kadi) >= 3 && !kadi_alinmis_mi($kadi)) {
             $gorunen = random_int(0, 2) === 0 ? '' : ucfirst($ad) . (random_int(0, 1) ? ' ' . mb_strtoupper(mb_substr($soyad, 0, 1)) . '.' : ' ' . ucfirst($soyad));
             return [$kadi, $gorunen];
         }

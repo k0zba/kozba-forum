@@ -33,7 +33,7 @@ function profil(string $kadi): void
     if (!$p || $p['durum'] !== 'aktif') {
         bulunamadi('Bu üye bulunamadı.');
     }
-    if ($p['kadi'] !== $kadi) {
+    if (strtolower($p['kadi']) !== $kadi) { // /uye/EsraWebci -> /uye/esrawebci (tek kanonik adres)
         yonlendir(uye_url($p), 301);
     }
     liste_eski_adres(['sekme']);

@@ -6,7 +6,7 @@
 $cevrimici = !empty($y['son_gorulme']) && strtotime((string) $y['son_gorulme']) > time() - 600;
 ?>
 <div class="flex items-center gap-3 border-b border-line bg-surface-2/50 px-4 py-3 sm:px-5 md:flex-col md:items-center md:gap-4 md:border-b-0 md:border-r md:p-5 md:text-center">
-  <a href="<?= h(uye_url($y)) ?>" class="relative shrink-0" aria-hidden="true" tabindex="-1"><img src="<?= h(avatar_url($y)) ?>" alt="" width="80" height="80" loading="lazy" class="h-11 w-11 rounded-full object-cover md:h-20 md:w-20"><?php if ($cevrimici) { ?><span class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface md:h-3.5 md:w-3.5"></span><?php } ?></a>
+  <a href="<?= h(uye_url($y)) ?>" class="relative shrink-0" aria-hidden="true" tabindex="-1"><img src="<?= h(avatar_url($y)) ?>" alt="<?= h(avatar_alt($y)) ?>" width="80" height="80" loading="lazy" class="h-11 w-11 rounded-full object-cover md:h-20 md:w-20"><?php if ($cevrimici) { ?><span class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface md:h-3.5 md:w-3.5"></span><?php } ?></a>
   <div class="min-w-0 flex-1 md:flex-none">
     <a href="<?= h(uye_url($y)) ?>" class="block truncate font-bold hover:text-brand-600"><?= h(gorunen_ad($y)) ?></a>
     <div class="mt-1 flex flex-wrap gap-1 md:mt-1.5 md:justify-center">

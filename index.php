@@ -153,7 +153,8 @@ if (in_array(istek_yontemi(), ['GET', 'HEAD'], true)) {
     $eskiParametre = array_intersect(array_keys($_GET), [...LISTE_ALANLARI, 'kategori', 'donus']);
     if (egik_yol($hamYol) !== $hamYol && !$eskiParametre) {
         $sorgu = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_QUERY);
-        yonlendir(egik_yol($hamYol) . ($sorgu !== '' ? '?' . $sorgu : ''), 301);
+        $hedef = str_starts_with($hamYol, '/uye/') ? strtolower(egik_yol($hamYol)) : egik_yol($hamYol); // profil: tek adımda küçük harf
+        yonlendir($hedef . ($sorgu !== '' ? '?' . $sorgu : ''), 301);
     }
 }
 $r->calistir(istek_yontemi(), istek_yolu());

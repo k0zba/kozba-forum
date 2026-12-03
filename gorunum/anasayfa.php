@@ -15,14 +15,14 @@ ob_start();
     <?php if ($one_cikan) { $kapak = $one_cikan['kapak'] ?: '/assets/img/covers/c08.svg'; ?>
     <article class="group relative flex flex-col overflow-hidden rounded-3xl bg-white/[.06] ring-1 ring-white/15 lg:col-span-7 lg:backdrop-blur">
       <div class="relative aspect-[16/10] overflow-hidden bg-black/20">
-        <img src="<?= h($kapak) ?>"<?= gorsel_duyarli($kapak, '(min-width: 1440px) 785px, (min-width: 1024px) 55vw, calc(100vw - 32px)') ?> alt="" width="1200" height="750" fetchpriority="high" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
+        <img src="<?= h($kapak) ?>"<?= gorsel_duyarli($kapak, '(min-width: 1440px) 785px, (min-width: 1024px) 55vw, calc(100vw - 32px)') ?> alt="<?= h($one_cikan['baslik']) ?>" width="1200" height="750" fetchpriority="high" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
         <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-900 shadow-lg shadow-black/20 sm:left-5 sm:top-5"><?= ikon('star', 'text-sm') ?><?= $one_cikan['tur'] === 'makale' ? 'Öne çıkan blog yazısı' : 'Öne çıkan tartışma' ?></span>
       </div>
       <div class="flex flex-1 flex-col p-5 sm:p-6">
         <h2 class="text-xl font-extrabold leading-snug tracking-tight sm:text-2xl"><a href="<?= h($one_cikan['url']) ?>" class="after:absolute after:inset-0 hover:text-amber-200"><?= h($one_cikan['baslik']) ?></a></h2>
         <?php if ($one_cikan['ozet']) { ?><p class="mt-2 line-clamp-2 text-sm text-white/75 sm:text-[15px]"><?= h($one_cikan['ozet']) ?></p><?php } ?>
         <p class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-4 text-sm text-white/80">
-          <span class="flex -space-x-2"><img src="<?= h(avatar_url($one_cikan['yazar'])) ?>" alt="" width="32" height="32" class="h-8 w-8 rounded-full object-cover ring-2 ring-white/20"><?php foreach (array_slice($one_cikan['katilimcilar'], 0, 2) as $k) { ?><img src="<?= h(avatar_url($k)) ?>" alt="" width="32" height="32" loading="lazy" class="h-8 w-8 rounded-full object-cover ring-2 ring-white/20"><?php } ?></span>
+          <span class="flex -space-x-2"><img src="<?= h(avatar_url($one_cikan['yazar'])) ?>" alt="<?= h(avatar_alt($one_cikan['yazar'])) ?>" width="32" height="32" class="h-8 w-8 rounded-full object-cover ring-2 ring-white/20"><?php foreach (array_slice($one_cikan['katilimcilar'], 0, 2) as $k) { ?><img src="<?= h(avatar_url($k)) ?>" alt="<?= h(avatar_alt($k)) ?>" width="32" height="32" loading="lazy" class="h-8 w-8 rounded-full object-cover ring-2 ring-white/20"><?php } ?></span>
           <span class="font-semibold text-white"><?= h(gorunen_ad($one_cikan['yazar'])) ?></span>
           <span class="ml-auto flex items-center gap-3">
             <span class="inline-flex items-center gap-1"><?= ikon('chat-circle', 'text-base') ?><?= sayi_kisa($one_cikan['yanit_sayisi']) ?><span class="sr-only"> yanıt</span></span>
@@ -35,7 +35,7 @@ ob_start();
     <div class="flex flex-col gap-4 lg:gap-5 <?= $one_cikan ? 'lg:col-span-5' : 'lg:col-span-12' ?>">
       <div class="rounded-3xl bg-surface p-5 text-ink shadow-xl shadow-black/20 sm:p-6">
         <div class="flex items-center gap-3">
-          <?php if ($u) { ?><img src="<?= h(avatar_url($u)) ?>" alt="" width="44" height="44" class="h-11 w-11 shrink-0 rounded-2xl object-cover"><?php } else { ?><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300"><?= ikon('lightbulb', 'text-xl') ?></span><?php } ?>
+          <?php if ($u) { ?><img src="<?= h(avatar_url($u)) ?>" alt="<?= h(avatar_alt($u)) ?>" width="44" height="44" class="h-11 w-11 shrink-0 rounded-2xl object-cover"><?php } else { ?><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300"><?= ikon('lightbulb', 'text-xl') ?></span><?php } ?>
           <div class="min-w-0"><h2 class="font-extrabold leading-tight">Aklınızda ne var?</h2><p class="text-xs text-muted">Soru sorun, deneyiminizi paylaşın, tartışma başlatın.</p></div>
         </div>
         <?php if ($u) { ?>
@@ -119,7 +119,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
         <li class="group relative flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
           <div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400"><?= ikon('check-circle', 'text-xs') ?>Çözüldü</span><span class="text-xs text-muted"><?= h(zaman_once($c['son_etkinlik'])) ?></span></div>
           <h3 class="mt-3 font-bold leading-snug"><a href="<?= h(gonderi_url($c)) ?>" class="after:absolute after:inset-0 group-hover:text-brand-600"><?= h($c['baslik']) ?></a></h3>
-          <p class="mt-auto flex items-center gap-2 pt-4 text-xs text-muted"><img src="<?= h(avatar_url($c)) ?>" alt="" width="24" height="24" loading="lazy" class="h-6 w-6 rounded-full object-cover"><span>Çözen <b class="text-ink"><?= h(gorunen_ad($c)) ?></b></span><span class="ml-auto inline-flex items-center gap-1"><?= ikon('chat-circle', 'text-sm') ?><?= sayi_kisa($c['yanit_sayisi']) ?></span></p>
+          <p class="mt-auto flex items-center gap-2 pt-4 text-xs text-muted"><img src="<?= h(avatar_url($c)) ?>" alt="<?= h(avatar_alt($c)) ?>" width="24" height="24" loading="lazy" class="h-6 w-6 rounded-full object-cover"><span>Çözen <b class="text-ink"><?= h(gorunen_ad($c)) ?></b></span><span class="ml-auto inline-flex items-center gap-1"><?= ikon('chat-circle', 'text-sm') ?><?= sayi_kisa($c['yanit_sayisi']) ?></span></p>
         </li>
         <?php } ?>
       </ul>
@@ -129,7 +129,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
     <?php if ($one_uye) { ?>
     <section class="ekran-disi overflow-hidden rounded-3xl bg-gradient-to-br from-brand-50 to-surface p-6 ring-1 ring-line sm:p-8" aria-labelledby="ayin-uyesi">
       <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <div class="relative mx-auto shrink-0 sm:mx-0"><img src="<?= h(avatar_url($one_uye)) ?>" alt="" width="112" height="112" loading="lazy" class="h-28 w-28 rounded-full object-cover ring-4 ring-surface"><span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-600 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white dark:text-page">Ayın üyesi</span></div>
+        <div class="relative mx-auto shrink-0 sm:mx-0"><img src="<?= h(avatar_url($one_uye)) ?>" alt="<?= h(avatar_alt($one_uye)) ?>" width="112" height="112" loading="lazy" class="h-28 w-28 rounded-full object-cover ring-4 ring-surface"><span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-600 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white dark:text-page">Ayın üyesi</span></div>
         <div class="min-w-0 text-center sm:text-left">
           <p class="eyebrow">Topluluktan</p>
           <h2 id="ayin-uyesi" class="mt-1 text-2xl font-extrabold tracking-tight"><?= h(gorunen_ad($one_uye)) ?></h2>
@@ -169,7 +169,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
     <section class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div class="flex items-center justify-between"><h2 class="kutu-baslik"><span class="kutu-ikon bg-amber-500/10 text-amber-600 dark:text-amber-400"><?= ikon('trophy') ?></span>Onur listesi</h2><span class="text-xs text-muted">itibar</span></div>
       <ol class="mt-6 flex items-end gap-2">
-        <?php foreach ($sira as $s) { $o = $onur[$s]; ?><li class="flex flex-1 flex-col items-center" style="order:<?= $s === 0 ? 2 : ($s === 1 ? 1 : 3) ?>"><a href="<?= h(uye_url($o)) ?>" class="flex flex-col items-center"><img src="<?= h(avatar_url($o)) ?>" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full object-cover"><b class="mt-1.5 max-w-full truncate text-xs"><?= h(gorunen_ad($o)) ?></b></a><span class="text-[11px] text-muted"><?= number_format((int) $o['itibar'], 0, ',', '.') ?></span><div class="mt-2 flex w-full items-start justify-center rounded-t-xl pt-2 text-lg font-extrabold text-white/90 <?= $yukseklik[$s] ?>" aria-label="<?= $s + 1 ?>. sıra"><?= $s + 1 ?></div></li><?php } ?>
+        <?php foreach ($sira as $s) { $o = $onur[$s]; ?><li class="flex flex-1 flex-col items-center" style="order:<?= $s === 0 ? 2 : ($s === 1 ? 1 : 3) ?>"><a href="<?= h(uye_url($o)) ?>" class="flex flex-col items-center"><img src="<?= h(avatar_url($o)) ?>" alt="<?= h(avatar_alt($o)) ?>" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full object-cover"><b class="mt-1.5 max-w-full truncate text-xs"><?= h(gorunen_ad($o)) ?></b></a><span class="text-[11px] text-muted"><?= number_format((int) $o['itibar'], 0, ',', '.') ?></span><div class="mt-2 flex w-full items-start justify-center rounded-t-xl pt-2 text-lg font-extrabold text-white/90 <?= $yukseklik[$s] ?>" aria-label="<?= $s + 1 ?>. sıra"><?= $s + 1 ?></div></li><?php } ?>
       </ol>
     </section>
     <?php } ?>

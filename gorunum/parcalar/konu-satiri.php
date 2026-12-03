@@ -7,7 +7,7 @@ $etiket = $baslik_etiketi ?? 'h3';
 $populer = $g['yanit_sayisi'] >= 15 || $g['goruntulenme'] >= 2000;
 ?>
 <li class="topic-row group relative flex items-start gap-3 px-4 py-4 transition-colors before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-r-full before:bg-brand-600 before:opacity-0 before:transition-opacity hover:bg-brand-50/40 hover:before:opacity-100 sm:gap-4 sm:px-5">
-  <a href="<?= h(uye_url($g['yazar'])) ?>" class="relative z-10 shrink-0" tabindex="-1" aria-hidden="true"><img src="<?= h(avatar_url($g['yazar'])) ?>" alt="" width="44" height="44" loading="lazy" class="h-10 w-10 rounded-full object-cover shadow-sm ring-2 ring-surface sm:h-11 sm:w-11"></a>
+  <a href="<?= h(uye_url($g['yazar'])) ?>" class="relative z-10 shrink-0" tabindex="-1" aria-hidden="true"><img src="<?= h(avatar_url($g['yazar'])) ?>" alt="<?= h(avatar_alt($g['yazar'])) ?>" width="44" height="44" loading="lazy" class="h-10 w-10 rounded-full object-cover shadow-sm ring-2 ring-surface sm:h-11 sm:w-11"></a>
   <div class="min-w-0 flex-1">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       <?php if ($g['sabit']) { ?><span class="inline-flex items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] font-bold text-brand-600"><?= ikon('push-pin', 'text-xs') ?>Sabit</span><?php } ?>
@@ -26,7 +26,7 @@ $populer = $g['yanit_sayisi'] >= 15 || $g['goruntulenme'] >= 2000;
       <?php if ($g['son_yanit']) { ?><span class="hidden lg:inline">son yanıt <a href="<?= h(uye_url($g['son_yanit'])) ?>" class="relative z-10 font-semibold text-ink hover:text-brand-600"><?= h(gorunen_ad($g['son_yanit'])) ?></a> · <?= h(zaman_once($g['son_yanit']['olusturma'])) ?></span><?php } ?>
     </p>
   </div>
-  <div class="hidden shrink-0 self-center md:block md:w-24"><span class="flex -space-x-2"><?php foreach (array_slice($g['katilimcilar'], 0, 3) as $k) { ?><img src="<?= h(avatar_url($k)) ?>" alt="" width="28" height="28" loading="lazy" class="h-7 w-7 shrink-0 rounded-full object-cover ring-2 ring-surface" title="<?= h(gorunen_ad($k)) ?>"><?php } ?></span></div>
+  <div class="hidden shrink-0 self-center md:block md:w-24"><span class="flex -space-x-2"><?php foreach (array_slice($g['katilimcilar'], 0, 3) as $k) { ?><img src="<?= h(avatar_url($k)) ?>" alt="<?= h(avatar_alt($k)) ?>" width="28" height="28" loading="lazy" class="h-7 w-7 shrink-0 rounded-full object-cover ring-2 ring-surface" title="<?= h(gorunen_ad($k)) ?>"><?php } ?></span></div>
   <div class="hidden shrink-0 items-center gap-2 self-center text-[13px] text-muted sm:flex">
     <span class="inline-flex min-w-[3.75rem] items-center justify-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 ring-1 ring-inset ring-line/60" title="Yanıt"><?= ikon('chat-circle', 'text-base') ?><b class="font-semibold text-ink"><?= sayi_kisa($g['yanit_sayisi']) ?></b><span class="sr-only">yanıt</span></span>
     <span class="hidden min-w-[4.5rem] items-center justify-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 ring-1 ring-inset ring-line/60 lg:inline-flex" title="Görüntülenme"><?= ikon('eye', 'text-base') ?><b class="font-semibold text-ink"><?= sayi_kisa($g['goruntulenme']) ?></b><span class="sr-only">görüntülenme</span></span>

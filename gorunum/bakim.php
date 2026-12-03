@@ -20,7 +20,7 @@ $nonce = h($GLOBALS['CSP_NONCE']);
 <main class="relative isolate flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-head via-head to-[#0a4f8f] px-4 py-16 text-white dark:to-[#16264a]">
   <div class="bg-dots pointer-events-none absolute inset-0 -z-10 opacity-30"></div>
   <div class="w-full max-w-lg text-center">
-    <a href="/" class="inline-flex items-center gap-2.5"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="40" height="40" class="h-10 w-10"><span class="text-xl font-extrabold tracking-tight"><?= h($siteAd) ?></span></a>
+    <a href="/" class="inline-flex items-center gap-2.5"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="<?= h($siteAd ?? (string) ayar('site.ad', 'Forum')) ?> logosu" width="40" height="40" class="h-10 w-10"><span class="text-xl font-extrabold tracking-tight"><?= h($siteAd) ?></span></a>
     <div class="mt-10 rounded-3xl bg-surface p-8 text-ink shadow-pop sm:p-10">
       <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600"><?= ikon('wrench', 'text-4xl') ?></span>
       <h1 class="mt-5 text-2xl font-extrabold tracking-tight">Kısa bir bakım arası</h1>

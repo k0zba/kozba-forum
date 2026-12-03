@@ -9,7 +9,7 @@ $t = 'w-full rounded-xl border border-line bg-surface px-4 py-3 text-base focus:
     <?= csrf_alani() ?>
     <h2 class="text-lg font-extrabold">Profil</h2>
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <img src="<?= h(avatar_url($u)) ?>" alt="" width="80" height="80" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
+      <img src="<?= h(avatar_url($u)) ?>" alt="<?= h(avatar_alt($u)) ?>" width="80" height="80" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
       <div class="space-y-2">
         <label class="block text-sm font-semibold" for="avatar">Profil fotoğrafı</label>
         <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-surface-2 file:px-4 file:py-2 file:font-semibold file:text-ink">

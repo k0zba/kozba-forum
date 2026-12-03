@@ -20,7 +20,7 @@ $tumu = array_sum($sayilar);
     <ul class="divide-y divide-line">
       <?php foreach ($liste as $p) { ?>
       <li class="relative grid grid-cols-1 gap-2 px-4 py-3.5 hover:bg-surface-2/50 sm:px-5 lg:grid-cols-[minmax(0,2fr)_110px_150px_120px_120px] lg:items-center lg:gap-4">
-        <div class="flex min-w-0 items-center gap-3"><img src="<?= h(avatar_url($p)) ?>" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover"><div class="min-w-0"><a href="/yonetim/uye/<?= (int) $p['id'] ?>" class="block truncate font-semibold after:absolute after:inset-0 hover:text-brand-600"><?= h(gorunen_ad($p)) ?> <span class="font-normal text-muted">@<?= h($p['kadi']) ?></span></a><span class="block truncate text-xs text-muted"><?= h($p['eposta']) ?> · <?= h(tarih_tr($p['olusturma'])) ?></span></div></div>
+        <div class="flex min-w-0 items-center gap-3"><img src="<?= h(avatar_url($p)) ?>" alt="<?= h(avatar_alt($p)) ?>" width="40" height="40" loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover"><div class="min-w-0"><a href="/yonetim/uye/<?= (int) $p['id'] ?>" class="block truncate font-semibold after:absolute after:inset-0 hover:text-brand-600"><?= h(gorunen_ad($p)) ?> <span class="font-normal text-muted">@<?= h($p['kadi']) ?></span></a><span class="block truncate text-xs text-muted"><?= h($p['eposta']) ?> · <?= h(tarih_tr($p['olusturma'])) ?></span></div></div>
         <div class="flex flex-wrap items-center gap-2 pl-[52px] text-xs text-muted lg:contents lg:pl-0">
           <span><?= y_rol($p['rol']) ?></span>
           <span><?= y_rozet($p['durum']) ?></span>

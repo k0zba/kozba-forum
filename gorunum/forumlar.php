@@ -22,7 +22,7 @@ bant('Forumlar', [['Forumlar', null]], 'Sorularınızı ve tartışmalarınızı
           </div>
           <dl class="hidden w-28 shrink-0 grid-cols-2 gap-2 text-center text-xs text-muted md:grid"><div><dt>Konu</dt><dd class="text-base font-bold text-ink"><?= sayi_kisa($f['gonderi_sayisi']) ?></dd></div><div><dt>Yanıt</dt><dd class="text-base font-bold text-ink"><?= sayi_kisa($f['yanit_sayisi']) ?></dd></div></dl>
           <div class="relative z-10 hidden w-60 shrink-0 xl:block">
-            <?php if ($s) { ?><a href="<?= h(gonderi_url($s)) ?>" class="flex items-center gap-2.5 rounded-lg p-1 hover:bg-surface-2"><img src="<?= h(avatar_url($s)) ?>" alt="" width="32" height="32" loading="lazy" class="h-8 w-8 shrink-0 rounded-full object-cover"><span class="min-w-0"><span class="block truncate text-sm font-semibold"><?= h($s['baslik']) ?></span><span class="block text-xs text-muted"><?= h(gorunen_ad($s)) ?> · <?= h(zaman_once($s['son_etkinlik'])) ?></span></span></a><?php } else { ?><span class="text-xs text-muted">Henüz konu yok</span><?php } ?>
+            <?php if ($s) { ?><a href="<?= h(gonderi_url($s)) ?>" class="flex items-center gap-2.5 rounded-lg p-1 hover:bg-surface-2"><img src="<?= h(avatar_url($s)) ?>" alt="<?= h(avatar_alt($s)) ?>" width="32" height="32" loading="lazy" class="h-8 w-8 shrink-0 rounded-full object-cover"><span class="min-w-0"><span class="block truncate text-sm font-semibold"><?= h($s['baslik']) ?></span><span class="block text-xs text-muted"><?= h(gorunen_ad($s)) ?> · <?= h(zaman_once($s['son_etkinlik'])) ?></span></span></a><?php } else { ?><span class="text-xs text-muted">Henüz konu yok</span><?php } ?>
           </div>
         </li>
         <?php } ?>

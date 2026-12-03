@@ -24,9 +24,25 @@ function kullanici(int $id): ?array
     return tek('SELECT * FROM kullanicilar WHERE id = ?', [$id]);
 }
 
+/** Kullanıcı adıyla üye (büyük/küçük harf duyarsız). Sütun Türkçe sıralamalı (I ≠ i); kullanıcı adları yalnızca ASCII olduğundan
+ *  dizinle eşleşmezse I/i farkı için genel sıralamayla bir kez daha bakılır. */
 function kullanici_kadi(string $kadi): ?array
 {
-    return tek('SELECT * FROM kullanicilar WHERE kadi = ?', [$kadi]);
+    return tek('SELECT * FROM kullanicilar WHERE kadi = ? ORDER BY id LIMIT 1', [$kadi])
+        ?? tek('SELECT * FROM kullanicilar WHERE kadi COLLATE utf8mb4_general_ci = ? ORDER BY id LIMIT 1', [$kadi]);
+}
+
+/** Kullanıcı adı alınmış mı (Ali / ali / ALI aynı sayılır) */
+function kadi_alinmis_mi(string $kadi): bool
+{
+    return (bool) deger('SELECT 1 FROM kullanicilar WHERE kadi COLLATE utf8mb4_general_ci = ? LIMIT 1', [$kadi]);
+}
+
+/** Avatar görselinin alt metni: "Ad Soyad profil fotoğrafı" (ad yoksa kullanıcı adı) */
+function avatar_alt(?array $u): string
+{
+    $ad = trim((string) ($u['ad'] ?? '')) ?: (string) ($u['kadi'] ?? '');
+    return $ad !== '' ? $ad . ' profil fotoğrafı' : 'Üye profil fotoğrafı';
 }
 
 /** Avatar: yüklenmişse dosya, değilse kimliğe göre şablonun hazır avatarlarından biri */
@@ -55,7 +71,7 @@ function blog_kategori_url(array $k): string
 
 function uye_url(array $u): string
 {
-    return url('/uye/' . rawurlencode((string) $u['kadi']));
+    return url('/uye/' . rawurlencode(strtolower((string) $u['kadi']))); // adresler küçük harf (kullanıcı adı ASCII)
 }
 
 /* ---------- Kategoriler ---------- */

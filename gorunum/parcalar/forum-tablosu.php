@@ -45,7 +45,7 @@ $satirIzgara = 'grid grid-cols-1 gap-x-5 gap-y-3 md:grid-cols-[minmax(0,1fr)_136
           <div class="relative z-10 min-w-0 pl-16 md:col-start-1 xl:col-start-auto xl:border-l xl:border-line xl:pl-4">
             <?php if ($s) { ?>
             <a href="<?= h(gonderi_url($s)) ?>" class="flex items-center gap-3 rounded-xl p-1 -m-1 hover:bg-surface-2">
-              <img src="<?= h(avatar_url(['id' => $s['kullanici_id'], 'avatar' => $s['avatar']])) ?>" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 shrink-0 rounded-xl object-cover">
+              <img src="<?= h(avatar_url(['id' => $s['kullanici_id'], 'avatar' => $s['avatar']])) ?>" alt="<?= h(avatar_alt($s)) ?>" width="40" height="40" loading="lazy" class="h-10 w-10 shrink-0 rounded-xl object-cover">
               <span class="min-w-0">
                 <span class="block truncate text-sm font-semibold"><?= h($s['baslik']) ?></span>
                 <span class="block truncate text-xs text-muted"><time datetime="<?= h(iso_tarih($s['son_etkinlik'])) ?>"><?= h(zaman_once($s['son_etkinlik'])) ?></time> · <?= h(gorunen_ad($s)) ?></span>

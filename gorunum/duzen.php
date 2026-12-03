@@ -60,7 +60,7 @@ $kayitAcik = kayit_acik();
 <header id="site-header" class="relative z-30">
   <div class="container-site flex h-[68px] items-center gap-3 lg:h-[88px]">
     <button type="button" class="hdr-circle lg:hidden" data-drawer-open="#drawer" aria-label="Menüyü aç" aria-expanded="false" aria-controls="drawer"><?= ikon('list', 'text-2xl') ?></button>
-    <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="40" height="40" class="h-10 w-10"><span class="hidden text-xl font-extrabold tracking-tight min-[400px]:inline lg:hidden xl:inline"><?= h($siteAd) ?></span></a>
+    <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="<?= h($siteAd ?? (string) ayar('site.ad', 'Forum')) ?> logosu" width="40" height="40" class="h-10 w-10"><span class="hidden text-xl font-extrabold tracking-tight min-[400px]:inline lg:hidden xl:inline"><?= h($siteAd) ?></span></a>
     <nav class="mx-auto hidden rounded-full bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur lg:block" aria-label="Ana menü">
       <ul class="flex items-center gap-0.5">
         <?php foreach ($ustMenu as $mo) { $mAktif = menu_aktif($mo, $yol); if ($mo['tur'] === 'forumlar') { ?>
@@ -88,14 +88,14 @@ $kayitAcik = kayit_acik();
           <div class="flex items-center justify-between border-b border-line px-4 py-3"><p class="text-sm font-bold">Bildirimler</p><?php if ($bildirimSayisi) { ?><form method="post" action="/bildirimler/okundu" data-bildirim-okundu><?= csrf_alani() ?><button type="submit" class="text-xs font-semibold text-brand-600 hover:underline">Tümünü okundu say</button></form><?php } ?></div>
           <?php if ($sonBildirimler) { ?>
           <ul class="max-h-80 divide-y divide-line overflow-y-auto">
-            <?php foreach ($sonBildirimler as $b) { ?><li><a href="/bildirim/<?= (int) $b['id'] ?>" class="flex gap-3 px-4 py-3 text-sm hover:bg-surface-2 <?= $b['okundu'] ? '' : 'bg-brand-50/60' ?>"><img src="<?= h(avatar_url(['id' => $b['aktor_id'], 'avatar' => $b['aktor_avatar']])) ?>" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-full object-cover"><span class="min-w-0"><span class="line-clamp-2"><?= bildirim_metni($b) ?></span><span class="mt-0.5 block text-xs text-muted"><?= h(zaman_once($b['olusturma'])) ?></span></span></a></li><?php } ?>
+            <?php foreach ($sonBildirimler as $b) { ?><li><a href="/bildirim/<?= (int) $b['id'] ?>" class="flex gap-3 px-4 py-3 text-sm hover:bg-surface-2 <?= $b['okundu'] ? '' : 'bg-brand-50/60' ?>"><img src="<?= h(avatar_url(['id' => $b['aktor_id'], 'avatar' => $b['aktor_avatar']])) ?>" alt="<?= h(avatar_alt(['ad' => $b['aktor_ad'] ?? '', 'kadi' => $b['aktor_kadi'] ?? ''])) ?>" width="36" height="36" class="h-9 w-9 shrink-0 rounded-full object-cover"><span class="min-w-0"><span class="line-clamp-2"><?= bildirim_metni($b) ?></span><span class="mt-0.5 block text-xs text-muted"><?= h(zaman_once($b['olusturma'])) ?></span></span></a></li><?php } ?>
           </ul>
           <?php } else { ?><p class="px-4 py-8 text-center text-sm text-muted">Henüz bildiriminiz yok.</p><?php } ?>
           <a href="/bildirimler" class="block border-t border-line px-4 py-3 text-center text-sm font-semibold text-brand-600 hover:bg-surface-2">Tüm bildirimler</a>
         </div>
       </div>
       <div class="relative" data-dropdown>
-        <button type="button" class="flex items-center rounded-full ring-2 ring-white/30 transition hover:ring-white/60" aria-haspopup="true" aria-expanded="false" aria-controls="dd-kullanici" data-dropdown-toggle aria-label="Hesap menüsü"><img src="<?= h(avatar_url($u)) ?>" alt="" width="46" height="46" class="h-10 w-10 rounded-full object-cover lg:h-[46px] lg:w-[46px]"></button>
+        <button type="button" class="flex items-center rounded-full ring-2 ring-white/30 transition hover:ring-white/60" aria-haspopup="true" aria-expanded="false" aria-controls="dd-kullanici" data-dropdown-toggle aria-label="Hesap menüsü"><img src="<?= h(avatar_url($u)) ?>" alt="<?= h(avatar_alt($u)) ?>" width="46" height="46" class="h-10 w-10 rounded-full object-cover lg:h-[46px] lg:w-[46px]"></button>
         <div id="dd-kullanici" class="dropdown-panel right-0 top-full mt-2 w-64 p-1.5 text-ink" hidden>
           <div class="px-3 pb-2 pt-2"><p class="truncate text-sm font-bold"><?= h(gorunen_ad($u)) ?></p><p class="mt-0.5 flex items-center gap-1.5 text-xs text-ink/80">@<?= h($u['kadi']) ?> <span class="rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-slate-900"><?= h(rol_adi($u['rol'])) ?></span></p>
             <div class="mt-3 grid grid-cols-3 gap-1 text-center text-xs"><div class="rounded-lg bg-surface-2 py-1.5"><b class="block text-sm text-ink"><?= sayi_kisa($u['gonderi_sayisi']) ?></b><span class="text-ink/75">Konu</span></div><div class="rounded-lg bg-surface-2 py-1.5"><b class="block text-sm text-ink"><?= sayi_kisa($u['yanit_sayisi']) ?></b><span class="text-ink/75">Yanıt</span></div><div class="rounded-lg bg-surface-2 py-1.5"><b class="block text-sm text-ink"><?= sayi_kisa($u['itibar']) ?></b><span class="text-ink/75">İtibar</span></div></div>
@@ -136,7 +136,7 @@ $kayitAcik = kayit_acik();
   <?php } ?>
   <div class="rounded-t-[40px] bg-foot <?= $u || !$kayitAcik ? 'pt-16' : 'pt-28' ?> text-white">
     <div class="container-site grid grid-cols-1 gap-8 pb-12 text-center md:grid-cols-2 md:gap-10 md:pb-14 md:text-left <?= $altIzgara ?>">
-      <div class="flex flex-col items-center md:items-start"><a href="/" class="inline-flex items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="40" height="40" class="h-10 w-10"><span class="text-xl font-extrabold"><?= h($siteAd) ?></span></a><p class="mt-4 max-w-xs text-sm leading-relaxed text-white/75 md:mt-5"><?= h(ayar('site.aciklama')) ?></p></div>
+      <div class="flex flex-col items-center md:items-start"><a href="/" class="inline-flex items-center gap-2.5" aria-label="<?= h($siteAd) ?> anasayfa"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="<?= h($siteAd ?? (string) ayar('site.ad', 'Forum')) ?> logosu" width="40" height="40" class="h-10 w-10"><span class="text-xl font-extrabold"><?= h($siteAd) ?></span></a><p class="mt-4 max-w-xs text-sm leading-relaxed text-white/75 md:mt-5"><?= h(ayar('site.aciklama')) ?></p></div>
       <?php foreach ($altMenu as $ms) { ?>
       <div><p class="text-sm font-bold uppercase tracking-wider text-white"><?= h($ms['baslik']) ?></p><ul class="mt-4 space-y-3 text-[15px] md:text-sm"><?php foreach ($ms['baglantilar'] as $mo) { ?><li><a href="<?= h($mo['adres']) ?>" class="text-white/75 transition-colors hover:text-white"<?= menu_oznitelik($mo) ?>><?= h($mo['ad']) ?></a></li><?php } ?></ul></div>
       <?php } ?>
@@ -155,7 +155,7 @@ $kayitAcik = kayit_acik();
     <?php } ?>
     <?php if ($u) { ?>
     <li><a href="/bildirimler" class="relative flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/bildirim') ? 'text-brand-600' : '' ?>"><span class="relative"><?= ikon('bell', 'text-[22px]') ?><?php if ($bildirimSayisi) { ?><span class="absolute -right-2 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white"><?= $bildirimSayisi > 9 ? '9+' : $bildirimSayisi ?></span><?php } ?></span>Bildirimler</a></li>
-    <li><a href="<?= h(uye_url($u)) ?>" class="flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/uye/' . $u['kadi']) || str_starts_with($yol, '/hesap') ? 'text-brand-600' : '' ?>"><img src="<?= h(avatar_url($u)) ?>" alt="" width="24" height="24" class="h-6 w-6 rounded-full object-cover">Profil</a></li>
+    <li><a href="<?= h(uye_url($u)) ?>" class="flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/uye/' . strtolower($u['kadi'])) || str_starts_with($yol, '/hesap') ? 'text-brand-600' : '' ?>"><img src="<?= h(avatar_url($u)) ?>" alt="<?= h(avatar_alt($u)) ?>" width="24" height="24" class="h-6 w-6 rounded-full object-cover">Profil</a></li>
     <?php } else { ?>
     <li><a href="/blog" class="flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/blog') ? 'text-brand-600' : '' ?>"><?= ikon('article', 'text-[22px]') ?>Blog</a></li>
     <li><a href="/giris" class="flex h-full flex-col items-center justify-center gap-0.5 <?= $yol === '/giris' ? 'text-brand-600' : '' ?>"><?= ikon('sign-in', 'text-[22px]') ?>Giriş</a></li>
@@ -168,12 +168,12 @@ $kayitAcik = kayit_acik();
   <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" data-drawer-close></div>
   <div class="absolute inset-y-0 left-0 flex w-[88%] max-w-sm -translate-x-full flex-col bg-surface shadow-pop transition-transform duration-200 data-[open=true]:translate-x-0" role="dialog" aria-modal="true" aria-label="Menü" data-drawer-panel>
     <div class="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
-      <a href="/" class="flex items-center gap-2"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="" width="36" height="36" class="h-9 w-9"><span class="text-lg font-extrabold"><?= h($siteAd) ?></span></a>
+      <a href="/" class="flex items-center gap-2"><img src="<?= h(varlik('assets/img/logo-mark.svg')) ?>" alt="<?= h($siteAd ?? (string) ayar('site.ad', 'Forum')) ?> logosu" width="36" height="36" class="h-9 w-9"><span class="text-lg font-extrabold"><?= h($siteAd) ?></span></a>
       <button type="button" class="icon-btn" data-drawer-close aria-label="Menüyü kapat"><?= ikon('x', 'text-2xl') ?></button>
     </div>
     <div class="flex-1 overflow-y-auto px-3 py-4">
       <?php if ($u) { ?>
-      <a href="<?= h(uye_url($u)) ?>" class="mb-4 flex items-center gap-3 rounded-xl bg-surface-2 p-3"><img class="h-11 w-11 rounded-full object-cover" alt="" width="44" height="44" src="<?= h(avatar_url($u)) ?>"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold"><?= h(gorunen_ad($u)) ?></span><span class="block text-xs text-muted"><?= h(rol_adi($u['rol'])) ?> · <?= sayi_kisa($u['itibar']) ?> itibar</span></span></a>
+      <a href="<?= h(uye_url($u)) ?>" class="mb-4 flex items-center gap-3 rounded-xl bg-surface-2 p-3"><img class="h-11 w-11 rounded-full object-cover" alt="<?= h(avatar_alt($u)) ?>" width="44" height="44" src="<?= h(avatar_url($u)) ?>"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold"><?= h(gorunen_ad($u)) ?></span><span class="block text-xs text-muted"><?= h(rol_adi($u['rol'])) ?> · <?= sayi_kisa($u['itibar']) ?> itibar</span></span></a>
       <?php } else { ?>
       <div class="mb-4 grid <?= $kayitAcik ? 'grid-cols-2' : 'grid-cols-1' ?> gap-2"><a href="/giris" class="btn <?= $kayitAcik ? 'btn-outline' : 'btn-primary' ?>">Giriş yap</a><?php if ($kayitAcik) { ?><a href="/kayit" class="btn btn-primary">Kayıt ol</a><?php } ?></div>
       <?php } ?>
