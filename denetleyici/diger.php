@@ -37,6 +37,10 @@ function site_haritasi(): void
     foreach (hepsi('SELECT slug FROM kategoriler ORDER BY sira') as $k) {
         $ekle('/forum/' . $k['slug']);
     }
+    // Blog yazısı olan forumların blog listeleri: /blog/{forum}
+    foreach (hepsi("SELECT DISTINCT k.slug FROM kategoriler k JOIN gonderiler g ON g.kategori_id = k.id AND g.tur = 'makale' AND g.durum = 'yayinda'") as $k) {
+        $ekle('/blog/' . $k['slug']);
+    }
     foreach (hepsi("SELECT id, slug, tur, son_etkinlik FROM gonderiler WHERE durum = 'yayinda' ORDER BY son_etkinlik DESC LIMIT 45000") as $g) {
         $ekle(gonderi_url($g), $g['son_etkinlik']);
     }

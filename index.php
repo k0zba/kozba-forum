@@ -30,6 +30,7 @@ $r->ekle('GET', '/ara', 'akis@ara');
 
 // Gönderi (tartışma / makale), yanıtlar ve moderasyon
 $r->ekle('GET', '/{tur:konu|blog|makale}/{slug:[a-z0-9-]+}-{id:\d+}', 'gonderi@goster');
+$r->ekle('GET', '/blog/{kategori:[a-z0-9-]+}', 'akis@makaleler');
 $r->ekle('GET|POST', '/yeni', 'gonderi@yeni');
 $r->ekle('GET|POST', '/gonderi/{id:\d+}/duzenle', 'gonderi@duzenle');
 $r->ekle('POST', '/gonderi/{id:\d+}/sil', 'gonderi@sil');

@@ -172,6 +172,35 @@ function guvenli_donus(?string $adres, string $varsayilan = '/'): string
     return $adres;
 }
 
+/** POST /liste ile oturuma yazılabilen liste tercihleri */
+const LISTE_ALANLARI = ['sirala', 'tur', 'q', 'rol', 'sekme'];
+
+/**
+ * Liste tercihleri (sıralama / tür) adreste değil oturumda, sayfa yolu başına tutulur:
+ * ?sirala= / ?tur= gibi kopya adresler oluşmaz. Sekmeler POST /liste formuyla değişir.
+ */
+function liste_tercihi(string $alan, string $varsayilan): string
+{
+    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    return (string) ($_SESSION['liste'][$yol][$alan] ?? $varsayilan);
+}
+
+/** Eski ?sirala= / ?tur= / ?q= … adresleri: tercihi oturuma yazıp temiz adrese kalıcı yönlendirir. */
+function liste_eski_adres(array $alanlar = ['sirala', 'tur']): void
+{
+    if (!array_intersect($alanlar, array_keys($_GET))) {
+        return;
+    }
+    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    foreach ($alanlar as $a) {
+        if (isset($_GET[$a]) && is_string($_GET[$a])) {
+            $_SESSION['liste'][$yol][$a] = mb_substr(trim($_GET[$a]), 0, $a === 'q' ? 40 : 20);
+        }
+    }
+    $kalan = array_diff_key($_GET, array_flip([...$alanlar, 'sayfa']));
+    yonlendir($yol . ($kalan ? '?' . http_build_query($kalan) : ''), 301);
+}
+
 /**
  * Belirli bir sıralamayla liste sayfasına giden bağlantı görünümlü düğme (POST /liste).
  * Adreste ?sirala= oluşmaz; arama motorları kopya liste adresleri görmez.

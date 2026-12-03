@@ -47,6 +47,12 @@ function gorunen_ad(?array $u): string
     return ($u['ad'] ?? '') !== '' ? $u['ad'] : (string) $u['kadi'];
 }
 
+/** Forum bazlı blog listesi: /blog/{forum-slug} */
+function blog_kategori_url(array $k): string
+{
+    return url('/blog/' . $k['slug']);
+}
+
 function uye_url(array $u): string
 {
     return url('/uye/' . rawurlencode((string) $u['kadi']));

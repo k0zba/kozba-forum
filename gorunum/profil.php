@@ -29,9 +29,10 @@ ob_start(); ?>
     <p class="text-center text-xs text-muted">Son görülme: <?= $p['son_gorulme'] ? h(zaman_once($p['son_gorulme'])) : '—' ?></p>
   </aside>
   <section class="min-w-0" aria-label="Gönderiler">
-    <div class="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar sm:inline-flex" role="group" aria-label="Profil sekmeleri">
-      <?php foreach (['konular' => 'Tartışmalar', 'makaleler' => 'Blog', 'yanitlar' => 'Yanıtlar'] as $d => $ad) { ?><a href="<?= h(url(uye_url($p), ['sekme' => $d === 'konular' ? null : $d])) ?>" class="tab-btn inline-flex items-center" <?= $sekme === $d ? 'aria-current="page"' : '' ?>><?= h($ad) ?></a><?php } ?>
-    </div>
+    <form method="post" action="<?= h(url('/liste')) ?>" class="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar sm:inline-flex" role="group" aria-label="Profil sekmeleri">
+      <?= csrf_alani() ?><input type="hidden" name="yol" value="<?= h(uye_url($p)) ?>">
+      <?php foreach (['konular' => 'Tartışmalar', 'makaleler' => 'Blog', 'yanitlar' => 'Yanıtlar'] as $d => $ad) { ?><button type="submit" name="sekme" value="<?= h($d) ?>" class="tab-btn inline-flex items-center" aria-pressed="<?= $sekme === $d ? 'true' : 'false' ?>"><?= h($ad) ?></button><?php } ?>
+    </form>
     <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <?php if ($liste && $sekme === 'yanitlar') { ?>
       <ul class="divide-y divide-line"><?php foreach ($liste as $y) { ?><li class="px-5 py-4"><p class="text-xs text-muted"><?= h(zaman_once($y['olusturma'])) ?> · <a href="<?= h(gonderi_url(['id' => $y['gonderi_id'], 'slug' => $y['slug'], 'tur' => $y['tur']])) ?>#yanit-<?= (int) $y['id'] ?>" class="font-semibold text-ink hover:text-brand-600"><?= h($y['baslik']) ?></a><?php if ((int) $y['cozum_yanit_id'] === (int) $y['id']) { ?> <span class="ml-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 font-bold text-emerald-700 dark:text-emerald-400">Çözüm</span><?php } ?></p><div class="icerik mt-2 line-clamp-3 text-sm"><?= $y['icerik_html'] ?></div></li><?php } ?></ul>

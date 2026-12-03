@@ -5,7 +5,7 @@
  */
 $makale = $g['tur'] === 'makale';
 $yol = $makale
-    ? [['Blog', '/blog'], [$g['kategori_ad'], url('/blog', ['kategori' => $g['kategori_slug']])], [$g['baslik'], null]]
+    ? [['Blog', '/blog'], [$g['kategori_ad'], url('/blog/' . $g['kategori_slug'])], [$g['baslik'], null]]
     : [['Forumlar', '/forumlar'], [$g['kategori_ad'], '/forum/' . $g['kategori_slug']], [$g['baslik'], null]];
 $rozetler = '';
 if ($g['sabit']) {

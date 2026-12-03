@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 function liste(): void
 {
-    $q = mb_substr(girdi('q'), 0, 40);
-    $sirala = girdi('sirala', 'itibar');
+    liste_eski_adres(['q', 'sirala', 'rol']);
+    $q = mb_substr(liste_tercihi('q', ''), 0, 40);
+    $sirala = liste_tercihi('sirala', 'itibar');
+    $sirala = in_array($sirala, ['itibar', 'aktif', 'yeni', 'ad'], true) ? $sirala : 'itibar';
+    $rol = liste_tercihi('rol', '');
     $siralama = match ($sirala) { 'yeni' => 'olusturma DESC', 'ad' => 'kadi', 'aktif' => 'son_gorulme DESC', default => 'itibar DESC, id' };
     $kosul = "durum = 'aktif'";
     $p = [];
@@ -13,9 +16,9 @@ function liste(): void
         $kosul .= ' AND (kadi LIKE ? OR ad LIKE ?)';
         $p = ['%' . addcslashes($q, '%_\\') . '%', '%' . addcslashes($q, '%_\\') . '%'];
     }
-    if (array_key_exists(girdi('rol'), roller())) {
+    if ($rol !== '' && array_key_exists($rol, roller())) {
         $kosul .= ' AND rol = ?';
-        $p[] = girdi('rol');
+        $p[] = $rol;
     }
     $sayfa = sayfa_no();
     $limit = 24;
@@ -33,7 +36,9 @@ function profil(string $kadi): void
     if ($p['kadi'] !== $kadi) {
         yonlendir(uye_url($p), 301);
     }
-    $sekme = in_array(girdi('sekme'), ['konular', 'makaleler', 'yanitlar'], true) ? girdi('sekme') : 'konular';
+    liste_eski_adres(['sekme']);
+    $sekme = liste_tercihi('sekme', 'konular');
+    $sekme = in_array($sekme, ['konular', 'makaleler', 'yanitlar'], true) ? $sekme : 'konular';
     $sayfa = sayfa_no();
     $liste = [];
     $toplam = 0;

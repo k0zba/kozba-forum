@@ -4,40 +4,13 @@ declare(strict_types=1);
 
 const LISTE_SAYFA = 20;
 
-/**
- * Liste tercihleri (sıralama / tür) adreste değil oturumda, sayfa yolu başına tutulur:
- * ?sirala= / ?tur= gibi kopya adresler oluşmaz. Sekmeler POST /liste formuyla değişir.
- */
-function liste_tercihi(string $alan, string $varsayilan): string
-{
-    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-    return (string) ($_SESSION['liste'][$yol][$alan] ?? $varsayilan);
-}
-
-/** Eski ?sirala= / ?tur= adresleri: tercihi oturuma yazıp temiz adrese kalıcı yönlendirir. */
-function liste_eski_adres(): void
-{
-    if (!isset($_GET['sirala']) && !isset($_GET['tur'])) {
-        return;
-    }
-    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-    foreach (['sirala', 'tur'] as $a) {
-        if (isset($_GET[$a]) && is_string($_GET[$a])) {
-            $_SESSION['liste'][$yol][$a] = mb_substr($_GET[$a], 0, 20);
-        }
-    }
-    $kalan = $_GET;
-    unset($kalan['sirala'], $kalan['tur'], $kalan['sayfa']);
-    yonlendir($yol . ($kalan ? '?' . http_build_query($kalan) : ''), 301);
-}
-
 /** POST /liste: sekme seçimi (yol + sirala ve/veya tur) oturuma yazılır, aynı sayfaya dönülür. */
 function liste_tercih_kaydet(): void
 {
     $yol = (string) parse_url(guvenli_donus(girdi('yol'), '/'), PHP_URL_PATH);
-    foreach (['sirala', 'tur'] as $a) {
+    foreach (LISTE_ALANLARI as $a) {
         if (isset($_POST[$a]) && is_string($_POST[$a])) {
-            $_SESSION['liste'][$yol][$a] = mb_substr($_POST[$a], 0, 20);
+            $_SESSION['liste'][$yol][$a] = mb_substr(trim($_POST[$a]), 0, $a === 'q' ? 40 : 20);
         }
     }
     if (count($_SESSION['liste'] ?? []) > 50) {
@@ -153,17 +126,24 @@ function makaleler_yonlendir(): void
     yonlendir('/blog' . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : ''), 301);
 }
 
-function makaleler(): void
+/** /blog ve forum bazlı /blog/{kategori} sayfaları. Eski /blog?kategori=x adresi /blog/x'e kalıcı yönlenir. */
+function makaleler(string $kategori = ''): void
 {
+    if (isset($_GET['kategori'])) {
+        $slug = is_string($_GET['kategori']) ? $_GET['kategori'] : '';
+        $k = $slug !== '' ? kategori_slug($slug) : null;
+        yonlendir($k ? blog_kategori_url($k) : url('/blog'), 301);
+    }
     $sayfa = sayfa_no();
     $o = ['tur' => 'makale', 'sirala' => 'yeni', 'limit' => 12, 'sayfa' => $sayfa];
-    $k = girdi('kategori') !== '' ? kategori_slug(girdi('kategori')) : null;
-    if ($k) {
+    $k = null;
+    if ($kategori !== '') {
+        $k = kategori_slug($kategori) ?? bulunamadi('Bu blog kategorisi bulunamadı.');
         $o['kategori'] = $k['id'];
     }
-    sayfa('makaleler', ['baslik' => 'Blog', 'aciklama' => 'Rehberler, incelemeler ve topluluktan yazılar.', 'liste' => gonderiler($o), 'toplam' => gonderi_sayisi($o), 'sayfa' => $sayfa,
+    sayfa('makaleler', ['baslik' => $k ? $k['ad'] . ' blog yazıları' : 'Blog', 'aciklama' => $k ? $k['ad'] . ' forumundan rehberler, incelemeler ve uzun yazılar.' : 'Rehberler, incelemeler ve topluluktan yazılar.', 'liste' => gonderiler($o), 'toplam' => gonderi_sayisi($o), 'sayfa' => $sayfa,
         'one' => $sayfa === 1 && !$k ? (gonderiler(['tur' => 'makale', 'one_cikan' => true, 'limit' => 1])[0] ?? null) : null, 'k' => $k,
-        'populer' => gonderiler(['tur' => 'makale', 'sirala' => 'populer', 'limit' => 5]), 'kanonik' => tam_url('/blog')]);
+        'populer' => gonderiler(['tur' => 'makale', 'sirala' => 'populer', 'limit' => 5]), 'kanonik' => tam_url(($k ? blog_kategori_url($k) : '/blog') . ($sayfa > 1 ? '?sayfa=' . $sayfa : ''))]);
 }
 
 function etiketler(): void
