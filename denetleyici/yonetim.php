@@ -800,6 +800,21 @@ function yonetim_ayarlar(): void
                 $veri[$g] = anahtar_temizle((string) $_POST[$alanAdi]);
             }
         }
+        // Kapalı bölümün alanları kaydı engellemesin: tarayıcı otomatik doldurması (ör. kullanıcı adı) gibi geçersiz değerler
+        // bölüm kapalıyken yok sayılır, eski değer korunur. Bölüm açılınca alanlar her zamanki gibi doğrulanır.
+        $gecersizse = [
+            'telegram.acik' => ['telegram.sohbet' => '/^(-?\d{3,20}|@[A-Za-z0-9_]{5,32})$/', 'telegram.token' => '/^\d{5,15}:[A-Za-z0-9_-]{20,80}$/'],
+            'kayit.turnstile' => ['kayit.turnstile_site' => '/^[A-Za-z0-9_-]{10,120}$/'],
+        ];
+        foreach ($gecersizse as $acik => $alanlar) {
+            if (!$veri[$acik]) {
+                foreach ($alanlar as $a => $desen) {
+                    if ($veri[$a] !== '' && !preg_match($desen, $veri[$a])) {
+                        $veri[$a] = $mevcut[$a];
+                    }
+                }
+            }
+        }
         $uzunluk = ['site.ad' => 60, 'site.aciklama' => 200, 'duyuru.metin' => 240, 'duyuru.adres' => 255, 'bakim.mesaj' => 500, 'kurallar.metin' => 12000, 'eposta.gonderen_ad' => 60,
             'kayit.turnstile_site' => 120, 'kayit.turnstile_gizli' => 200, 'kayit.sorular' => 4000, 'telegram.token' => 120, 'telegram.sohbet' => 60];
         foreach ($uzunluk as $a => $n) {
