@@ -8,10 +8,42 @@
  */
 declare(strict_types=1);
 
-mb_internal_encoding('UTF-8');
+// Kurulum henüz bitmediği için (ayar.php yok, gizli bilgi yok) beklenmeyen bir hata boş 500 sayfası yerine
+// nedeniyle gösterilir; hosting tarafındaki sorun (kapalı fonksiyon, izin, eklenti) ekrandan anlaşılır.
+function kurulum_hata_goster(string $mesaj, string $dosya, int $satir): void
+{
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: text/html; charset=utf-8');
+    }
+    $yer = basename(dirname($dosya)) . '/' . basename($dosya) . ':' . $satir;
+    echo '<!doctype html><meta charset="utf-8"><title>Kurulum hatası</title><body style="font:15px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px">'
+        . '<h1 style="font-size:22px">Kurulum sihirbazı açılamadı</h1><p>Sunucu şu hatayı verdi:</p>'
+        . '<pre style="white-space:pre-wrap;background:#f3f4f6;padding:12px;border-radius:8px">' . htmlspecialchars($mesaj . "\n(" . $yer . ')', ENT_QUOTES, 'UTF-8') . '</pre>'
+        . '<p>Bu metni geliştiriciye iletin. Genellikle hosting panelindeki PHP ayarlarıyla (kapalı fonksiyon, eksik eklenti, klasör izni) ilgilidir.</p></body>';
+}
+set_exception_handler(function (Throwable $e): void {
+    kurulum_hata_goster(get_class($e) . ': ' . $e->getMessage(), $e->getFile(), $e->getLine());
+});
+register_shutdown_function(function (): void {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        kurulum_hata_goster($e['message'], $e['file'], $e['line']);
+    }
+});
+
+// Eklenti eksikse sihirbaz çökmemeli: gereksinim sayfası eksiği gösterir (cPanel PHP seçicisinde mbstring vb. kapalı gelebilir)
+if (function_exists('mb_internal_encoding')) {
+    mb_internal_encoding('UTF-8');
+}
 date_default_timezone_set('Europe/Istanbul');
 error_reporting(E_ALL);
-ini_set('display_errors', '0');
+if (function_exists('ini_set')) {
+    ini_set('display_errors', '0');
+}
 
 foreach (['yardimci', 'vt', 'guvenlik', 'oturum', 'roller', 'markdown', 'eposta', 'model', 'yukleme', 'gorunum', 'sema', 'menu', 'entegrasyon', 'onbellek'] as $d) {
     require_once CEKIRDEK . '/' . $d . '.php';
@@ -25,6 +57,8 @@ function kurulum_gereksinimler(): array
         ['PHP 8.3 veya üstü', version_compare(PHP_VERSION, '8.3.0', '>='), 'Sunucudaki sürüm: ' . PHP_VERSION],
         ['pdo_mysql eklentisi', extension_loaded('pdo_mysql'), 'MySQL / MariaDB bağlantısı için'],
         ['mbstring eklentisi', extension_loaded('mbstring'), 'Türkçe karakter işlemleri için'],
+        ['ctype eklentisi', extension_loaded('ctype'), 'Biçim denetimleri için'],
+        ['session eklentisi', extension_loaded('session'), 'Oturum açma için'],
         ['GD eklentisi (WebP)', !empty($gd['WebP Support']), 'Yüklenen görselleri WebP\'ye çevirmek için'],
         ['Site klasörü yazılabilir', is_writable(KOK), 'ayar.php dosyası buraya yazılır'],
         ['yuklemeler/ yazılabilir', is_dir(KOK . '/yuklemeler') ? is_writable(KOK . '/yuklemeler') : is_writable(KOK), 'Avatar ve görsel yüklemeleri için'],
@@ -55,9 +89,12 @@ function kurulum_sayfa(array $v): never
     exit;
 }
 
-session_name('forum_kurulum');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => https_mi(), 'httponly' => true, 'samesite' => 'Strict']);
-session_start();
+if (function_exists('session_start')) {
+    session_name('forum_kurulum');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => https_mi(), 'httponly' => true, 'samesite' => 'Strict']);
+    @session_start();
+}
+$_SESSION ??= [];
 $_SESSION['jeton'] ??= bin2hex(random_bytes(32));
 
 $host = preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
