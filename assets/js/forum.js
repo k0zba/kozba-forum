@@ -22,7 +22,7 @@
     b.disabled = true;
     gonder('/begen', { tur: b.getAttribute('data-begen'), id: b.getAttribute('data-id') }).then(function (j) {
       b.disabled = false;
-      if (j._durum === 401) { location.href = '/giris?donus=' + encodeURIComponent(location.pathname + location.search); return; }
+      if (j._durum === 401) { location.href = '/giris'; return; }
       if (j.hata) { return; }
       b.setAttribute('aria-pressed', j.begendi ? 'true' : 'false');
       b.classList.toggle('text-brand-600', j.begendi);

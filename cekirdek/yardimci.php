@@ -172,6 +172,16 @@ function guvenli_donus(?string $adres, string $varsayilan = '/'): string
     return $adres;
 }
 
+/**
+ * Belirli bir sıralamayla liste sayfasına giden bağlantı görünümlü düğme (POST /liste).
+ * Adreste ?sirala= oluşmaz; arama motorları kopya liste adresleri görmez.
+ */
+function liste_dugmesi(string $yol, string $sirala, string $icerik, string $sinif = 'link-arrow'): string
+{
+    return '<form method="post" action="' . h(url('/liste')) . '" style="display:contents">' . csrf_alani()
+        . '<input type="hidden" name="yol" value="' . h($yol) . '"><button type="submit" name="sirala" value="' . h($sirala) . '" class="' . h($sinif) . '">' . $icerik . '</button></form>';
+}
+
 function json_cevap(array $veri, int $kod = 200): never
 {
     http_response_code($kod);

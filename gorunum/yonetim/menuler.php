@@ -148,7 +148,7 @@ $ozel = menu_ozel_mi();
       <section class="space-y-3 rounded-2xl border border-line bg-surface p-5 text-sm shadow-sm" aria-labelledby="m-ipucu">
         <h2 id="m-ipucu" class="kutu-baslik"><span class="kutu-ikon bg-amber-500/10 text-amber-600 dark:text-amber-400"><?= ikon('lightbulb') ?></span>İpuçları</h2>
         <ul class="list-disc space-y-2 pl-5 text-muted">
-          <li>Adres site içi bir yol (<code>/kurallar</code>, <code>/konular?sirala=populer</code>) ya da <code>https://</code> ile başlayan tam adres olabilir.</li>
+          <li>Adres site içi bir yol (<code>/kurallar</code>, <code>/konular</code>) ya da <code>https://</code> ile başlayan tam adres olabilir.</li>
           <li><b class="text-ink">Kimler görsün</b> ile bir bağlantıyı yalnız üyelere (ör. Hesap ayarları) ya da yalnız ziyaretçilere (ör. Şifremi unuttum) gösterebilirsiniz.</li>
           <li>Etiket sistemi kapalıyken etiket bağlantıları, kayıtlar kapalıyken <code>/kayit</code> bağlantısı kendiliğinden gizlenir.</li>
           <li>Mobil ikon yalnızca mobil çekmecede görünür; masaüstü menüsü yalnızca metin gösterir.</li>

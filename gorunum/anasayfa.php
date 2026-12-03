@@ -104,7 +104,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
 
     <?php if ($cozulenler) { ?>
     <section aria-labelledby="cozulenler">
-      <div class="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2"><div class="flex min-w-0 flex-1 basis-72 items-center gap-3"><span class="bolum-ikon"><?= ikon('seal-check') ?></span><div class="min-w-0"><h2 id="cozulenler" class="text-xl font-extrabold tracking-tight sm:text-2xl">Son çözülenler</h2><p class="mt-0.5 text-sm text-muted">Bu hafta birine yardımcı olan yanıtlar.</p></div></div><a href="/konular?sirala=cozulmus" class="link-arrow ml-auto shrink-0 text-sm">Tümü <?= ikon('arrow-right') ?></a></div>
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2"><div class="flex min-w-0 flex-1 basis-72 items-center gap-3"><span class="bolum-ikon"><?= ikon('seal-check') ?></span><div class="min-w-0"><h2 id="cozulenler" class="text-xl font-extrabold tracking-tight sm:text-2xl">Son çözülenler</h2><p class="mt-0.5 text-sm text-muted">Bu hafta birine yardımcı olan yanıtlar.</p></div></div><?= liste_dugmesi('/konular', 'cozulmus', 'Tümü ' . ikon('arrow-right'), 'link-arrow ml-auto shrink-0 text-sm') ?></div>
       <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <?php foreach ($cozulenler as $c) { ?>
         <li class="group relative flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
@@ -170,7 +170,7 @@ $GLOBALS['SAYFA_BANT'] = ob_get_clean();
       <ul class="mt-4 space-y-4">
         <?php foreach ($bekleyen as $g) { ?><li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500"></span><div class="min-w-0"><a href="<?= h($g['url']) ?>" class="block text-sm font-semibold leading-snug hover:text-brand-600"><?= h($g['baslik']) ?></a><span class="text-xs text-muted"><?= h(zaman_once($g['olusturma'])) ?> · <?= h($g['kategori_ad']) ?></span></div></li><?php } ?>
       </ul>
-      <a href="/konular?sirala=yanitsiz" class="link-arrow mt-4 text-sm">Yardım edin <?= ikon('arrow-right') ?></a>
+      <?= liste_dugmesi('/konular', 'yanitsiz', 'Yardım edin ' . ikon('arrow-right'), 'link-arrow mt-4 text-sm') ?>
     </section>
     <?php } ?>
     <?php if ($etiketler) { ?>

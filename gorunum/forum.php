@@ -7,7 +7,6 @@ if ($ust) {
 $yol[] = [$k['ad'], null];
 $yeni = $k['ust_id'] !== null ? url('/yeni', ['forum' => $k['slug']]) : '/yeni';
 bant($k['ad'], $yol, $k['aciklama'], '<a href="' . h($yeni) . '" class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-slate-900 hover:bg-amber-200">' . ikon('plus') . 'Bu forumda yeni konu</a>', '<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">' . ikon($k['ikon'], 'text-2xl') . '</span><span class="text-sm text-white/75">' . sayi_kisa($k['gonderi_sayisi']) . ' konu · ' . sayi_kisa($k['yanit_sayisi']) . ' yanıt</span>');
-$ek = $tur ? ['tur' => $tur] : [];
 ?>
 <div class="container-site relative z-10 -mt-8 space-y-6">
   <?php if ($altlar) { ?>
@@ -17,10 +16,11 @@ $ek = $tur ? ['tur' => $tur] : [];
   <?php } ?>
   <section aria-label="Konular">
     <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar" role="group" aria-label="Tür">
-        <?php foreach (['' => 'Tümü', 'tartisma' => 'Tartışmalar', 'makale' => 'Blog'] as $d => $ad) { ?><a href="<?= h(url(kategori_url($k), ['tur' => $d ?: null, 'sirala' => $sekme !== 'etkinlik' ? $sekme : null])) ?>" class="tab-btn inline-flex items-center" <?= $tur === $d ? 'aria-current="page"' : '' ?>><?= h($ad) ?></a><?php } ?>
-      </div>
-      <?php parca('akis-sekmeleri', ['sekme' => $sekme, 'taban' => kategori_url($k), 'ek' => $ek]); ?>
+      <form method="post" action="<?= h(url('/liste')) ?>" class="flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 no-scrollbar" role="group" aria-label="Tür">
+        <?= csrf_alani() ?><input type="hidden" name="yol" value="<?= h(kategori_url($k)) ?>">
+        <?php foreach (['' => 'Tümü', 'tartisma' => 'Tartışmalar', 'makale' => 'Blog'] as $d => $ad) { ?><button type="submit" name="tur" value="<?= h($d) ?>" class="tab-btn inline-flex items-center" aria-pressed="<?= $tur === $d ? 'true' : 'false' ?>"><?= h($ad) ?></button><?php } ?>
+      </form>
+      <?php parca('akis-sekmeleri', ['sekme' => $sekme, 'taban' => kategori_url($k)]); ?>
     </div>
     <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <?php if ($konular) { ?>

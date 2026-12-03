@@ -111,7 +111,7 @@ $kayitAcik = kayit_acik();
         </div>
       </div>
       <?php } else { ?>
-      <div class="hidden items-center gap-2 whitespace-nowrap sm:flex"><a href="<?= h(url('/giris', ['donus' => $yol !== '/giris' ? $_SERVER['REQUEST_URI'] ?? null : null])) ?>" class="<?= $kayitAcik ? 'px-3 text-sm font-semibold text-white hover:underline' : 'inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]' ?>">Giriş yap</a><?php if ($kayitAcik) { ?><a href="/kayit" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]">Kayıt ol</a><?php } ?></div>
+      <div class="hidden items-center gap-2 whitespace-nowrap sm:flex"><a href="<?= h(url('/giris')) ?>" class="<?= $kayitAcik ? 'px-3 text-sm font-semibold text-white hover:underline' : 'inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]' ?>">Giriş yap</a><?php if ($kayitAcik) { ?><a href="/kayit" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]">Kayıt ol</a><?php } ?></div>
       <?php } ?>
       <a href="<?= h($yeniAdres) ?>" class="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-300 px-3 text-sm font-bold text-slate-900 shadow-sm transition-colors hover:bg-amber-200 sm:inline-flex sm:h-[46px] sm:px-5<?= $u ? '' : ' lg:hidden xl:inline-flex' ?>"><?= ikon('plus', 'text-base') ?><span class="lg:sr-only xl:not-sr-only">Yeni konu</span></a>
     </div>

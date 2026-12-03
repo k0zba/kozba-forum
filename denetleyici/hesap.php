@@ -39,7 +39,19 @@ function dogrulama_postasi(array $u): void
 function giris(): void
 {
     misafir_olmali();
-    $donus = guvenli_donus(girdi('donus'), '/');
+    // Eski /giris?donus=… adresleri: dönüş oturuma yazılır, temiz /giris adresine kalıcı yönlenir
+    if (isset($_GET['donus'])) {
+        $_SESSION['giris_donus'] = guvenli_donus(girdi('donus'), '/');
+        yonlendir(url('/giris'), 301);
+    }
+    // Giriş bağlantısına tıklanan site içi sayfa (Referer) dönüş adresi olur
+    if (istek_yontemi() === 'GET' && ($ref = (string) ($_SERVER['HTTP_REFERER'] ?? '')) !== '' && parse_url($ref, PHP_URL_HOST) === parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST)) {
+        $refYol = (string) parse_url($ref, PHP_URL_PATH) . (($q = parse_url($ref, PHP_URL_QUERY)) ? '?' . $q : '');
+        if (!preg_match('#^/(giris|kayit|cikis|sifremi-unuttum|sifre-sifirla|dogrula|eposta-onayla)(/|\?|$)#', $refYol)) {
+            $_SESSION['giris_donus'] = guvenli_donus($refYol, '/');
+        }
+    }
+    $donus = guvenli_donus($_SESSION['giris_donus'] ?? '/', '/');
     $hata = null;
     if (istek_yontemi() === 'POST') {
         $kimlik = mb_substr(girdi('kimlik'), 0, 190);
@@ -67,13 +79,14 @@ function giris(): void
                 if (password_needs_rehash($u['sifre_ozet'], PASSWORD_DEFAULT)) {
                     sorgu('UPDATE kullanicilar SET sifre_ozet = ? WHERE id = ?', [password_hash($sifre, PASSWORD_DEFAULT), $u['id']]);
                 }
+                unset($_SESSION['giris_donus']);
                 giris_yap($u, !empty($_POST['hatirla']));
                 flas('basari', 'Hoş geldiniz, ' . gorunen_ad($u) . '!');
                 yonlendir($donus);
             }
         }
     }
-    sayfa('hesap/giris', ['baslik' => 'Giriş yap', 'hata' => $hata, 'kimlik' => girdi('kimlik'), 'donus' => $donus, 'dogrulama_iste' => !empty($_SESSION['dogrulama_eposta']), 'robots' => 'noindex']);
+    sayfa('hesap/giris', ['baslik' => 'Giriş yap', 'hata' => $hata, 'kimlik' => girdi('kimlik'), 'dogrulama_iste' => !empty($_SESSION['dogrulama_eposta']), 'robots' => 'noindex']);
 }
 
 function cikis(): void

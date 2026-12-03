@@ -4,11 +4,59 @@ declare(strict_types=1);
 
 const LISTE_SAYFA = 20;
 
+/**
+ * Liste tercihleri (sıralama / tür) adreste değil oturumda, sayfa yolu başına tutulur:
+ * ?sirala= / ?tur= gibi kopya adresler oluşmaz. Sekmeler POST /liste formuyla değişir.
+ */
+function liste_tercihi(string $alan, string $varsayilan): string
+{
+    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    return (string) ($_SESSION['liste'][$yol][$alan] ?? $varsayilan);
+}
+
+/** Eski ?sirala= / ?tur= adresleri: tercihi oturuma yazıp temiz adrese kalıcı yönlendirir. */
+function liste_eski_adres(): void
+{
+    if (!isset($_GET['sirala']) && !isset($_GET['tur'])) {
+        return;
+    }
+    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    foreach (['sirala', 'tur'] as $a) {
+        if (isset($_GET[$a]) && is_string($_GET[$a])) {
+            $_SESSION['liste'][$yol][$a] = mb_substr($_GET[$a], 0, 20);
+        }
+    }
+    $kalan = $_GET;
+    unset($kalan['sirala'], $kalan['tur'], $kalan['sayfa']);
+    yonlendir($yol . ($kalan ? '?' . http_build_query($kalan) : ''), 301);
+}
+
+/** POST /liste: sekme seçimi (yol + sirala ve/veya tur) oturuma yazılır, aynı sayfaya dönülür. */
+function liste_tercih_kaydet(): void
+{
+    $yol = (string) parse_url(guvenli_donus(girdi('yol'), '/'), PHP_URL_PATH);
+    foreach (['sirala', 'tur'] as $a) {
+        if (isset($_POST[$a]) && is_string($_POST[$a])) {
+            $_SESSION['liste'][$yol][$a] = mb_substr($_POST[$a], 0, 20);
+        }
+    }
+    if (count($_SESSION['liste'] ?? []) > 50) {
+        array_shift($_SESSION['liste']);
+    }
+    yonlendir($yol);
+}
+
 /** Akış sekmeleri: etkinlik (son), populer, yanitsiz, cozulmus */
 function akis_sekmesi(): string
 {
-    $s = girdi('sirala', 'etkinlik');
+    $s = liste_tercihi('sirala', 'etkinlik');
     return in_array($s, ['etkinlik', 'yeni', 'populer', 'yanitsiz', 'cozulmus'], true) ? $s : 'etkinlik';
+}
+
+function liste_turu(): string
+{
+    $t = liste_tercihi('tur', '');
+    return in_array($t, ['tartisma', 'makale'], true) ? $t : '';
 }
 
 const ANASAYFA_SEKMELERI = ['etkinlik' => 'Son', 'populer' => 'Popüler', 'yanitsiz' => 'Yanıtsız', 'cozulmus' => 'Çözülen'];
@@ -70,10 +118,11 @@ function forumlar(): void
 
 function forum(string $slug): void
 {
+    liste_eski_adres();
     $k = kategori_slug($slug) ?? bulunamadi('Bu forum bulunamadı.');
     $sayfa = sayfa_no();
     $sekme = akis_sekmesi();
-    $tur = in_array(girdi('tur'), ['tartisma', 'makale'], true) ? girdi('tur') : '';
+    $tur = liste_turu();
     if ($k['ust_id'] === null) {
         // Bölüm sayfası: alt forumların tamamındaki gönderiler
         $altlar = hepsi('SELECT * FROM kategoriler WHERE ust_id = ? ORDER BY sira, id', [$k['id']]);
@@ -89,9 +138,10 @@ function forum(string $slug): void
 
 function konular(): void
 {
+    liste_eski_adres();
     $sayfa = sayfa_no();
     $sekme = akis_sekmesi();
-    $o = ['sirala' => $sekme, 'tur' => in_array(girdi('tur'), ['tartisma', 'makale'], true) ? girdi('tur') : '', 'limit' => LISTE_SAYFA, 'sayfa' => $sayfa];
+    $o = ['sirala' => $sekme, 'tur' => liste_turu(), 'limit' => LISTE_SAYFA, 'sayfa' => $sayfa];
     $basliklar = ['etkinlik' => 'Son etkinlik', 'yeni' => 'En yeni', 'populer' => 'Popüler', 'yanitsiz' => 'Yanıt bekleyenler', 'cozulmus' => 'Çözülenler'];
     sayfa('konular', ['baslik' => $basliklar[$sekme], 'konular' => gonderiler($o), 'toplam' => gonderi_sayisi($o), 'sayfa' => $sayfa, 'sekme' => $sekme,
         'trend' => gonderiler(['sirala' => 'populer', 'gun' => 7, 'limit' => 5]), 'etiketler' => populer_etiketler(14), 'kanonik' => tam_url('/konular')]);
@@ -125,6 +175,7 @@ function etiketler(): void
 function etiket(string $slug): void
 {
     etiket_acik() || bulunamadi();
+    liste_eski_adres();
     $e = tek('SELECT * FROM etiketler WHERE slug = ?', [$slug]) ?? bulunamadi('Bu etiket bulunamadı.');
     $sayfa = sayfa_no();
     $o = ['etiket' => $e['id'], 'sirala' => akis_sekmesi(), 'limit' => LISTE_SAYFA, 'sayfa' => $sayfa];

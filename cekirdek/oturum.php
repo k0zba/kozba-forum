@@ -128,7 +128,11 @@ function giris_gerekli(): array
     $u = aktif_kullanici();
     if (!$u) {
         flas('bilgi', 'Devam etmek için giriş yapın.');
-        yonlendir(url('/giris', ['donus' => $_SERVER['REQUEST_URI'] ?? '/']));
+        // Dönüş adresi URL'de değil oturumda tutulur (/giris?donus=… adresleri oluşmaz)
+        if (istek_yontemi() === 'GET') {
+            $_SESSION['giris_donus'] = guvenli_donus($_SERVER['REQUEST_URI'] ?? '/', '/');
+        }
+        yonlendir(url('/giris'));
     }
     return $u;
 }

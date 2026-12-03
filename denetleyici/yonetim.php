@@ -943,7 +943,7 @@ function yonetim_menu_dogrula(array $o, string $on, array &$hatalar, int $enUzun
         if ($o['adres'] === '') {
             $hatalar[$on . '.adres'] = 'Adresi yazın.';
         } elseif (mb_strlen($o['adres']) > 255 || !menu_adres_gecerli($o['adres'])) {
-            $hatalar[$on . '.adres'] = 'Site içi bir yol (ör. /kurallar) ya da https:// ile başlayan bir adres girin.';
+            $hatalar[$on . '.adres'] = menu_liste_parametresi($o['adres']) ? 'Sıralama / giriş parametresi (?sirala=, ?tur=, ?donus=) içeren adresler kullanılamaz.' : 'Site içi bir yol (ör. /kurallar) ya da https:// ile başlayan bir adres girin.';
         }
     }
 }

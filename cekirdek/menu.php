@@ -32,11 +32,10 @@ const VARSAYILAN_UST_MENU = [
 const VARSAYILAN_ALT_MENU = [
     ['baslik' => 'Topluluk', 'baglantilar' => [
         ['ad' => 'Tüm forumlar', 'adres' => '/forumlar'], ['ad' => 'Son konular', 'adres' => '/konular'],
-        ['ad' => 'Yanıt bekleyenler', 'adres' => '/konular?sirala=yanitsiz'], ['ad' => 'Üyeler', 'adres' => '/uyeler'],
+        ['ad' => 'Üyeler', 'adres' => '/uyeler'],
     ]],
     ['baslik' => 'Keşfet', 'baglantilar' => [
         ['ad' => 'Blog', 'adres' => '/blog'], ['ad' => 'Etiketler', 'adres' => '/etiketler'],
-        ['ad' => 'Çözülen sorular', 'adres' => '/konular?sirala=cozulmus'], ['ad' => 'Popüler', 'adres' => '/konular?sirala=populer'],
     ]],
     ['baslik' => 'Yardım', 'baglantilar' => [
         ['ad' => 'Topluluk kuralları', 'adres' => '/kurallar'], ['ad' => 'Geliştirici API\'si', 'adres' => '/api/v1'],
@@ -63,14 +62,14 @@ function menu_ogesi(array $o): array
 function ust_menu(): array
 {
     $m = ayar('menu.ust');
-    return array_map('menu_ogesi', is_array($m) && $m ? $m : VARSAYILAN_UST_MENU);
+    return array_values(array_filter(array_map('menu_ogesi', is_array($m) && $m ? $m : VARSAYILAN_UST_MENU), fn($o) => !menu_liste_parametresi($o['adres'])));
 }
 
 function alt_menu(): array
 {
     $m = ayar('menu.alt');
     $m = is_array($m) ? $m : VARSAYILAN_ALT_MENU;
-    return array_map(fn($s) => ['baslik' => (string) ($s['baslik'] ?? ''), 'baglantilar' => array_map('menu_ogesi', (array) ($s['baglantilar'] ?? []))], $m);
+    return array_map(fn($s) => ['baslik' => (string) ($s['baslik'] ?? ''), 'baglantilar' => array_values(array_filter(array_map('menu_ogesi', (array) ($s['baglantilar'] ?? [])), fn($o) => !menu_liste_parametresi($o['adres'])))], $m);
 }
 
 /** Menüler panelden değiştirilmiş mi (yoksa varsayılanlar geçerli) */
@@ -97,9 +96,18 @@ function menu_dis_adres(string $adres): bool
     return (bool) preg_match('#^https?://#i', $adres);
 }
 
+/** Site içi adreste liste / giriş parametresi var mı (?sirala=, ?tur=, ?donus=): bu kopya adresler menüde kullanılmaz */
+function menu_liste_parametresi(string $adres): bool
+{
+    return str_starts_with($adres, '/') && (bool) preg_match('/[?&](sirala|tur|donus)=/i', $adres);
+}
+
 /** Site içi yol (/…) ya da http(s) adresi */
 function menu_adres_gecerli(string $adres): bool
 {
+    if (menu_liste_parametresi($adres)) {
+        return false;
+    }
     if (preg_match('#^/(?!/)[^\s<>"]*$#', $adres)) {
         return true;
     }

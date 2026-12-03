@@ -48,6 +48,7 @@ $r->ekle('GET', '/uyeler', 'uye@liste');
 $r->ekle('GET', '/uye/{kadi:[A-Za-z0-9_]+}', 'uye@profil');
 
 // Hesap: giriş, kayıt, doğrulama, şifre işlemleri, profil, uygulama parolaları
+$r->ekle('POST', '/liste', 'akis@liste_tercih_kaydet');
 $r->ekle('GET|POST', '/giris', 'hesap@giris');
 $r->ekle('POST', '/cikis', 'hesap@cikis');
 $r->ekle('GET|POST', '/kayit', 'hesap@kayit');

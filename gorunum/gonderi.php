@@ -108,7 +108,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
         <div class="flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-muted">Göndererek <a href="/kurallar" class="font-semibold text-brand-600 hover:underline">topluluk kurallarını</a> kabul edersiniz.</p><button type="submit" class="btn btn-primary"><?= ikon('paper-plane-tilt') ?>Gönder</button></div>
       </form>
       <?php } else { ?>
-      <div class="mt-4 flex flex-col items-start gap-3 rounded-xl bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between"><p class="text-sm text-muted"><?= kayit_acik() ? 'Katılmak için giriş yapın ya da ücretsiz hesap oluşturun.' : 'Yanıt yazmak için giriş yapın.' ?></p><div class="flex gap-2"><a href="<?= h(url('/giris', ['donus' => gonderi_url($g) . '#yanit-yaz'])) ?>" class="btn <?= kayit_acik() ? 'btn-outline' : 'btn-primary' ?>">Giriş yap</a><?php if (kayit_acik()) { ?><a href="/kayit" class="btn btn-primary">Kayıt ol</a><?php } ?></div></div>
+      <div class="mt-4 flex flex-col items-start gap-3 rounded-xl bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between"><p class="text-sm text-muted"><?= kayit_acik() ? 'Katılmak için giriş yapın ya da ücretsiz hesap oluşturun.' : 'Yanıt yazmak için giriş yapın.' ?></p><div class="flex gap-2"><a href="<?= h(url('/giris')) ?>" class="btn <?= kayit_acik() ? 'btn-outline' : 'btn-primary' ?>">Giriş yap</a><?php if (kayit_acik()) { ?><a href="/kayit" class="btn btn-primary">Kayıt ol</a><?php } ?></div></div>
       <?php } ?>
     </section>
   </div>
