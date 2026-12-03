@@ -16,7 +16,7 @@ $gizliAlan = function (string $anahtar, string $formAd, string $etiket, string $
     $id = $kimlik($anahtar);
     return '<div><div class="mb-1.5 flex items-center justify-between gap-2"><label for="' . $id . '" class="text-sm font-semibold">' . h($etiket) . '</label>'
         . ($kayitli ? '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">' . ikon('lock-simple', 'text-xs') . 'Kayıtlı</span>' : '') . '</div>'
-        . '<input id="' . $id . '" name="' . $formAd . '" type="password" autocomplete="off" spellcheck="false" placeholder="' . h($kayitli ? '•••••••• (değiştirmek için yenisini yazın)' : $yerTutucu) . '" class="' . $alan . ' font-mono"' . $aria($anahtar) . '>'
+        . '<input id="' . $id . '" name="' . $formAd . '" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore spellcheck="false" placeholder="' . h($kayitli ? '•••••••• (değiştirmek için yenisini yazın)' : $yerTutucu) . '" class="' . $alan . ' font-mono"' . $aria($anahtar) . '>'
         . $hataAlan($anahtar)
         . '<p class="mt-1.5 text-xs text-muted">' . $yardim . ' Kaydedilen değer güvenlik için bir daha gösterilmez; boş bırakırsanız eskisi korunur.</p>'
         . ($kayitli ? '<label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-400"><input type="checkbox" name="' . $formAd . '_sil" value="1" class="h-4 w-4 rounded border-line">Kayıtlı değeri sil</label>' : '')
@@ -32,7 +32,9 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
     <ul class="flex gap-2"><?php foreach ($bolumler as [$bId, $bAd]) { ?><li><a href="#<?= $bId ?>" class="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-line bg-surface px-3.5 text-sm font-semibold text-muted transition-colors hover:border-brand-500 hover:text-brand-600"><?= h($bAd) ?></a></li><?php } ?></ul>
   </nav>
 
-  <?php if ($hatalar) { ?><p class="rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">Kaydedilmedi: işaretli <?= count($hatalar) ?> alanı düzeltin.</p><?php } ?>
+  <?php if ($hatalar) { ?><p class="rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">Kaydedilmedi: işaretli <?= count($hatalar) ?> alanı düzeltin:
+    <?= implode(', ', array_map(fn($a) => '<a href="#' . $kimlik($a) . '" class="font-bold underline">' . h(AYAR_ALANLARI[$a][1] ?? $a) . '</a>', array_keys($hatalar))) ?>.
+    <?php if (array_intersect(array_keys($hatalar), GIZLI_AYARLAR) || array_filter(GIZLI_AYARLAR, fn($g) => trim((string) ($_POST[AYAR_ALANLARI[$g][0]] ?? '')) !== '')) { ?><span class="block pt-1 text-xs">Güvenlik için yazdığınız gizli anahtarlar forma geri yazılmaz; kaydetmeden önce yeniden girin.</span><?php } ?></p><?php } ?>
 
   <form method="post" class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]" data-ayar-form novalidate>
     <?= csrf_alani() ?>
@@ -97,7 +99,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
           <div class="grid gap-4 md:grid-cols-2">
             <div>
               <label for="a-kayit-turnstile_site" class="mb-1.5 block text-sm font-semibold">Site anahtarı (site key)</label>
-              <input id="a-kayit-turnstile_site" name="turnstile_site" value="<?= h($veri['kayit.turnstile_site']) ?>" maxlength="120" autocomplete="off" spellcheck="false" placeholder="0x4AAAAAAA…" class="<?= $alan ?> font-mono"<?= $aria('kayit.turnstile_site') ?>>
+              <input id="a-kayit-turnstile_site" name="turnstile_site" value="<?= h($veri['kayit.turnstile_site']) ?>" maxlength="120" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore spellcheck="false" placeholder="0x4AAAAAAA…" class="<?= $alan ?> font-mono"<?= $aria('kayit.turnstile_site') ?>>
               <?= $hataAlan('kayit.turnstile_site') ?>
               <p class="mt-1.5 text-xs text-muted">Herkese açık anahtar; sayfada görünür.</p>
             </div>
@@ -186,7 +188,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
           <?= $gizliAlan('telegram.token', 'telegram_token', 'Bot jetonu (token)', '123456789:AA…', 'Telegram\'da <b>@BotFather</b> ile bot oluşturunca verilen jeton.') ?>
           <div>
             <label for="a-telegram-sohbet" class="mb-1.5 block text-sm font-semibold">Sohbet kimliği (chat id)</label>
-            <input id="a-telegram-sohbet" name="telegram_sohbet" value="<?= h($veri['telegram.sohbet']) ?>" maxlength="60" autocomplete="off" spellcheck="false" placeholder="-1001234567890 ya da @kanaladi" class="<?= $alan ?> font-mono"<?= $aria('telegram.sohbet') ?>>
+            <input id="a-telegram-sohbet" name="telegram_sohbet" value="<?= h($veri['telegram.sohbet']) ?>" maxlength="60" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore spellcheck="false" placeholder="-1001234567890 ya da @kanaladi" class="<?= $alan ?> font-mono"<?= $aria('telegram.sohbet') ?>>
             <?= $hataAlan('telegram.sohbet') ?>
             <p class="mt-1.5 text-xs text-muted">Botu gruba / kanala ekleyin (kanalda yönetici yapın). Kişisel sohbet için bota bir mesaj yazıp <code>getUpdates</code> çıktısındaki <code>chat.id</code> değerini kullanın.</p>
           </div>

@@ -748,6 +748,12 @@ const AYAR_ALANLARI = [
 /** Panelde geri gösterilmeyen gizli ayarlar: boş bırakılırsa eski değer korunur, "sil" kutusu temizler */
 const GIZLI_AYARLAR = ['kayit.turnstile_gizli', 'telegram.token'];
 
+/** Yapıştırılan anahtar / kimliklerden boşlukları ve görünmez karakterleri (NBSP, sıfır genişlikli boşluk, BOM) atar */
+function anahtar_temizle(string $s): string
+{
+    return (string) preg_replace('/[\s\x{00A0}\x{200B}-\x{200D}\x{2060}\x{FEFF}]+/u', '', $s);
+}
+
 function yonetim_ayarlar(): void
 {
     $u = yonetim_erisim('ayar_yonet');
@@ -780,18 +786,18 @@ function yonetim_ayarlar(): void
             'etiket.acik' => !empty($_POST['etiket_acik']), 'api.acik' => !empty($_POST['api_acik']),
             'etiket.robots' => array_key_exists(girdi('etiket_robots'), ETIKET_ROBOTS_SECENEKLERI) ? girdi('etiket_robots') : $mevcut['etiket.robots'],
             'kayit.eposta_onay' => !empty($_POST['kayit_eposta_onay']), 'kayit.turnstile' => !empty($_POST['kayit_turnstile']),
-            'kayit.turnstile_site' => trim(girdi('turnstile_site')), 'kayit.turnstile_gizli' => $mevcut['kayit.turnstile_gizli'],
+            'kayit.turnstile_site' => anahtar_temizle(girdi('turnstile_site')), 'kayit.turnstile_gizli' => $mevcut['kayit.turnstile_gizli'],
             'kayit.soru' => !empty($_POST['kayit_soru']), 'kayit.sorular' => $cokSatir('kayit_sorular'),
             'telegram.acik' => !empty($_POST['telegram_acik']), 'telegram.token' => $mevcut['telegram.token'],
-            'telegram.sohbet' => trim(girdi('telegram_sohbet')), 'telegram.gonderi' => !empty($_POST['telegram_gonderi']),
+            'telegram.sohbet' => anahtar_temizle(girdi('telegram_sohbet')), 'telegram.gonderi' => !empty($_POST['telegram_gonderi']),
             'telegram.uye' => !empty($_POST['telegram_uye']), 'telegram.bot_icerik' => !empty($_POST['telegram_bot_icerik']),
         ];
         foreach (GIZLI_AYARLAR as $g) {
             $alanAdi = AYAR_ALANLARI[$g][0];
             if (!empty($_POST[$alanAdi . '_sil'])) {
                 $veri[$g] = '';
-            } elseif (trim((string) ($_POST[$alanAdi] ?? '')) !== '') {
-                $veri[$g] = trim((string) $_POST[$alanAdi]);
+            } elseif (anahtar_temizle((string) ($_POST[$alanAdi] ?? '')) !== '') {
+                $veri[$g] = anahtar_temizle((string) $_POST[$alanAdi]);
             }
         }
         $uzunluk = ['site.ad' => 60, 'site.aciklama' => 200, 'duyuru.metin' => 240, 'duyuru.adres' => 255, 'bakim.mesaj' => 500, 'kurallar.metin' => 12000, 'eposta.gonderen_ad' => 60,
