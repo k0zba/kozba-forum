@@ -112,10 +112,28 @@ function url(string $yol = '/', array $sorgu = []): string
     return $yol . ($sorgu ? '?' . http_build_query($sorgu) : '');
 }
 
+/**
+ * Site içi sayfa yolunun kanonik biçimi: sonda / olur (/konular -> /konular/, /konu/x-1?sayfa=2 -> /konu/x-1/?sayfa=2).
+ * Dosyalar (son parçada nokta: /sitemap.xml), API, AJAX parçaları, varlıklar ve yüklemeler dokunulmadan kalır.
+ */
+function egik_yol(string $adres): string
+{
+    if (!str_starts_with($adres, '/') || str_starts_with($adres, '//')) {
+        return $adres;
+    }
+    $kes = strcspn($adres, '?#');
+    $yol = substr($adres, 0, $kes);
+    $kalan = substr($adres, $kes);
+    if ($yol === '' || str_ends_with($yol, '/') || preg_match('#^/(api|parca|assets|yuklemeler|kurulum)(/|$)#', $yol) || str_contains(basename($yol), '.')) {
+        return $adres;
+    }
+    return $yol . '/' . $kalan;
+}
+
 /** Tam adres (e-posta, kanonik, API yanıtları için) */
 function tam_url(string $yol = '/'): string
 {
-    return rtrim((string) ayar('site.url'), '/') . '/' . ltrim($yol, '/');
+    return rtrim((string) ayar('site.url'), '/') . egik_yol('/' . ltrim($yol, '/'));
 }
 
 /** Statik dosya: önbellek kırıcı olarak dosya değişim zamanı eklenir. */
@@ -157,7 +175,11 @@ function sayfa_no(): int
 
 function yonlendir(string $adres, int $kod = 303): never
 {
-    header('Location: ' . $adres, true, $kod);
+    $site = rtrim((string) ayar('site.url'), '/');
+    if ($site !== '' && str_starts_with($adres, $site . '/')) {
+        $adres = $site . egik_yol(substr($adres, strlen($site)));
+    }
+    header('Location: ' . egik_yol($adres), true, $kod);
     exit;
 }
 
@@ -181,7 +203,7 @@ const LISTE_ALANLARI = ['sirala', 'tur', 'q', 'rol', 'sekme'];
  */
 function liste_tercihi(string $alan, string $varsayilan): string
 {
-    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $yol = istek_yolu();
     return (string) ($_SESSION['liste'][$yol][$alan] ?? $varsayilan);
 }
 
@@ -191,7 +213,7 @@ function liste_eski_adres(array $alanlar = ['sirala', 'tur']): void
     if (!array_intersect($alanlar, array_keys($_GET))) {
         return;
     }
-    $yol = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $yol = istek_yolu();
     foreach ($alanlar as $a) {
         if (isset($_GET[$a]) && is_string($_GET[$a])) {
             $_SESSION['liste'][$yol][$a] = mb_substr(trim($_GET[$a]), 0, $a === 'q' ? 40 : 20);

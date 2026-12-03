@@ -38,7 +38,7 @@ const VARSAYILAN_ALT_MENU = [
         ['ad' => 'Blog', 'adres' => '/blog'], ['ad' => 'Etiketler', 'adres' => '/etiketler'],
     ]],
     ['baslik' => 'Yardım', 'baglantilar' => [
-        ['ad' => 'Topluluk kuralları', 'adres' => '/kurallar'], ['ad' => 'Geliştirici API\'si', 'adres' => '/api/v1'],
+        ['ad' => 'Topluluk kuralları', 'adres' => '/kurallar'], ['ad' => 'Geliştirici API\'si', 'adres' => '/api/v1/'],
         ['ad' => 'Hesap ayarları', 'adres' => '/hesap', 'gorunurluk' => 'uye'], ['ad' => 'Şifremi unuttum', 'adres' => '/sifremi-unuttum', 'gorunurluk' => 'misafir'],
     ]],
 ];

@@ -7,7 +7,7 @@ const LISTE_SAYFA = 20;
 /** POST /liste: sekme seçimi (yol + sirala ve/veya tur) oturuma yazılır, aynı sayfaya dönülür. */
 function liste_tercih_kaydet(): void
 {
-    $yol = (string) parse_url(guvenli_donus(girdi('yol'), '/'), PHP_URL_PATH);
+    $yol = '/' . trim(rawurldecode((string) parse_url(guvenli_donus(girdi('yol'), '/'), PHP_URL_PATH)), '/');
     foreach (LISTE_ALANLARI as $a) {
         if (isset($_POST[$a]) && is_string($_POST[$a])) {
             $_SESSION['liste'][$yol][$a] = mb_substr(trim($_POST[$a]), 0, $a === 'q' ? 40 : 20);

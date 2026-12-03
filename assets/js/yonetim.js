@@ -339,7 +339,7 @@
         var no = ++istekNo;
         panel.setAttribute('aria-busy', 'true');
         panel.style.opacity = '.5';
-        fetch(panel.getAttribute('data-saglayici-panel') + encodeURIComponent(r.value), { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+        fetch(panel.getAttribute('data-saglayici-panel') + encodeURIComponent(r.value) + '/', { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
           .then(function (y) { if (!y.ok) { throw new Error(y.status); } return y.text(); })
           .then(function (html) { if (no === istekNo) { panel.innerHTML = html; } })
           .catch(function () { if (no === istekNo) { panel.innerHTML = '<p class="rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">Sağlayıcı alanları yüklenemedi. Sayfayı yenileyin.</p>'; } })

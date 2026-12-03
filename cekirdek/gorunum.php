@@ -19,7 +19,13 @@ function gorunum_yakala(string $__gorunum, array $__veri = []): string
         ob_end_clean();
         throw $e;
     }
-    return (string) ob_get_clean();
+    return egik_baglantilar((string) ob_get_clean());
+}
+
+/** HTML'deki site içi href / action yollarını sondaki / ile biten kanonik biçime getirir (bkz. egik_yol). */
+function egik_baglantilar(string $html): string
+{
+    return (string) preg_replace_callback('/\b(href|action)="(\/(?!\/)[^"]*)"/', fn($m) => $m[1] . '="' . egik_yol($m[2]) . '"', $html);
 }
 
 /** Parça bas: parca('konu-satiri', ['g' => $g]) */

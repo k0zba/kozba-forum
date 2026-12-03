@@ -126,4 +126,14 @@ if (bakim_acik()) {
     bakim_denetle();
 }
 
+// Kanonik adres sonda / ile biter: /konular -> /konular/ (dosyalar, API ve AJAX parçaları hariç; bkz. egik_yol)
+if (in_array(istek_yontemi(), ['GET', 'HEAD'], true)) {
+    $hamYol = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+    // Eski parametreli adresler (?sirala=, ?kategori=, ?donus= …) denetleyicide tek adımda temiz adrese yönlenir
+    $eskiParametre = array_intersect(array_keys($_GET), [...LISTE_ALANLARI, 'kategori', 'donus']);
+    if (egik_yol($hamYol) !== $hamYol && !$eskiParametre) {
+        $sorgu = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_QUERY);
+        yonlendir(egik_yol($hamYol) . ($sorgu !== '' ? '?' . $sorgu : ''), 301);
+    }
+}
 $r->calistir(istek_yontemi(), istek_yolu());
