@@ -96,6 +96,7 @@ $r->ekle('POST', '/yonetim/bot/isle', 'bot@bot_isle');
 $r->ekle('GET|POST', '/yonetim/bot/kullanicilar', 'bot@bot_kullanicilar');
 $r->ekle('GET|POST', '/yonetim/bot/promptlar', 'bot@bot_promptlar');
 $r->ekle('GET|POST', '/yonetim/bot/ayarlar', 'bot@bot_ayarlar');
+$r->ekle('GET', '/yonetim/bot/ayarlar/saglayici/{s:[a-z]+}', 'bot@bot_ayarlar_saglayici');
 
 // REST API (uygulama parolası ile HTTP Basic)
 $r->ekle('GET', '/api/v1', 'api@api_kok');

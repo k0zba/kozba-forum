@@ -311,4 +311,40 @@
     };
     adim();
   });
+  // Konu şablonu: değişken düğmesi, imlecin bulunduğu (ya da en son odaklanan) isteme eklenir
+  var sablon = d.querySelector('[data-sablon-formu]');
+  if (sablon) {
+    var sonAlan = sablon.querySelector('textarea');
+    sablon.addEventListener('focusin', function (e) { if (e.target.tagName === 'TEXTAREA') { sonAlan = e.target; } });
+    sablon.querySelectorAll('[data-degisken]').forEach(function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); }); // odak istemde kalsın
+      b.addEventListener('click', function () {
+        if (!sonAlan) { return; }
+        var deger = b.getAttribute('data-degisken');
+        var bas = sonAlan.selectionStart, son = sonAlan.selectionEnd;
+        sonAlan.focus();
+        sonAlan.setRangeText(deger, bas, son, 'end');
+        sonAlan.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+  }
+
+  // AI Bot ayarları: sağlayıcı seçilince yalnız onun alanları AJAX ile yüklenir (diğer sağlayıcıların anahtar kutusu sayfada olmaz)
+  var panel = d.querySelector('[data-saglayici-panel]');
+  if (panel && window.fetch) {
+    var istekNo = 0;
+    d.querySelectorAll('input[name="saglayici"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) { return; }
+        var no = ++istekNo;
+        panel.setAttribute('aria-busy', 'true');
+        panel.style.opacity = '.5';
+        fetch(panel.getAttribute('data-saglayici-panel') + encodeURIComponent(r.value), { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+          .then(function (y) { if (!y.ok) { throw new Error(y.status); } return y.text(); })
+          .then(function (html) { if (no === istekNo) { panel.innerHTML = html; } })
+          .catch(function () { if (no === istekNo) { panel.innerHTML = '<p class="rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">Sağlayıcı alanları yüklenemedi. Sayfayı yenileyin.</p>'; } })
+          .then(function () { if (no === istekNo) { panel.removeAttribute('aria-busy'); panel.style.opacity = ''; } });
+      });
+    });
+  }
 })();

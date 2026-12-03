@@ -50,6 +50,50 @@ function http_istek(string $adres, ?array $govde = null, array $basliklar = [], 
     return [$kod, is_array($json) ? $json : null, $yanit, $hata];
 }
 
+/**
+ * Birden çok JSON POST isteğini aynı anda gönderir (curl_multi; yoksa sırayla). $istekler: [[adres, govde, basliklar], …].
+ * Dönüş, aynı sırayla http_istek biçiminde sonuçlar.
+ */
+function http_istek_coklu(array $istekler, int $zamanAsimi = 120): array
+{
+    if (!function_exists('curl_multi_init') || count($istekler) < 2) {
+        return array_map(fn($i) => http_istek($i[0], $i[1], $i[2] ?? [], $zamanAsimi), $istekler);
+    }
+    $coklu = curl_multi_init();
+    $tutamaclar = [];
+    foreach ($istekler as $n => [$adres, $govde, $basliklar]) {
+        $basliklar = array_merge($basliklar ?? [], ['Accept: application/json', 'Content-Type: application/json', 'User-Agent: KozbaForum/' . SURUM]);
+        $c = curl_init($adres);
+        curl_setopt_array($c, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $basliklar, CURLOPT_TIMEOUT => $zamanAsimi, CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($govde, JSON_UNESCAPED_UNICODE),
+        ]);
+        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')) {
+            curl_setopt($c, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+        }
+        curl_multi_add_handle($coklu, $c);
+        $tutamaclar[$n] = $c;
+    }
+    do {
+        $durum = curl_multi_exec($coklu, $calisan);
+        if ($calisan) {
+            curl_multi_select($coklu, 1.0);
+        }
+    } while ($calisan && $durum === CURLM_OK);
+    $sonuclar = [];
+    foreach ($tutamaclar as $n => $c) {
+        $yanit = (string) curl_multi_getcontent($c);
+        $kod = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        $hata = $kod === 0 ? (curl_error($c) ?: 'bağlantı kurulamadı') : '';
+        $json = json_decode($yanit, true);
+        $sonuclar[$n] = [$kod, is_array($json) ? $json : null, $yanit, $hata];
+        curl_multi_remove_handle($coklu, $c);
+    }
+    curl_multi_close($coklu);
+    return $sonuclar;
+}
+
 /* ---------- Arka plan işleri ---------- */
 
 /**

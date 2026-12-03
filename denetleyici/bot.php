@@ -205,24 +205,45 @@ function bot_promptlar(): void
     $u = yonetim_erisim('bot_yonet');
     bot_tablolari_hazirla();
     $hatalar = [];
+    $adres = url('/yonetim/bot/promptlar');
+    $cokSatir = fn(string $a) => trim(str_replace(["\r\n", "\r"], "\n", (string) ($_POST[$a] ?? '')));
+    $temizAd = fn(string $a, int $n) => trim(mb_substr((string) preg_replace('/\s+/u', ' ', girdi($a)), 0, $n));
+    $sablonlar = bot_konu_sablonlari();
+    $varsayilan = bot_varsayilan_konu_sablonu();
+    $sablonBul = function (int $id) use ($sablonlar): ?array {
+        foreach ($sablonlar as $s) {
+            if ($s['id'] === $id) {
+                return $s;
+            }
+        }
+        return null;
+    };
+
+    // Düzenlenen konu şablonu: ?sablon=ID | yeni; verilmezse varsayılan (ya da ilk) şablon
+    $sablonParam = (string) girdi('sablon');
+    $sablon = $sablonParam === 'yeni' ? null : ($sablonBul((int) $sablonParam) ?? $sablonBul($varsayilan) ?? ($sablonlar[0] ?? null));
+    $sablonVeri = $sablon ?? ['id' => 0, 'ad' => '', 'aciklama' => '', 'kategori_id' => null, 'giris' => '', 'gelisme' => '', 'sonuc' => '', 'ekbilgi' => ''];
+    if ($sablonParam === 'yeni' && ($kaynak = $sablonBul($varsayilan) ?? ($sablonlar[0] ?? null))) {
+        $sablonVeri = ['ad' => '', 'aciklama' => '', 'id' => 0, 'kategori_id' => null] + $kaynak; // yeni şablon varsayılanın istemleriyle başlar
+    }
+
     $duzenle = (int) girdi('duzenle');
-    $ek = $duzenle ? tek('SELECT * FROM bot_promptlar WHERE id = ?', [$duzenle]) : null;
-    $ekVeri = $ek ?? ['ad' => '', 'tur' => 'yanit', 'kategori_id' => null, 'icerik' => ''];
+    $ek = $duzenle ? tek("SELECT * FROM bot_promptlar WHERE id = ? AND tur = 'yanit'", [$duzenle]) : null;
+    $ekVeri = $ek ?? ['ad' => '', 'kategori_id' => null, 'icerik' => ''];
+
     if (istek_yontemi() === 'POST') {
         $islem = girdi('islem');
-        $cokSatir = fn(string $a) => trim(str_replace(["\r\n", "\r"], "\n", (string) ($_POST[$a] ?? '')));
         if ($islem === 'ana') {
             $yanit = $cokSatir('prompt_yanit');
-            $konu = $cokSatir('prompt_konu');
-            if (mb_strlen($yanit) > 8000 || mb_strlen($konu) > 8000) {
-                flas('hata', 'Promptlar en fazla 8.000 karakter olabilir.');
+            if (mb_strlen($yanit) > 8000) {
+                flas('hata', 'Prompt en fazla 8.000 karakter olabilir.');
             } else {
                 // Varsayılanla aynıysa boş saklanır: sonraki sürümlerde varsayılan iyileşirse otomatik gelir
-                ayarlari_kaydet(['bot.prompt_yanit' => $yanit === BOT_VARSAYILAN_YANIT_PROMPT ? '' : $yanit, 'bot.prompt_konu' => $konu === BOT_VARSAYILAN_KONU_PROMPT ? '' : $konu]);
-                yonetim_kaydet($u, 'bot_prompt', 'sistem', null, 'Ana promptlar');
-                flas('basari', 'Ana promptlar kaydedildi.' . ($yanit === '' || $konu === '' ? ' Boş bırakılan alan varsayılan şablonu kullanır.' : ''));
+                ayarlari_kaydet(['bot.prompt_yanit' => $yanit === BOT_VARSAYILAN_YANIT_PROMPT ? '' : $yanit]);
+                yonetim_kaydet($u, 'bot_prompt', 'sistem', null, 'Ana yorum promptu');
+                flas('basari', 'Ana yorum promptu kaydedildi.' . ($yanit === '' ? ' Boş bırakıldığı için varsayılan şablon kullanılacak.' : ''));
             }
-            yonlendir(url('/yonetim/bot/promptlar') . '#ana');
+            yonlendir($adres . '#ana');
         } elseif ($islem === 'secenekler') {
             $kayit = [];
             foreach (BOT_SECENEKLER as $a => $_) {
@@ -232,20 +253,82 @@ function bot_promptlar(): void
             ayarlari_kaydet($kayit);
             yonetim_kaydet($u, 'bot_prompt', 'sistem', null, 'Konu seçenekleri');
             flas('basari', 'Konu seçenekleri kaydedildi.');
-            yonlendir(url('/yonetim/bot/promptlar') . '#secenekler');
+            yonlendir($adres . '#secenekler');
+        } elseif ($islem === 'sablon_kaydet') {
+            $hedef = $sablonBul((int) girdi('id'));
+            $sablonVeri = ['id' => $hedef['id'] ?? 0, 'ad' => $temizAd('ad', 80), 'aciklama' => $temizAd('aciklama', 200), 'kategori_id' => (int) girdi('kategori_id') ?: null,
+                'giris' => $cokSatir('giris'), 'gelisme' => $cokSatir('gelisme'), 'sonuc' => $cokSatir('sonuc'), 'ekbilgi' => $cokSatir('ekbilgi')];
+            $sablon = $hedef;
+            if (mb_strlen($sablonVeri['ad']) < 2) {
+                $hatalar['ad'] = 'Şablona hatırlatıcı bir ad verin.';
+            }
+            foreach (['giris' => 'Giriş', 'gelisme' => 'Gelişme', 'sonuc' => 'Sonuç', 'ekbilgi' => 'Ek bilgi'] as $a => $ad) {
+                if (mb_strlen($sablonVeri[$a]) > 8000) {
+                    $hatalar[$a] = $ad . ' en fazla 8.000 karakter olabilir.';
+                }
+            }
+            if (mb_strlen($sablonVeri['giris'] . $sablonVeri['gelisme'] . $sablonVeri['sonuc']) < 20) {
+                $hatalar['giris'] = 'En az bir istemi doldurun (boş istemler atlanır, hepsi boş olamaz).';
+            }
+            if ($sablonVeri['kategori_id'] && !deger('SELECT 1 FROM kategoriler WHERE id = ?', [$sablonVeri['kategori_id']])) {
+                $hatalar['kategori_id'] = 'Geçerli bir kategori seçin.';
+            }
+            if (!$hatalar) {
+                $kayit = ['ad' => $sablonVeri['ad'], 'tur' => 'konu', 'kategori_id' => $sablonVeri['kategori_id'],
+                    'icerik' => json_encode(array_intersect_key($sablonVeri, array_flip(['aciklama', 'giris', 'gelisme', 'sonuc', 'ekbilgi'])), JSON_UNESCAPED_UNICODE)];
+                if ($hedef) {
+                    guncelle('bot_promptlar', $hedef['id'], $kayit);
+                    $id = $hedef['id'];
+                } else {
+                    $id = (int) ekle('bot_promptlar', $kayit);
+                }
+                if (girdi('varsayilan') === '1' || !$varsayilan || !$sablonBul($varsayilan)) {
+                    ayarlari_kaydet(['bot.konu_sablon' => $id]);
+                }
+                yonetim_kaydet($u, 'bot_prompt', 'sistem', null, 'Konu şablonu "' . $sablonVeri['ad'] . '" ' . ($hedef ? 'güncellendi' : 'eklendi'));
+                flas('basari', '"' . $sablonVeri['ad'] . '" şablonu kaydedildi.');
+                yonlendir($adres . '?sablon=' . $id . '#sablonlar');
+            }
+        } elseif (in_array($islem, ['sablon_kopyala', 'sablon_sil', 'sablon_varsayilan'], true)) {
+            $hedef = $sablonBul((int) girdi('id'));
+            if (!$hedef) {
+                flas('hata', 'Şablon bulunamadı.');
+                yonlendir($adres . '#sablonlar');
+            }
+            if ($islem === 'sablon_kopyala') {
+                $id = (int) ekle('bot_promptlar', ['ad' => mb_substr($hedef['ad'] . ' (kopya)', 0, 80), 'tur' => 'konu', 'kategori_id' => null,
+                    'icerik' => json_encode(array_intersect_key($hedef, array_flip(['aciklama', 'giris', 'gelisme', 'sonuc', 'ekbilgi'])), JSON_UNESCAPED_UNICODE)]);
+                yonetim_kaydet($u, 'bot_prompt', 'sistem', null, 'Konu şablonu "' . $hedef['ad'] . '" kopyalandı');
+                flas('basari', '"' . $hedef['ad'] . '" kopyalandı; kopyayı düzenleyebilirsiniz.');
+                yonlendir($adres . '?sablon=' . $id . '#sablon-duzenle');
+            }
+            if ($islem === 'sablon_varsayilan') {
+                ayarlari_kaydet(['bot.konu_sablon' => $hedef['id']]);
+                yonetim_kaydet($u, 'bot_prompt', 'sistem', null, 'Varsayılan konu şablonu: "' . $hedef['ad'] . '"');
+                flas('basari', '"' . $hedef['ad'] . '" artık varsayılan konu şablonu.');
+                yonlendir($adres . '?sablon=' . $hedef['id'] . '#sablonlar');
+            }
+            sorgu('DELETE FROM bot_promptlar WHERE id = ?', [$hedef['id']]);
+            sorgu("UPDATE bot_gorevler SET prompt_id = NULL WHERE prompt_id = ? AND durum = 'bekliyor'", [$hedef['id']]);
+            if ($hedef['id'] === $varsayilan) {
+                $kalan = (int) deger("SELECT id FROM bot_promptlar WHERE tur = 'konu' ORDER BY id LIMIT 1");
+                ayarlari_kaydet(['bot.konu_sablon' => $kalan]);
+            }
+            yonetim_kaydet($u, 'bot_prompt', 'sistem', null, 'Konu şablonu "' . $hedef['ad'] . '" silindi');
+            flas('basari', '"' . $hedef['ad'] . '" şablonu silindi.');
+            yonlendir($adres . '#sablonlar');
         } elseif ($islem === 'ek_kaydet') {
-            $ekVeri = ['ad' => trim(mb_substr((string) preg_replace('/\s+/u', ' ', girdi('ad')), 0, 80)), 'tur' => girdi('tur') === 'konu' ? 'konu' : 'yanit',
-                'kategori_id' => (int) girdi('kategori_id') ?: null, 'icerik' => $cokSatir('icerik')];
+            $ekVeri = ['ad' => $temizAd('ad', 80), 'tur' => 'yanit', 'kategori_id' => (int) girdi('kategori_id') ?: null, 'icerik' => $cokSatir('icerik')];
             if (mb_strlen($ekVeri['ad']) < 2) {
-                $hatalar['ad'] = 'Hatırlatıcı bir ad yazın.';
+                $hatalar['ek_ad'] = 'Hatırlatıcı bir ad yazın.';
             }
             if (mb_strlen($ekVeri['icerik']) < 20) {
-                $hatalar['icerik'] = 'Prompt en az 20 karakter olmalı.';
+                $hatalar['ek_icerik'] = 'Prompt en az 20 karakter olmalı.';
             } elseif (mb_strlen($ekVeri['icerik']) > 8000) {
-                $hatalar['icerik'] = 'Prompt en fazla 8.000 karakter olabilir.';
+                $hatalar['ek_icerik'] = 'Prompt en fazla 8.000 karakter olabilir.';
             }
             if ($ekVeri['kategori_id'] && !deger('SELECT 1 FROM kategoriler WHERE id = ?', [$ekVeri['kategori_id']])) {
-                $hatalar['kategori_id'] = 'Geçerli bir kategori seçin.';
+                $hatalar['ek_icerik'] = 'Geçerli bir kategori seçin.';
             }
             if (!$hatalar) {
                 if ($ek) {
@@ -255,16 +338,16 @@ function bot_promptlar(): void
                 }
                 yonetim_kaydet($u, 'bot_prompt', 'sistem', null, '"' . $ekVeri['ad'] . '" ' . ($ek ? 'güncellendi' : 'eklendi'));
                 flas('basari', '"' . $ekVeri['ad'] . '" promptu kaydedildi.');
-                yonlendir(url('/yonetim/bot/promptlar') . '#ek');
+                yonlendir($adres . '#ek');
             }
         } elseif ($islem === 'ek_sil') {
-            $p = tek('SELECT * FROM bot_promptlar WHERE id = ?', [(int) girdi('id')]);
+            $p = tek("SELECT * FROM bot_promptlar WHERE id = ? AND tur = 'yanit'", [(int) girdi('id')]);
             if ($p) {
                 sorgu('DELETE FROM bot_promptlar WHERE id = ?', [$p['id']]);
                 yonetim_kaydet($u, 'bot_prompt', 'sistem', null, '"' . $p['ad'] . '" silindi');
                 flas('basari', '"' . $p['ad'] . '" promptu silindi.');
             }
-            yonlendir(url('/yonetim/bot/promptlar') . '#ek');
+            yonlendir($adres . '#ek');
         }
     }
     $secenekler = [];
@@ -272,12 +355,32 @@ function bot_promptlar(): void
         $secenekler[$a] = implode("\n", bot_secenek_listesi($a));
     }
     bot_sayfa('promptlar', ['baslik' => 'AI Bot · Promptlar', 'u' => $u, 'hatalar' => $hatalar, 'ek' => $ek, 'ek_veri' => $ekVeri,
-        'prompt_yanit' => bot_yanit_promptu(), 'prompt_konu' => bot_konu_promptu(), 'secenekler' => $secenekler,
-        'ek_promptlar' => hepsi('SELECT p.*, k.ad AS kategori_ad FROM bot_promptlar p LEFT JOIN kategoriler k ON k.id = p.kategori_id ORDER BY p.tur, p.ad'),
+        'prompt_yanit' => bot_yanit_promptu(), 'secenekler' => $secenekler, 'sablonlar' => $sablonlar, 'sablon' => $sablon, 'sablon_veri' => $sablonVeri,
+        'varsayilan_sablon' => bot_varsayilan_konu_sablonu(),
+        'ek_promptlar' => hepsi("SELECT p.*, k.ad AS kategori_ad FROM bot_promptlar p LEFT JOIN kategoriler k ON k.id = p.kategori_id WHERE p.tur = 'yanit' ORDER BY p.ad"),
         'agac' => kategori_agaci()]);
 }
 
 /* ---------- Sağlayıcı ayarları ---------- */
+
+function bot_saglayici_yapisi(string $s): array
+{
+    return bot_yapilandirma($s) + ['model_ham' => (string) ayar('bot.model.' . $s, ''), 'adres_ham' => (string) ayar('bot.adres.' . $s, '')];
+}
+
+/** Seçilen sağlayıcının alanları (AJAX parçası): /yonetim/bot/ayarlar/saglayici/{s} */
+function bot_ayarlar_saglayici(string $s): void
+{
+    yonetim_erisim('bot_yonet');
+    if (!isset(BOT_SAGLAYICILAR[$s])) {
+        bulunamadi();
+    }
+    header('Content-Type: text/html; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: private, no-store');
+    echo gorunum_yakala('yonetim/bot-saglayici', ['s' => $s, 'y' => bot_saglayici_yapisi($s), 'hatalar' => []]);
+    exit;
+}
 
 function bot_ayarlar(): void
 {
@@ -302,7 +405,11 @@ function bot_ayarlar(): void
         $kayit = [];
         $saglayici = isset(BOT_SAGLAYICILAR[girdi('saglayici')]) ? girdi('saglayici') : bot_saglayici();
         $kayit['bot.saglayici'] = $saglayici;
-        foreach (BOT_SAGLAYICILAR as $s => [$ad, $varsayilanAdres]) {
+        // Yalnızca seçili sağlayıcının alanları işlenir; diğerlerinin model / adres / anahtarı olduğu gibi kalır
+        foreach ([$saglayici => BOT_SAGLAYICILAR[$saglayici]] as $s => [$ad, $varsayilanAdres]) {
+            if (!array_key_exists('model_' . $s, $_POST)) {
+                break; // alanları sayfada yoktu (ör. JS kapalıyken sağlayıcı değişti): yalnızca etkin sağlayıcı değişir
+            }
             $model = trim(girdi('model_' . $s));
             if ($model !== '' && !preg_match('/^[A-Za-z0-9._:\/-]{2,80}$/', $model)) {
                 $hatalar['model_' . $s] = 'Model adı yalnızca harf, rakam ve . _ : / - içerebilir.';
@@ -333,8 +440,9 @@ function bot_ayarlar(): void
     }
     $yapilar = [];
     foreach (BOT_SAGLAYICILAR as $s => $_) {
-        $yapilar[$s] = bot_yapilandirma($s) + ['model_ham' => (string) ayar('bot.model.' . $s, ''), 'adres_ham' => (string) ayar('bot.adres.' . $s, '')];
+        $yapilar[$s] = bot_saglayici_yapisi($s);
     }
-    bot_sayfa('ayarlar', ['baslik' => 'AI Bot · Ayarlar', 'u' => $u, 'hatalar' => $hatalar, 'saglayici' => bot_saglayici(), 'yapilar' => $yapilar,
+    $secili = $hatalar && isset(BOT_SAGLAYICILAR[girdi('saglayici')]) ? girdi('saglayici') : bot_saglayici();
+    bot_sayfa('ayarlar', ['baslik' => 'AI Bot · Ayarlar', 'u' => $u, 'hatalar' => $hatalar, 'saglayici' => $secili, 'yapilar' => $yapilar,
         'sicaklik' => (float) ayar('bot.sicaklik', 0.9), 'token' => (int) ayar('bot.token', 1500), 'cron_son' => (string) ayar('bot.cron_son', '')]);
 }

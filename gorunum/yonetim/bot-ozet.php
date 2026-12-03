@@ -11,17 +11,17 @@ $hazir = $yapi['anahtar'] !== '';
 $secAlan = 'h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm';
 $yanitPromptlari = array_filter($promptlar, fn($p) => $p['tur'] === 'yanit');
 $konuPromptlari = array_filter($promptlar, fn($p) => $p['tur'] === 'konu');
-$promptSec = function (array $liste) {
+$promptSec = function (array $liste, string $bos = 'Ana prompt') {
     if (!$liste) {
         return '';
     }
-    $s = '<select name="prompt_id" class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm sm:w-44" aria-label="Prompt"><option value="">Ana prompt</option>';
+    $s = '<select name="prompt_id" class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm sm:w-44" aria-label="Prompt"><option value="">' . h($bos) . '</option>';
     foreach ($liste as $p) {
         $s .= '<option value="' . (int) $p['id'] . '">' . h($p['ad']) . '</option>';
     }
     return $s . '</select>';
 };
-$calistirici = function (string $eylem, string $ikon, string $baslik, string $aciklama, string $dugme, string $ek = '', int $enCok = 20) {
+$calistirici = function (string $eylem, string $ikon, string $baslik, string $aciklama, string $dugme, string $ek = '', int $enCok = 20, string $dugmeIkon = 'paper-plane-tilt') {
     ob_start(); ?>
 <li>
   <form method="post" action="/yonetim/bot/calistir" class="flex flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center">
@@ -33,7 +33,7 @@ $calistirici = function (string $eylem, string $ikon, string $baslik, string $ac
     <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap lg:justify-end">
       <?= $ek ?>
       <?= y_adet('adet', 1, $enCok) ?>
-      <button type="submit" class="btn btn-primary !h-10 min-w-[8.5rem] flex-1 justify-center sm:flex-none"><?= h($dugme) ?></button>
+      <button type="submit" class="btn btn-primary !h-10 min-w-[8.5rem] flex-1 justify-center sm:flex-none"><?= ikon($dugmeIkon) ?><?= h($dugme) ?></button>
     </div>
   </form>
 </li>
@@ -72,7 +72,7 @@ $calistirici = function (string $eylem, string $ikon, string $baslik, string $ac
       <button type="button" class="btn btn-outline !h-9 text-sm" data-bot-dur><?= ikon('stop', 'text-base') ?>Durdur</button>
     </div>
     <ol class="mt-4 max-h-60 space-y-1.5 overflow-y-auto text-sm" data-bot-gunluk></ol>
-    <p class="mt-3 text-xs text-muted">Sayfayı kapatırsanız kalan görevleri arka plan cron çalıştırır.</p>
+    <p class="mt-3 flex items-center gap-1 text-xs text-muted"><?= ikon('info', 'text-sm') ?>Sayfayı kapatırsanız kalan görevleri arka plan cron çalıştırır.</p>
   </section>
   <?php } ?>
 
@@ -84,19 +84,19 @@ $calistirici = function (string $eylem, string $ikon, string $baslik, string $ac
     <form method="post" action="/yonetim/bot/gorev" class="space-y-4 p-4 sm:p-6">
       <?= csrf_alani() ?>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
-        <label class="block"><span class="mb-1 block text-xs font-semibold text-muted">Kullanıcı / gün</span><input type="number" name="uye_gun" min="0" max="50" value="<?= (int) $gorev['uye_gun'] ?>" class="<?= $secAlan ?>"></label>
-        <label class="block"><span class="mb-1 block text-xs font-semibold text-muted">Yorum / gün</span><input type="number" name="yorum_gun" min="0" max="200" value="<?= (int) $gorev['yorum_gun'] ?>" class="<?= $secAlan ?>"></label>
-        <label class="block"><span class="mb-1 block text-xs font-semibold text-muted">Konu / gün</span><input type="number" name="konu_gun" min="0" max="50" value="<?= (int) $gorev['konu_gun'] ?>" class="<?= $secAlan ?>"></label>
-        <label class="block"><span class="mb-1 block text-xs font-semibold text-muted">Yorum tipi</span><select name="yorum_tipi" class="<?= $secAlan ?>"><?php foreach (BOT_YANIT_HEDEFLERI as $d => [$ad]) { ?><option value="<?= $d ?>"<?= $gorev['yorum_tipi'] === $d ? ' selected' : '' ?>><?= h($ad) ?></option><?php } ?></select></label>
-        <label class="block"><span class="mb-1 block text-xs font-semibold text-muted">Kategori</span><?= y_kategori_secici($agac, 'kategori_id', (int) $gorev['kategori_id'], 'Tümü', 'w-full') ?></label>
+        <label class="block"><span class="mb-1 flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('user-plus', 'text-sm') ?>Kullanıcı / gün</span><input type="number" name="uye_gun" min="0" max="50" value="<?= (int) $gorev['uye_gun'] ?>" class="<?= $secAlan ?>"></label>
+        <label class="block"><span class="mb-1 flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('chat-circle-dots', 'text-sm') ?>Yorum / gün</span><input type="number" name="yorum_gun" min="0" max="200" value="<?= (int) $gorev['yorum_gun'] ?>" class="<?= $secAlan ?>"></label>
+        <label class="block"><span class="mb-1 flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('note-pencil', 'text-sm') ?>Konu / gün</span><input type="number" name="konu_gun" min="0" max="50" value="<?= (int) $gorev['konu_gun'] ?>" class="<?= $secAlan ?>"></label>
+        <label class="block"><span class="mb-1 flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('list-bullets', 'text-sm') ?>Yorum tipi</span><select name="yorum_tipi" class="<?= $secAlan ?>"><?php foreach (BOT_YANIT_HEDEFLERI as $d => [$ad]) { ?><option value="<?= $d ?>"<?= $gorev['yorum_tipi'] === $d ? ' selected' : '' ?>><?= h($ad) ?></option><?php } ?></select></label>
+        <label class="block"><span class="mb-1 flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('folder-simple', 'text-sm') ?>Kategori</span><?= y_kategori_secici($agac, 'kategori_id', (int) $gorev['kategori_id'], 'Tümü', 'w-full') ?></label>
         <div class="grid grid-cols-2 gap-2">
-          <label class="block"><span class="mb-1 block text-xs font-semibold text-muted">Başlangıç</span><select name="baslangic" class="<?= $secAlan ?> !px-2"><?php for ($s = 0; $s < 24; $s++) { ?><option value="<?= $s ?>"<?= $gorev['baslangic'] === $s ? ' selected' : '' ?>><?= sprintf('%02d:00', $s) ?></option><?php } ?></select></label>
-          <label class="block"><span class="mb-1 block text-xs font-semibold text-muted">Süre (saat)</span><input type="number" name="saat" min="1" max="24" value="<?= (int) $gorev['saat'] ?>" class="<?= $secAlan ?>"></label>
+          <label class="block"><span class="mb-1 flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('clock', 'text-sm') ?>Başlangıç</span><select name="baslangic" class="<?= $secAlan ?> !px-2"><?php for ($s = 0; $s < 24; $s++) { ?><option value="<?= $s ?>"<?= $gorev['baslangic'] === $s ? ' selected' : '' ?>><?= sprintf('%02d:00', $s) ?></option><?php } ?></select></label>
+          <label class="block"><span class="mb-1 flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('hourglass', 'text-sm') ?>Süre (saat)</span><input type="number" name="saat" min="1" max="24" value="<?= (int) $gorev['saat'] ?>" class="<?= $secAlan ?>"></label>
         </div>
       </div>
       <div class="flex flex-col gap-3 border-t border-line pt-4 lg:flex-row lg:items-center">
         <p class="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <?php if ($gorev['acik']) { ?><span class="font-bold text-emerald-600 dark:text-emerald-400">Aktif</span><?php } else { ?><span class="font-bold text-muted">Kapalı</span><?php } ?>
+          <?php if ($gorev['acik']) { ?><span class="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400"><?= ikon('check-circle') ?>Aktif</span><?php } else { ?><span class="inline-flex items-center gap-1 font-bold text-muted"><?= ikon('pause') ?>Kapalı</span><?php } ?>
           <span class="text-muted"><?php
             if ($gorev['acik'] && $gorev['gun'] === date('Y-m-d')) {
                 echo 'Bugünün planı hazır: ' . $planli . ' görev bekliyor' . ($sonraki ? ', sıradaki ' . h(date('H:i', strtotime((string) $sonraki))) : '') . '.';
@@ -106,7 +106,7 @@ $calistirici = function (string $eylem, string $ikon, string $baslik, string $ac
                 echo 'Ayarları yapıp "Bugün çalıştır"a basın.' . ($planli ? ' Elle sıraya alınmış ' . $planli . ' görev var.' : '');
             }
           ?></span>
-          <span class="text-xs text-muted">· Son cron: <?= $cron_son !== '' ? h(zaman_once($cron_son)) : 'hiç çalışmadı' ?></span>
+          <span class="inline-flex items-center gap-1 text-xs text-muted"><?= ikon('clock-counter-clockwise', 'text-sm') ?>Son cron: <?= $cron_son !== '' ? h(zaman_once($cron_son)) : 'hiç çalışmadı' ?></span>
         </p>
         <div class="flex flex-wrap gap-2">
           <button type="submit" name="islem" value="kaydet" class="btn btn-outline !h-10 flex-1 justify-center sm:flex-none"><?= ikon('floppy-disk') ?>Kaydet</button>
@@ -120,16 +120,16 @@ $calistirici = function (string $eylem, string $ikon, string $baslik, string $ac
   <section class="<?= $kutu ?>" aria-labelledby="calistir-b">
     <div class="flex flex-col gap-1 border-b border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <h2 id="calistir-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('play') ?></span>Çalıştır</h2>
-      <p class="text-xs text-muted">Yorumlar ve konular aktif botlar arasında rastgele dağılır · <?= h($yapi['ad'] . ' / ' . $yapi['model']) ?></p>
+      <p class="flex items-center gap-1 text-xs text-muted"><?= ikon('robot', 'text-sm') ?>Yorumlar ve konular aktif botlar arasında rastgele dağılır · <?= h($yapi['ad'] . ' / ' . $yapi['model']) ?></p>
     </div>
     <ul class="divide-y divide-line">
-      <?= $calistirici('uye', 'user-plus', 'Kullanıcı oluştur', 'Yeni bot forum hesabı aç (anahtar gerekmez)', 'Oluştur', '', 50) ?>
+      <?= $calistirici('uye', 'user-plus', 'Kullanıcı oluştur', 'Yeni bot forum hesabı aç (anahtar gerekmez)', 'Oluştur', '', 50, 'user-plus') ?>
       <?= $calistirici('yanit', 'chat-circle-dots', 'Yorum at', 'Son 20 cevapsız konudan rastgele', 'Yorum at', $promptSec($yanitPromptlari)) ?>
       <?= $calistirici('kategori_yanit', 'folder-simple', 'Kategori yorum', 'Seçilen kategorideki son 20 cevapsızdan rastgele', 'Yorum at', y_kategori_secici($agac, 'kategori_id', 0, 'Kategori seç', 'w-full sm:w-48') . $promptSec($yanitPromptlari)) ?>
       <?= $calistirici('rastgele_yanit', 'shuffle', 'Rastgele yorum', 'Son 1 yıldaki 100 cevapsız konudan rastgele', 'Yorum at', $promptSec($yanitPromptlari)) ?>
       <?= $calistirici('son_yanit', 'chats-circle', 'Son konulara yorum', 'Son etkin 20 konudan rastgele (cevaplı olabilir)', 'Yorum at', $promptSec($yanitPromptlari)) ?>
-      <?= $calistirici('konu', 'note-pencil', 'Konu aç', 'Botlara açık forumlardan rastgele birinde yeni konu', 'Konu aç', $promptSec($konuPromptlari), 10) ?>
-      <?= $calistirici('kategori_konu', 'stack', 'Kategori konu', 'Seçilen kategoride yeni konu', 'Konu aç', y_kategori_secici($agac, 'kategori_id', 0, 'Kategori seç', 'w-full sm:w-48') . $promptSec($konuPromptlari), 10) ?>
+      <?= $calistirici('konu', 'note-pencil', 'Konu aç', 'Botlara açık forumlardan rastgele birinde yeni konu', 'Konu aç', $promptSec($konuPromptlari, 'Varsayılan şablon'), 10, 'note-pencil') ?>
+      <?= $calistirici('kategori_konu', 'stack', 'Kategori konu', 'Seçilen kategoride yeni konu', 'Konu aç', y_kategori_secici($agac, 'kategori_id', 0, 'Kategori seç', 'w-full sm:w-48') . $promptSec($konuPromptlari, 'Varsayılan şablon'), 10, 'note-pencil') ?>
     </ul>
   </section>
 
@@ -152,7 +152,7 @@ $calistirici = function (string $eylem, string $ikon, string $baslik, string $ac
   <section class="<?= $kutu ?>" aria-labelledby="son-b">
     <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
       <h2 id="son-b" class="kutu-baslik"><span class="kutu-ikon bg-slate-500/10 text-slate-600 dark:text-slate-300"><?= ikon('clock-counter-clockwise') ?></span>Son işlemler</h2>
-      <?php if ($bekleyen + $planli) { ?><span class="text-xs font-semibold text-muted"><?= $bekleyen + $planli ?> görev sırada</span><?php } ?>
+      <?php if ($bekleyen + $planli) { ?><span class="inline-flex items-center gap-1 text-xs font-semibold text-muted"><?= ikon('hourglass', 'text-sm') ?><?= $bekleyen + $planli ?> görev sırada</span><?php } ?>
     </div>
     <?php if ($son_gorevler) { ?>
     <ul class="divide-y divide-line text-sm">
@@ -167,7 +167,7 @@ $calistirici = function (string $eylem, string $ikon, string $baslik, string $ac
       <?php } ?>
     </ul>
     <?php } else { ?>
-    <p class="px-4 py-10 text-center text-sm text-muted sm:px-6">Henüz bot işlemi yok. Önce birkaç bot hesabı açın, sonra "Yorum at" ya da "Konu aç" ile deneyin.</p>
+    <p class="px-4 py-10 text-center text-sm text-muted sm:px-6"><?= ikon('robot', 'mb-2 block text-3xl') ?>Henüz bot işlemi yok. Önce birkaç bot hesabı açın, sonra "Yorum at" ya da "Konu aç" ile deneyin.</p>
     <?php } ?>
   </section>
 </div>

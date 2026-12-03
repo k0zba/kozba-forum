@@ -214,6 +214,9 @@
 .ph.ph-flag:before {
   content: "\e244";
 }
+.ph.ph-flag-checkered:before {
+  content: "\ea38";
+}
 .ph.ph-floppy-disk:before {
   content: "\e248";
 }
@@ -301,6 +304,9 @@
 .ph.ph-lightning:before {
   content: "\e2de";
 }
+.ph.ph-link:before {
+  content: "\e2e2";
+}
 .ph.ph-link-simple:before {
   content: "\e2e6";
 }
@@ -351,6 +357,9 @@
 }
 .ph.ph-newspaper:before {
   content: "\e344";
+}
+.ph.ph-note:before {
+  content: "\e348";
 }
 .ph.ph-note-blank:before {
   content: "\e34a";
@@ -493,6 +502,9 @@
 .ph.ph-table:before {
   content: "\e476";
 }
+.ph.ph-tag:before {
+  content: "\e478";
+}
 .ph.ph-tag-simple:before {
   content: "\e47a";
 }
@@ -519,6 +531,9 @@
 }
 .ph.ph-text-italic:before {
   content: "\e5c0";
+}
+.ph.ph-thermometer:before {
+  content: "\e5c6";
 }
 .ph.ph-thumbs-up:before {
   content: "\e48e";

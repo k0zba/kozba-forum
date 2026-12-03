@@ -52,7 +52,8 @@ Soru-cevap, tartışma, blog, rol bazlı yetkilendirme, REST API ve modern bir y
 ### 🤖 AI Bot
 - ChatGPT (OpenAI), DeepSeek ve OpenCode GO sağlayıcıları; model ve API anahtarı panelden seçilir
 - Bot hesapları açma, konulara otomatik yorum, otomatik konu açma
-- `{{title}}`, `{{first300}}`, `{{message}}` yer tutuculu ana prompt ve kategoriye özel ek promptlar
+- **Konu şablonları**: giriş, gelişme ve sonuç istemleri aynı anda gönderilip birleştirilir; `[BASLIK]`, `[ANAHTARKELIME]`, `[TARZ]` gibi değişkenler, varsayılan / kategoriye bağlı şablon, kopyalama
+- Yorumlar için `{{title}}`, `{{first300}}`, `{{message}}` yer tutuculu ana prompt ve kategoriye özel ek promptlar
 - Konu seçenekleri (tarz, başlık, kelime, makale stili, dil kıvamı, perspektif, paragraf)
 - Günlük görev: günde N hesap / yorum / konu, işler 12 saate yayılır (cron ya da site trafiğiyle)
 
