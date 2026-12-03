@@ -17,8 +17,10 @@ function oturum_baslat(): void
     if (session_status() === PHP_SESSION_ACTIVE || PHP_SAPI === 'cli') {
         return;
     }
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
+    if (function_exists('ini_set')) {
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+    }
     session_name('forum_oturum');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => https_mi(), 'httponly' => true, 'samesite' => 'Lax']);
     session_start();

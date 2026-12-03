@@ -36,6 +36,9 @@ function eposta_gonder(string $alici, string $konu, string $sablon, array $veri 
         if ($yontem === 'smtp') {
             return smtp_gonder($gonderen, $alici, implode("\r\n", $basliklar) . "\r\n\r\n" . $govde);
         }
+        if (!function_exists('mail')) {
+            throw new RuntimeException('PHP mail() fonksiyonu bu sunucuda kapalı; ayar.php içinde eposta.yontem değerini "smtp" yapıp SMTP bilgilerini girin.');
+        }
         $ekler = array_values(array_filter($basliklar, fn($b) => !str_starts_with($b, 'To:') && !str_starts_with($b, 'Subject:')));
         return mail($alici, md_baslik_kodla($konu), $govde, implode("\r\n", $ekler), '-f' . $gonderen);
     } catch (Throwable $e) {
@@ -54,6 +57,9 @@ function smtp_gonder(string $gonderen, string $alici, string $ileti): bool
     $host = (string) ayar('eposta.host', 'localhost');
     $port = (int) ayar('eposta.port', 587);
     $guvenlik = (string) ayar('eposta.guvenlik', 'tls');
+    if (!function_exists('stream_socket_client')) {
+        throw new RuntimeException('SMTP için gereken stream_socket_client fonksiyonu bu sunucuda kapalı. E-posta yöntemini "mail" yapın ya da hosting firmasından açmasını isteyin.');
+    }
     $baglanti = stream_socket_client(($guvenlik === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port, $hataNo, $hata, 15, STREAM_CLIENT_CONNECT, stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]));
     if (!$baglanti) {
         throw new RuntimeException('SMTP bağlantısı kurulamadı: ' . $hata);
@@ -79,7 +85,7 @@ function smtp_gonder(string $gonderen, string $alici, string $ileti): bool
         }
         return $y;
     };
-    $ad = gethostname() ?: 'localhost';
+    $ad = (function_exists('gethostname') ? gethostname() : '') ?: 'localhost';
     $komut('', [220]);
     $komut('EHLO ' . $ad, [250]);
     if ($guvenlik === 'tls') {

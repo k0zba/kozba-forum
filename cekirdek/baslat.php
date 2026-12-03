@@ -29,8 +29,10 @@ mb_internal_encoding('UTF-8');
 
 $hataAyiklama = !empty($GLOBALS['AYAR']['hata_ayiklama']);
 error_reporting(E_ALL);
-ini_set('display_errors', $hataAyiklama ? '1' : '0');
-ini_set('log_errors', '1');
+if (function_exists('ini_set')) { // bazı hostinglerde kapalı
+    ini_set('display_errors', $hataAyiklama ? '1' : '0');
+    ini_set('log_errors', '1');
+}
 
 require CEKIRDEK . '/yardimci.php';
 require CEKIRDEK . '/vt.php';
@@ -60,7 +62,16 @@ set_exception_handler(function (Throwable $e) use ($hataAyiklama): void {
         echo '<pre>' . h((string) $e) . '</pre>';
         return;
     }
-    echo '<!doctype html><meta charset="utf-8"><title>Hata</title><p style="font-family:sans-serif;padding:2rem">Beklenmeyen bir hata oluştu. Lütfen biraz sonra tekrar deneyin.</p>';
+    $yonetici = false;
+    try {
+        $yonetici = function_exists('aktif_kullanici') && (aktif_kullanici()['rol'] ?? '') === 'yonetici';
+    } catch (Throwable) {
+    }
+    $ayrinti = $yonetici
+        ? '<p style="font-family:sans-serif;padding:0 2rem">Yalnızca yöneticilere gösterilen ayrıntı:</p><pre style="white-space:pre-wrap;margin:0 2rem;padding:1rem;background:#f3f4f6;border-radius:8px">'
+            . h($e::class . ': ' . $e->getMessage() . "\n(" . basename(dirname($e->getFile())) . '/' . basename($e->getFile()) . ':' . $e->getLine() . ')') . '</pre>'
+        : '';
+    echo '<!doctype html><meta charset="utf-8"><title>Hata</title><p style="font-family:sans-serif;padding:2rem">Beklenmeyen bir hata oluştu. Lütfen biraz sonra tekrar deneyin.</p>' . $ayrinti;
 });
 
 // Güvenlik başlıkları (CSP: yalnızca kendi kaynaklarımız; satır içi tema betiği nonce ile)

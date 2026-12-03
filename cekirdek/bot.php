@@ -522,7 +522,9 @@ function bot_siradaki_isle(): ?array
     if (!$g) {
         return null;
     }
-    @set_time_limit(180);
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(180);
+    }
     try {
         $s = $g['tur'] === 'konu' ? bot_konu_ac((int) $g['kategori_id'], $g['prompt_id'] ? (int) $g['prompt_id'] : null)
             : bot_yanit_yaz($g['hedef'], (int) $g['kategori_id'], $g['prompt_id'] ? (int) $g['prompt_id'] : null);

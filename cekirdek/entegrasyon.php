@@ -119,8 +119,12 @@ function arka_plan(callable $is): void
             if (function_exists('fastcgi_finish_request')) {
                 fastcgi_finish_request();
             }
-            ignore_user_abort(true);
-            @set_time_limit(180);
+            if (function_exists('ignore_user_abort')) {
+                ignore_user_abort(true);
+            }
+            if (function_exists('set_time_limit')) {
+                @set_time_limit(180);
+            }
             foreach ($GLOBALS['ARKA_PLAN'] as $is) {
                 try {
                     $is();

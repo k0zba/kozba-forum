@@ -766,21 +766,22 @@ function bayt_okunur(int|float $b): string
 function sunucu_raporu(): array
 {
     $evet = fn(bool $v, bool $gerekli = false) => [$v ? 'Evet' : 'Hayır', $v ? 'iyi' : ($gerekli ? 'kotu' : 'uyari')];
-    $ini = fn(string $a) => (string) ini_get($a);
+    $ini = fn(string $a) => function_exists('ini_get') ? (string) ini_get($a) : '';
     $vtSurum = (string) (deger('SELECT VERSION()') ?? '');
     $curl = function_exists('curl_version') ? curl_version() : null;
     $gd = function_exists('gd_info') ? gd_info() : [];
     $opcache = function_exists('opcache_get_status') ? (@opcache_get_status(false) ?: []) : [];
     $yukleme = KOK . '/yuklemeler';
-    $bos = @disk_free_space(KOK);
-    $toplam = @disk_total_space(KOK);
+    // Hostingde kapatılmış olabilir (disable_functions): kapalıysa "Bilinmiyor"
+    $bos = function_exists('disk_free_space') ? @disk_free_space(KOK) : false;
+    $toplam = function_exists('disk_total_space') ? @disk_total_space(KOK) : false;
     $bellek = $ini('memory_limit');
     $bellekMb = $bellek === '-1' ? PHP_INT_MAX : (int) $bellek * (str_ends_with(strtoupper($bellek), 'G') ? 1024 : 1);
     $satirlar = [
         ['PHP sürümü', PHP_VERSION, version_compare(PHP_VERSION, '8.5.0', '>=') ? 'iyi' : 'uyari', 'Önerilen: 8.5 ve üzeri'],
         ['Veritabanı sürümü', $vtSurum . (stripos($vtSurum, 'mariadb') !== false ? '' : ' (MySQL)'), null, ''],
         ['Sunucu yazılımı', (string) ($_SERVER['SERVER_SOFTWARE'] ?? PHP_SAPI), null, ''],
-        ['İşletim sistemi', php_uname('s') . ' ' . php_uname('r'), null, ''],
+        ['İşletim sistemi', function_exists('php_uname') ? php_uname('s') . ' ' . php_uname('r') : PHP_OS_FAMILY, null, ''],
         ['PHP çalışma biçimi', PHP_SAPI, null, ''],
         ['PHP memory_limit', $bellek, $bellekMb >= 128 ? 'iyi' : 'uyari', 'En az 128M önerilir'],
         ['PHP post_max_size', $ini('post_max_size'), null, ''],
