@@ -31,7 +31,7 @@ function site_haritasi(): void
         $x .= '<url><loc>' . h(tam_url($yol)) . '</loc>' . ($tarih ? '<lastmod>' . date('Y-m-d', strtotime($tarih)) . '</lastmod>' : '') . "</url>\n";
     };
     $etiketDizinde = etiket_acik() && str_starts_with(etiket_robots(), 'index');
-    foreach (array_merge(['/', '/forumlar', '/konular', '/blog', '/uyeler'], $etiketDizinde ? ['/etiketler'] : []) as $y) {
+    foreach (array_merge(['/', '/forumlar', '/konular', '/blog', '/uyeler', '/gelistirme-notlari'], $etiketDizinde ? ['/etiketler'] : []) as $y) {
         $ekle($y);
     }
     foreach (hepsi('SELECT slug FROM kategoriler ORDER BY sira') as $k) {
@@ -90,4 +90,16 @@ function bakim_denetle(): void
     header('Cache-Control: no-store');
     echo gorunum_yakala('bakim', ['u' => $u]);
     exit;
+}
+
+/** /gelistirme-notlari: yazılıma eklenen özellik ve düzeltmeler, tarihe göre (yeniden eskiye) */
+function gelistirme_notlari(): void
+{
+    try {
+        $notlar = hepsi('SELECT id, tarih, baslik, icerik_html FROM gelistirme_notlari ORDER BY tarih DESC, id ASC');
+    } catch (PDOException) {
+        $notlar = [];
+    }
+    sayfa('gelistirme-notlari', ['baslik' => 'Geliştirme notları', 'aciklama' => 'Forum yazılımına eklenen özellikler, düzeltmeler ve iyileştirmeler.',
+        'notlar' => $notlar, 'kanonik' => tam_url('/gelistirme-notlari')]);
 }

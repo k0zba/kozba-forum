@@ -292,3 +292,14 @@ CREATE TABLE IF NOT EXISTS bot_gorevler (
   KEY sira (durum, zaman),
   KEY kullanici (kullanici_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
+-- Geliştirme notları (/gelistirme-notlari): yönetim panelinden eklenen sürüm / değişiklik notları (Markdown)
+CREATE TABLE IF NOT EXISTS gelistirme_notlari (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tarih DATE NOT NULL,
+  baslik VARCHAR(190) NOT NULL,
+  icerik MEDIUMTEXT NOT NULL,
+  icerik_html MEDIUMTEXT NOT NULL,
+  olusturma DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY tarih (tarih)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;

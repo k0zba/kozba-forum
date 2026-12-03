@@ -104,7 +104,7 @@ $kayitAcik = kayit_acik();
           <a href="<?= h(uye_url($u)) ?>" class="menu-item"><?= ikon('user', 'text-base text-muted') ?>Profilim</a>
           <a href="/hesap" class="menu-item"><?= ikon('gear-six', 'text-base text-muted') ?>Hesap ayarları</a>
           <a href="/hesap/sifre" class="menu-item"><?= ikon('lock-key', 'text-base text-muted') ?>Şifre değiştir</a>
-          <a href="/hesap/uygulama-parolalari" class="menu-item"><?= ikon('key', 'text-base text-muted') ?>Uygulama parolaları</a>
+          <?php if (api_acik()) { ?><a href="/hesap/uygulama-parolalari" class="menu-item"><?= ikon('key', 'text-base text-muted') ?>Uygulama parolaları</a><?php } ?>
           <?php if (yetki_var($u, 'panel')) { ?><a href="/yonetim" class="menu-item"><?= ikon('shield-check', 'text-base text-muted') ?>Yönetim paneli</a><?php } ?>
           <div class="my-1 h-px bg-line"></div>
           <form method="post" action="/cikis"><?= csrf_alani() ?><button type="submit" class="menu-item text-rose-700 dark:text-rose-400"><?= ikon('sign-out', 'text-base') ?>Çıkış yap</button></form>
@@ -186,7 +186,7 @@ $kayitAcik = kayit_acik();
       <div class="mt-4 border-t border-line pt-4"><ul class="space-y-0.5">
         <li><a href="/hesap" class="menu-item"><?= ikon('gear-six', 'text-lg text-muted') ?>Hesap ayarları</a></li>
         <li><a href="/hesap/sifre" class="menu-item"><?= ikon('lock-key', 'text-lg text-muted') ?>Şifre değiştir</a></li>
-        <li><a href="/hesap/uygulama-parolalari" class="menu-item"><?= ikon('key', 'text-lg text-muted') ?>Uygulama parolaları</a></li>
+        <?php if (api_acik()) { ?><li><a href="/hesap/uygulama-parolalari" class="menu-item"><?= ikon('key', 'text-lg text-muted') ?>Uygulama parolaları</a></li><?php } ?>
         <?php if (yetki_var($u, 'panel')) { ?><li><a href="/yonetim" class="menu-item"><?= ikon('shield-check', 'text-lg text-muted') ?>Yönetim paneli</a></li><?php } ?>
       </ul></div>
       <?php } ?>

@@ -736,6 +736,7 @@ const AYAR_ALANLARI = [
     'duyuru.metin' => ['duyuru_metin', 'Duyuru metni'], 'duyuru.adres' => ['duyuru_adres', 'Duyuru bağlantısı'], 'duyuru.tur' => ['duyuru_tur', 'Duyuru türü'],
     'uyelik.kayit_acik' => ['kayit_acik', 'Yeni üye kaydı'], 'bakim.acik' => ['bakim_acik', 'Bakım modu'], 'bakim.mesaj' => ['bakim_mesaj', 'Bakım mesajı'],
     'kurallar.metin' => ['kurallar_metin', 'Topluluk kuralları'], 'eposta.gonderen_ad' => ['gonderen_ad', 'E-posta gönderen adı'],
+    'api.acik' => ['api_acik', 'Geliştirici API'],
     'etiket.acik' => ['etiket_acik', 'Etiket sistemi'], 'etiket.robots' => ['etiket_robots', 'Etiket sayfaları robots'],
     'kayit.eposta_onay' => ['kayit_eposta_onay', 'Kayıtta e-posta onayı'], 'kayit.turnstile' => ['kayit_turnstile', 'Cloudflare Turnstile'],
     'kayit.turnstile_site' => ['turnstile_site', 'Turnstile site anahtarı'], 'kayit.turnstile_gizli' => ['turnstile_gizli', 'Turnstile gizli anahtarı'],
@@ -756,7 +757,7 @@ function yonetim_ayarlar(): void
         'duyuru.tur' => isset(DUYURU_STILLERI[(string) ayar('duyuru.tur', '')]) ? (string) ayar('duyuru.tur') : 'bilgi',
         'uyelik.kayit_acik' => kayit_acik(), 'bakim.acik' => bakim_acik(), 'bakim.mesaj' => (string) ayar('bakim.mesaj', ''),
         'kurallar.metin' => (string) ayar('kurallar.metin', ''), 'eposta.gonderen_ad' => (string) ayar('eposta.gonderen_ad', ''),
-        'etiket.acik' => etiket_acik(), 'etiket.robots' => etiket_robots(),
+        'etiket.acik' => etiket_acik(), 'etiket.robots' => etiket_robots(), 'api.acik' => api_acik(),
         'kayit.eposta_onay' => kayit_eposta_onayi(), 'kayit.turnstile' => (bool) ayar('kayit.turnstile', false),
         'kayit.turnstile_site' => (string) ayar('kayit.turnstile_site', ''), 'kayit.turnstile_gizli' => (string) ayar('kayit.turnstile_gizli', ''),
         'kayit.soru' => (bool) ayar('kayit.soru', false), 'kayit.sorular' => (string) ayar('kayit.sorular', ''),
@@ -776,7 +777,7 @@ function yonetim_ayarlar(): void
             'uyelik.kayit_acik' => !empty($_POST['kayit_acik']), 'bakim.acik' => !empty($_POST['bakim_acik']),
             'bakim.mesaj' => $cokSatir('bakim_mesaj'), 'kurallar.metin' => $cokSatir('kurallar_metin'),
             'eposta.gonderen_ad' => $tekSatir('gonderen_ad'),
-            'etiket.acik' => !empty($_POST['etiket_acik']),
+            'etiket.acik' => !empty($_POST['etiket_acik']), 'api.acik' => !empty($_POST['api_acik']),
             'etiket.robots' => array_key_exists(girdi('etiket_robots'), ETIKET_ROBOTS_SECENEKLERI) ? girdi('etiket_robots') : $mevcut['etiket.robots'],
             'kayit.eposta_onay' => !empty($_POST['kayit_eposta_onay']), 'kayit.turnstile' => !empty($_POST['kayit_turnstile']),
             'kayit.turnstile_site' => trim(girdi('turnstile_site')), 'kayit.turnstile_gizli' => $mevcut['kayit.turnstile_gizli'],
@@ -1018,4 +1019,57 @@ function yonetim_menuler(): void
         }
     }
     yonetim_sayfa('menuler', ['baslik' => 'Menüler', 'u' => $u, 'ust' => $ust, 'alt' => $alt, 'hatalar' => $hatalar]);
+}
+
+/* ---------- Geliştirme notları ---------- */
+
+/** Geliştirme notları: liste + ekle / düzenle / sil (ayar_yonet). Düzenlenecek not ?duzenle=ID ile seçilir. */
+function yonetim_notlar(): void
+{
+    $u = yonetim_erisim('ayar_yonet');
+    $hatalar = [];
+    $veri = ['id' => 0, 'tarih' => date('Y-m-d'), 'baslik' => '', 'icerik' => ''];
+    if (istek_yontemi() === 'POST') {
+        $id = (int) girdi('id');
+        if (girdi('islem') === 'sil') {
+            if ($n = tek('SELECT id, baslik FROM gelistirme_notlari WHERE id = ?', [$id])) {
+                sorgu('DELETE FROM gelistirme_notlari WHERE id = ?', [$id]);
+                yonetim_kaydet($u, 'not_sil', 'sistem', $id, '"' . $n['baslik'] . '"');
+                flas('basari', 'Not silindi.');
+            }
+            yonlendir(url('/yonetim/gelistirme-notlari'));
+        }
+        $veri = ['id' => $id, 'tarih' => girdi('tarih'), 'baslik' => trim((string) preg_replace('/\s+/u', ' ', girdi('baslik'))),
+            'icerik' => trim(str_replace(["\r\n", "\r"], "\n", (string) ($_POST['icerik'] ?? '')))];
+        $t = DateTime::createFromFormat('!Y-m-d', $veri['tarih']);
+        if (!$t || $t->format('Y-m-d') !== $veri['tarih']) {
+            $hatalar['tarih'] = 'Geçerli bir tarih seçin.';
+        }
+        if (mb_strlen($veri['baslik']) < 3 || mb_strlen($veri['baslik']) > 190) {
+            $hatalar['baslik'] = 'Başlık 3 – 190 karakter olmalı.';
+        }
+        if (mb_strlen($veri['icerik']) < 10 || mb_strlen($veri['icerik']) > 20000) {
+            $hatalar['icerik'] = 'Not 10 – 20.000 karakter olmalı.';
+        }
+        if ($id && !deger('SELECT 1 FROM gelistirme_notlari WHERE id = ?', [$id])) {
+            bulunamadi();
+        }
+        if (!$hatalar) {
+            $satir = ['tarih' => $veri['tarih'], 'baslik' => $veri['baslik'], 'icerik' => $veri['icerik'], 'icerik_html' => markdown($veri['icerik'])];
+            if ($id) {
+                guncelle('gelistirme_notlari', $id, $satir);
+                yonetim_kaydet($u, 'not_guncelle', 'sistem', $id, '"' . $veri['baslik'] . '"');
+                flas('basari', 'Not güncellendi.');
+            } else {
+                $id = (int) ekle('gelistirme_notlari', $satir);
+                yonetim_kaydet($u, 'not_ekle', 'sistem', $id, '"' . $veri['baslik'] . '"');
+                flas('basari', 'Not eklendi. Geliştirme notları sayfasında görünüyor.');
+            }
+            yonlendir(url('/yonetim/gelistirme-notlari'));
+        }
+    } elseif (($duzenle = (int) girdi('duzenle')) > 0) {
+        $veri = tek('SELECT id, tarih, baslik, icerik FROM gelistirme_notlari WHERE id = ?', [$duzenle]) ?? bulunamadi('Not bulunamadı.');
+    }
+    $notlar = hepsi('SELECT id, tarih, baslik FROM gelistirme_notlari ORDER BY tarih DESC, id ASC');
+    yonetim_sayfa('gelistirme-notlari', ['baslik' => 'Geliştirme notları', 'u' => $u, 'veri' => $veri, 'hatalar' => $hatalar, 'notlar' => $notlar]);
 }

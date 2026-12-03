@@ -367,6 +367,9 @@
 .ph.ph-note-pencil:before {
   content: "\e34c";
 }
+.ph.ph-notebook:before {
+  content: "\e34e";
+}
 .ph.ph-orange:before {
   content: "\ee40";
 }
@@ -531,6 +534,9 @@
 }
 .ph.ph-text-italic:before {
   content: "\e5c0";
+}
+.ph.ph-text-t:before {
+  content: "\e48a";
 }
 .ph.ph-thermometer:before {
   content: "\e5c6";

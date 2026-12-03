@@ -26,6 +26,7 @@ $menu = [
     'Sistem' => [
         ['/yonetim/kayitlar', 'clock-counter-clockwise', 'İşlem kaydı', yetki_var($u, 'kayit_gor'), 0],
         ['/yonetim/menuler', 'list', 'Menüler', yetki_var($u, 'menu_yonet'), 0],
+        ['/yonetim/gelistirme-notlari', 'notebook', 'Geliştirme notları', yetki_var($u, 'ayar_yonet'), 0],
         ['/yonetim/ayarlar', 'gear-six', 'Site ayarları', $yonetici, 0],
     ],
 ];

@@ -38,7 +38,7 @@ const VARSAYILAN_ALT_MENU = [
         ['ad' => 'Blog', 'adres' => '/blog'], ['ad' => 'Etiketler', 'adres' => '/etiketler'],
     ]],
     ['baslik' => 'Yardım', 'baglantilar' => [
-        ['ad' => 'Topluluk kuralları', 'adres' => '/kurallar'], ['ad' => 'Geliştirici API\'si', 'adres' => '/api/v1/'],
+        ['ad' => 'Topluluk kuralları', 'adres' => '/kurallar'], ['ad' => 'Geliştirme notları', 'adres' => '/gelistirme-notlari'],
         ['ad' => 'Hesap ayarları', 'adres' => '/hesap', 'gorunurluk' => 'uye'], ['ad' => 'Şifremi unuttum', 'adres' => '/sifremi-unuttum', 'gorunurluk' => 'misafir'],
     ]],
 ];
@@ -85,7 +85,7 @@ function menu_gorunur(array $o, ?array $u): bool
         return false;
     }
     $yol = (string) parse_url($o['adres'], PHP_URL_PATH);
-    if (!menu_dis_adres($o['adres']) && ((!etiket_acik() && preg_match('#^/etiket(ler)?(/|$)#', $yol)) || (!kayit_acik() && $yol === '/kayit'))) {
+    if (!menu_dis_adres($o['adres']) && ((!api_acik() && preg_match('#^/api(/|$)#', $yol)) || (!etiket_acik() && preg_match('#^/etiket(ler)?(/|$)#', $yol)) || (!kayit_acik() && $yol === '/kayit'))) {
         return false;
     }
     return true;

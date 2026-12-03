@@ -23,7 +23,7 @@ function ayar(string $yol, mixed $varsayilan = null): mixed
  * Yönetim panelinden düzenlenebilen ayarlar. "ayarlar" tablosundaki değerler (JSON) ayar.php'dekilerin üzerine yazılır;
  * veritabanı ve e-posta sunucusu bilgileri yalnızca ayar.php'de kalır.
  */
-const PANEL_AYARLARI = ['site.ad', 'site.aciklama', 'duyuru.metin', 'duyuru.adres', 'duyuru.tur', 'uyelik.kayit_acik', 'bakim.acik', 'bakim.mesaj', 'kurallar.metin', 'eposta.gonderen_ad', 'etiket.acik', 'etiket.robots', 'menu.ust', 'menu.alt'];
+const PANEL_AYARLARI = ['site.ad', 'site.aciklama', 'duyuru.metin', 'duyuru.adres', 'duyuru.tur', 'uyelik.kayit_acik', 'bakim.acik', 'bakim.mesaj', 'kurallar.metin', 'eposta.gonderen_ad', 'etiket.acik', 'etiket.robots', 'menu.ust', 'menu.alt', 'api.acik'];
 /** Bu öneklerle başlayan anahtarlar da panelden yönetilir: kayıt doğrulama, Telegram bildirimleri, AI bot */
 const PANEL_AYAR_ONEKLERI = ['kayit.', 'telegram.', 'bot.'];
 
@@ -85,6 +85,12 @@ function kayit_acik(): bool
 }
 
 /** Etiket sistemi (Site ayarları > Etiketler): kapalıyken etiket sayfaları 404, etiketler hiçbir yerde gösterilmez ve kaydedilmez. */
+/** Geliştirici API'si (/api/v1) ve uygulama parolaları açık mı (Site ayarları > API) */
+function api_acik(): bool
+{
+    return (bool) ayar('api.acik', true);
+}
+
 function etiket_acik(): bool
 {
     return (bool) ayar('etiket.acik', true);

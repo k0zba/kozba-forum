@@ -404,6 +404,7 @@ function uygulama_parolasi_uret(): string
 
 function uygulama_parolalari(): void
 {
+    api_acik() || bulunamadi();
     $u = giris_gerekli();
     $yeni = null;
     $hatalar = [];

@@ -9,7 +9,7 @@ $metinAlan = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-b
 $kimlik = fn(string $a) => 'a-' . str_replace('.', '-', $a);
 $hataAlan = fn(string $a) => isset($hatalar[$a]) ? '<p id="' . $kimlik($a) . '-hata" class="mt-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">' . h($hatalar[$a]) . '</p>' : '';
 $aria = fn(string $a) => isset($hatalar[$a]) ? ' aria-invalid="true" aria-describedby="' . $kimlik($a) . '-hata"' : '';
-$bolumler = [['genel', 'Genel'], ['duyuru', 'Duyuru bandı'], ['uyelik', 'Üyelik'], ['kayit-dogrulama', 'Kayıt doğrulama'], ['bakim', 'Bakım modu'], ['etiketler', 'Etiketler'], ['kurallar', 'Kurallar'], ['eposta', 'E-posta'], ['telegram', 'Telegram']];
+$bolumler = [['genel', 'Genel'], ['duyuru', 'Duyuru bandı'], ['uyelik', 'Üyelik'], ['kayit-dogrulama', 'Kayıt doğrulama'], ['bakim', 'Bakım modu'], ['etiketler', 'Etiketler'], ['api', 'API'], ['kurallar', 'Kurallar'], ['eposta', 'E-posta'], ['telegram', 'Telegram']];
 /** Gizli alan: değer sayfaya basılmaz; kayıtlıysa "kayıtlı" rozeti ve silme kutusu çıkar */
 $gizliAlan = function (string $anahtar, string $formAd, string $etiket, string $yerTutucu, string $yardim) use ($veri, $alan, $aria, $hataAlan, $kimlik): string {
     $kayitli = $veri[$anahtar] !== '';
@@ -141,6 +141,11 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
         </div>
       </section>
 
+      <section id="api" class="<?= $kutu ?>" aria-labelledby="api-b">
+        <div><h2 id="api-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('plugs-connected') ?></span>Geliştirici API'si</h2><p class="mt-1 text-sm text-muted">Diğer uygulamaların ve betiklerin forumu programla okuyup içerik eklemesini sağlayan REST API (/api/v1/). Yazmak için üyelerin kendi uygulama parolası gerekir.</p></div>
+        <?= $anahtar('api_acik', 'API açık', 'Kapalıyken tüm /api/ adresleri 404 verir, uygulama parolalarıyla giriş yapılamaz ve "Uygulama parolaları" bölümü üyelerden gizlenir. Var olan parolalar silinmez; yeniden açınca çalışmaya devam eder.', (bool) $veri['api.acik']) ?>
+      </section>
+
       <section id="kurallar" class="<?= $kutu ?>" aria-labelledby="kurallar-b">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div><h2 id="kurallar-b" class="kutu-baslik"><span class="kutu-ikon bg-brand-600/10 text-brand-600"><?= ikon('scroll') ?></span>Topluluk kuralları</h2><p class="mt-1 text-sm text-muted">Kayıt formunda onaylatılan <a href="/kurallar" class="font-semibold text-brand-600 hover:underline" target="_blank" rel="noopener">/kurallar</a> sayfasının metni.</p></div>
@@ -216,6 +221,7 @@ $anahtar = fn(string $ad, string $baslik, string $aciklama, bool $acik, string $
         <ul class="space-y-2">
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Bakım modu</span><?= $veri['bakim.acik'] ? '<span class="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-400">Açık</span>' : '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Kapalı</span>' ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Yeni üye kaydı</span><?= $veri['uyelik.kayit_acik'] ? '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Açık</span>' : '<span class="rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-400">Kapalı</span>' ?></li>
+          <li class="flex items-center justify-between gap-2"><span class="text-muted">API</span><?= $veri['api.acik'] ? '<span class="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Açık</span>' : '<span class="rounded-md bg-surface-2 px-2 py-0.5 text-[11px] font-bold text-muted">Kapalı</span>' ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Etiketler</span><?= $veri['etiket.acik'] ? '<span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">' . (str_starts_with($veri['etiket.robots'], 'index') ? 'Açık · index' : 'Açık · noindex') . '</span>' : '<span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-muted">Kapalı</span>' ?></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Kayıt doğrulama</span><span class="text-right text-[11px] font-bold text-muted"><?= h(implode(' · ', array_filter([$veri['kayit.eposta_onay'] ? 'E-posta' : '', $veri['kayit.turnstile'] ? 'Turnstile' : '', $veri['kayit.soru'] ? 'Soru' : ''])) ?: 'Yalnız bot tuzağı') ?></span></li>
           <li class="flex items-center justify-between gap-2"><span class="text-muted">Telegram</span><?= $veri['telegram.acik'] ? '<span class="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-400">Açık</span>' : '<span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-muted">Kapalı</span>' ?></li>

@@ -40,6 +40,7 @@ function y_kayit(array $k): array
         'gonderi_ekle' => ['plus-circle', 'Panelden gönderi eklendi'], 'yanit_ekle' => ['arrow-bend-up-left', 'Panelden yanıt eklendi'],
         'bot_ayar' => ['robot', 'Bot ayarları güncellendi'], 'bot_prompt' => ['robot', 'Bot promptları güncellendi'], 'bot_gorev' => ['robot', 'Bot günlük görevi değişti'],
         'bot_calistir' => ['robot', 'Bot görevi başlatıldı'], 'bot_uye' => ['robot', 'Bot hesapları değişti'],
+        'not_ekle' => ['notebook', 'Geliştirme notu eklendi'], 'not_guncelle' => ['notebook', 'Geliştirme notu güncellendi'], 'not_sil' => ['trash', 'Geliştirme notu silindi'],
         'rol_ekle' => ['identification-badge', 'Rol eklendi'], 'rol_guncelle' => ['identification-badge', 'Rol güncellendi'], 'rol_sil' => ['trash', 'Rol silindi'],
     ];
     return $adlar[$k['eylem']] ?? ['info', $k['eylem']];

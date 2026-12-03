@@ -87,6 +87,7 @@ $r->ekle('GET|POST', '/yonetim/kategori/{id:\d+}', 'yonetim@yonetim_kategori');
 $r->ekle('GET|POST', '/yonetim/kategori/{id:\d+}/sil', 'yonetim@yonetim_kategori_sil');
 $r->ekle('GET|POST', '/yonetim/ayarlar', 'yonetim@yonetim_ayarlar');
 $r->ekle('GET|POST', '/yonetim/menuler', 'yonetim@yonetim_menuler');
+$r->ekle('GET|POST', '/yonetim/gelistirme-notlari', 'yonetim@yonetim_notlar');
 $r->ekle('POST', '/yonetim/ayarlar/test-posta', 'yonetim@yonetim_test_posta');
 $r->ekle('POST', '/yonetim/ayarlar/test-telegram', 'yonetim@yonetim_test_telegram');
 $r->ekle('GET|POST', '/yonetim/gonderi/yeni', 'yonetim@yonetim_gonderi_yeni');
@@ -119,6 +120,7 @@ $r->ekle('GET', '/manifest.webmanifest', 'diger@manifest');
 $r->ekle('GET', '/sitemap.xml', 'diger@site_haritasi');
 $r->ekle('GET', '/robots.txt', 'diger@robots');
 $r->ekle('GET', '/kurallar', 'diger@kurallar');
+$r->ekle('GET', '/gelistirme-notlari', 'diger@gelistirme_notlari');
 
 // Bakım modu: yalnızca ekip siteyi görür (giriş sayfası açık kalır)
 if (bakim_acik()) {
@@ -126,6 +128,10 @@ if (bakim_acik()) {
     bakim_denetle();
 }
 
+// Geliştirici API'si kapalıysa tüm /api/ adresleri 404
+if (str_starts_with(istek_yolu() . '/', '/api/') && !api_acik()) {
+    json_cevap(['hata' => 'bulunamadi', 'mesaj' => 'API bu sitede kapalı.'], 404);
+}
 // Kanonik adres sonda / ile biter: /konular -> /konular/ (dosyalar, API ve AJAX parçaları hariç; bkz. egik_yol)
 if (in_array(istek_yontemi(), ['GET', 'HEAD'], true)) {
     $hamYol = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
