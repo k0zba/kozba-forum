@@ -1,5 +1,5 @@
 <?php
-/** Diğer: web uygulaması bildirimi (PWA), site haritası, robots.txt ve topluluk kuralları. */
+/** Diğer: web uygulaması bildirimi (PWA), site haritası, robots.txt, llms.txt, topluluk kuralları ve geliştirme notları. */
 declare(strict_types=1);
 
 function manifest(): void
@@ -48,10 +48,81 @@ function site_haritasi(): void
     exit;
 }
 
+/** robots.txt: her istekte üretilir (site adresi ve ayarlara göre). Üye / yönetim / işlem adresleri taranmaz. */
 function robots(): void
 {
+    $kapali = ['/hesap/', '/yonetim/', '/api/', '/parca/', '/ara/', '/yeni/', '/bildirim', '/giris/', '/kayit/', '/cikis/', '/sifremi-unuttum/',
+        '/sifre-sifirla/', '/dogrula/', '/dogrulama-gonder/', '/eposta-onayla/', '/liste/', '/gonderi/', '/yanit/', '/takip/', '/begen/', '/onizle/', '/medya/'];
     header('Content-Type: text/plain; charset=utf-8');
-    echo "User-agent: *\nDisallow: /hesap\nDisallow: /yonetim\nDisallow: /api/\nDisallow: /parca/\nDisallow: /ara\nDisallow: /yeni\nDisallow: /bildirim\n\nSitemap: " . tam_url('/sitemap.xml') . "\n";
+    header('Cache-Control: public, max-age=3600');
+    echo "User-agent: *\n" . implode('', array_map(fn($y) => 'Disallow: ' . $y . "\n", $kapali))
+        . "\nSitemap: " . tam_url('/sitemap.xml') . "\n";
+    exit;
+}
+
+/** Tek satırlık, Markdown bağlantı metnine uygun açıklama */
+function llms_satir(string $metin, int $uzunluk = 160): string
+{
+    return kisalt(trim((string) preg_replace('/\s+/u', ' ', strip_tags($metin))), $uzunluk);
+}
+
+/**
+ * llms.txt (llmstxt.org biçimi): yapay zekâ araçları için sitenin özeti; her istekte veritabanından üretilir.
+ * Bölümler: ana sayfalar, forumlar, son blog yazıları, popüler konular, (API açıksa) geliştirici API'si.
+ */
+function llms_txt(): void
+{
+    $ad = (string) ayar('site.ad', 'Forum');
+    $ac = llms_satir((string) ayar('site.aciklama', ''), 300);
+    $b = fn(string $baslik, string $yol, string $aciklama = '') => '- [' . str_replace(['[', ']'], ['(', ')'], $baslik) . '](' . tam_url($yol) . ')' . ($aciklama !== '' ? ': ' . $aciklama : '') . "\n";
+    $x = '# ' . $ad . "\n\n" . ($ac !== '' ? '> ' . $ac . "\n\n" : '');
+    $x .= $ad . ' Türkçe bir topluluk forumudur: üyeler soru sorar, tartışma açar ve blog yazısı paylaşır. Aşağıdaki bağlantılar sitenin herkese açık bölümleridir; tüm sayfalar için site haritasına bakın.' . "\n\n";
+
+    $x .= "## Ana sayfalar\n\n";
+    $x .= $b('Anasayfa', '/', 'son konular, forum özeti ve öne çıkanlar');
+    $x .= $b('Forumlar', '/forumlar', 'tüm bölümler ve forumlar');
+    $x .= $b('Son konular', '/konular', 'en son etkinlik olan tartışmalar');
+    $x .= $b('Blog', '/blog', 'rehberler, incelemeler ve uzun yazılar');
+    $x .= $b('Üyeler', '/uyeler', 'üye dizini');
+    if (etiket_acik() && !str_contains(etiket_robots(), 'noindex')) {
+        $x .= $b('Etiketler', '/etiketler', 'konuların etiketleri');
+    }
+    $x .= $b('Topluluk kuralları', '/kurallar');
+    $x .= $b('Geliştirme notları', '/gelistirme-notlari', 'forum yazılımına eklenen özellikler ve düzeltmeler');
+
+    $agac = kategori_agaci();
+    if ($agac) {
+        $x .= "\n## Forumlar\n";
+        foreach ($agac as $bolum) {
+            $x .= "\n### " . llms_satir($bolum['bolum']['ad'], 120) . "\n\n";
+            foreach ($bolum['forumlar'] as $f) {
+                $x .= $b($f['ad'], kategori_url($f), llms_satir((string) $f['aciklama']));
+            }
+        }
+    }
+    $makaleler = gonderiler(['tur' => 'makale', 'sirala' => 'yeni', 'limit' => 15]);
+    if ($makaleler) {
+        $x .= "\n## Son blog yazıları\n\n";
+        foreach ($makaleler as $g) {
+            $x .= $b($g['baslik'], gonderi_url($g), llms_satir((string) ($g['ozet'] ?? '')));
+        }
+    }
+    $konular = gonderiler(['tur' => 'tartisma', 'sirala' => 'populer', 'limit' => 15]);
+    if ($konular) {
+        $x .= "\n## Popüler konular\n\n";
+        foreach ($konular as $g) {
+            $x .= $b($g['baslik'], gonderi_url($g), llms_satir((string) ($g['ozet'] ?? '')));
+        }
+    }
+    $x .= "\n## Optional\n\n";
+    $x .= $b('Site haritası', '/sitemap.xml', 'herkese açık tüm sayfaların listesi');
+    if (api_acik()) {
+        $x .= $b('Geliştirici API\'si', '/api/v1/', 'JSON REST API; okuma herkese açık, yazmak için uygulama parolası gerekir');
+    }
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=3600');
+    header('X-Robots-Tag: noindex');
+    echo $x;
     exit;
 }
 

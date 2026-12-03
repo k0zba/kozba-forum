@@ -119,6 +119,7 @@ $r->ekle('POST', '/api/v1/medya', 'api@api_medya');
 $r->ekle('GET', '/manifest.webmanifest', 'diger@manifest');
 $r->ekle('GET', '/sitemap.xml', 'diger@site_haritasi');
 $r->ekle('GET', '/robots.txt', 'diger@robots');
+$r->ekle('GET', '/llms.txt', 'diger@llms_txt');
 $r->ekle('GET', '/kurallar', 'diger@kurallar');
 $r->ekle('GET', '/gelistirme-notlari', 'diger@gelistirme_notlari');
 
