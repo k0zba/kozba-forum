@@ -24,7 +24,10 @@ DirectoryIndex index.php
   # Statik dosyalar adreslerinde ?v= sürümü taşır; uzun süreli önbellek güvenli
   <FilesMatch "\.(css|js|woff2|svg|png|jpe?g|webp|gif|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
+    Header set Content-Security-Policy "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self'; frame-ancestors 'self'; sandbox"
   </FilesMatch>
+  # HTTPS'te tarayıcı siteye 1 yıl yalnızca HTTPS ile gelir
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
 </IfModule>
 
 # LiteSpeed sunucularda sayfa önbelleği (Yönetim > Önbellek ve hız > LiteSpeed)

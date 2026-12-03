@@ -65,6 +65,9 @@ if (!headers_sent()) {
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: SAMEORIGIN');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    if (https_mi()) {
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains'); // tarayıcı bu siteye 1 yıl yalnızca HTTPS ile gelir
+    }
 }
 csp_gonder();
 

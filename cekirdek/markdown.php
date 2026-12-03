@@ -132,7 +132,11 @@ function md_satir_ici(string $s): string
     $s = preg_replace('/(?<![\w])_(?=\S)(.+?)(?<=\S)_(?![\w])/u', '<em>$1</em>', $s);
     $s = preg_replace('/~~(?=\S)(.+?)(?<=\S)~~/u', '<del>$1</del>', $s);
     // @bahsetme
-    $s = preg_replace_callback('/(^|[\s(])@([a-zA-Z0-9_]{3,30})\b/', fn($m) => $m[1] . '<a href="/uye/' . strtolower($m[2]) . '/" class="bahsetme">@' . $m[2] . '</a>', $s);
+    // @kullanici yalnızca öyle bir üye varsa bağlantı olur (yoksa düz metin kalır; kırık /uye/... bağlantısı üretilmez)
+    $s = preg_replace_callback('/(^|[\s(])@([a-zA-Z0-9_]{3,30})\b/', function ($m) {
+        $p = function_exists('kullanici_kadi') ? kullanici_kadi($m[2]) : null;
+        return $p && ($p['durum'] ?? '') === 'aktif' ? $m[1] . '<a href="' . h(egik_yol(uye_url($p))) . '" class="bahsetme">@' . $m[2] . '</a>' : $m[0];
+    }, $s);
     // Yer tutucular iç içe olabilir (ör. görsel alt metnindeki kod): birkaç turda açılır
     for ($i = 0; $i < 3 && str_contains($s, "\x01"); $i++) {
         $s = preg_replace_callback("/\x01(\d+)\x01/", fn($m) => $kodlar[(int) $m[1]] ?? '', $s);
