@@ -31,7 +31,7 @@ $eylemBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold 
   <div class="min-w-0 space-y-5">
     <?php if ($makale) { ?>
     <article id="gonderi" class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <?php if ($g['kapak']) { ?><img src="<?= h($g['kapak']) ?>" alt="<?= h($g['baslik']) ?>" width="1200" height="750" class="block h-auto w-full"><?php } ?>
+      <?php if ($g['kapak']) { ?><img src="<?= h($g['kapak']) ?>"<?= gorsel_duyarli($g['kapak'], '(min-width: 1440px) 1040px, (min-width: 1024px) calc(100vw - 400px), calc(100vw - 32px)') ?> alt="<?= h($g['baslik']) ?>" width="1200" height="750" fetchpriority="high" class="block h-auto w-full"><?php } ?>
       <div class="px-4 py-5 sm:px-8 sm:py-8">
         <?php $metaKutu = 'flex flex-col items-center gap-1 rounded-xl bg-surface-2 px-2 py-2.5 text-center ring-1 ring-line/60 sm:flex-row sm:gap-2.5 sm:px-3.5 sm:text-left'; $metaIkon = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600/10 text-lg text-brand-600'; ?>
         <div class="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between sm:pb-6">

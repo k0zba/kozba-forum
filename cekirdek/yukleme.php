@@ -90,3 +90,69 @@ function medya_kaydet(array $u, array $sonuc): array
     $id = ekle('medya', ['kullanici_id' => $u['id'], 'dosya' => $sonuc['dosya'], 'genislik' => $sonuc['genislik'], 'yukseklik' => $sonuc['yukseklik'], 'boyut' => $sonuc['boyut']]);
     return ['id' => $id, 'url' => tam_url($sonuc['dosya']), 'yol' => $sonuc['dosya'], 'genislik' => $sonuc['genislik'], 'yukseklik' => $sonuc['yukseklik'], 'markdown' => '![](' . $sonuc['dosya'] . ')'];
 }
+
+/* ---------- Duyarlı görseller: küçük kopyalar + srcset ---------- */
+
+/** Kapak ve içerik görselleri için üretilen küçük kopya genişlikleri (px); asıl dosya en büyük seçenektir */
+const GORSEL_GENISLIKLER = [480, 720, 960];
+
+/**
+ * Yüklenmiş bir WebP görselin srcset metni ("…-w480.webp 480w, …, asıl.webp 1200w"); yoksa ''.
+ * Küçük kopyalar (ad-w480.webp) ilk istendiğinde bir kez üretilir ve diskte kalır.
+ */
+function gorsel_srcset(string $yol): string
+{
+    static $onbellek = [];
+    if (isset($onbellek[$yol])) {
+        return $onbellek[$yol];
+    }
+    if (!preg_match('~^/yuklemeler/medya/[\w/.-]+\.webp$~', $yol) || str_contains($yol, '..') || preg_match('/-w\d+\.webp$/', $yol)) {
+        return $onbellek[$yol] = '';
+    }
+    $bilgi = @getimagesize(KOK . $yol);
+    if (!$bilgi) {
+        return $onbellek[$yol] = '';
+    }
+    $parcalar = [];
+    foreach (GORSEL_GENISLIKLER as $w) {
+        if ($w >= $bilgi[0] - 80) {
+            break;
+        }
+        $kucuk = substr($yol, 0, -5) . '-w' . $w . '.webp';
+        if (is_file(KOK . $kucuk) || gorsel_kucuk_kopya(KOK . $yol, KOK . $kucuk, $w)) {
+            $parcalar[] = $kucuk . ' ' . $w . 'w';
+        }
+    }
+    return $onbellek[$yol] = $parcalar ? implode(', ', $parcalar) . ', ' . $yol . ' ' . $bilgi[0] . 'w' : '';
+}
+
+/** Görselin $genislik px'lik WebP kopyasını üretir (yarım dosya kalmasın diye önce geçici adla yazılır) */
+function gorsel_kucuk_kopya(string $kaynak, string $hedef, int $genislik): bool
+{
+    if (!function_exists('imagecreatefromwebp') || !function_exists('imagewebp')) {
+        return false;
+    }
+    $resim = @imagecreatefromwebp($kaynak);
+    if (!$resim) {
+        return false;
+    }
+    $kucuk = imagescale($resim, $genislik, -1, IMG_BICUBIC);
+    if (!$kucuk) {
+        return false;
+    }
+    imagealphablending($kucuk, false);
+    imagesavealpha($kucuk, true);
+    $gecici = $hedef . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (!@imagewebp($kucuk, $gecici, 78)) {
+        @unlink($gecici);
+        return false;
+    }
+    return @rename($gecici, $hedef);
+}
+
+/** <img> için srcset + sizes öznitelikleri (küçük kopya yoksa boş) */
+function gorsel_duyarli(string $yol, string $sizes): string
+{
+    $srcset = gorsel_srcset($yol);
+    return $srcset === '' ? '' : ' srcset="' . h($srcset) . '" sizes="' . h($sizes) . '"';
+}

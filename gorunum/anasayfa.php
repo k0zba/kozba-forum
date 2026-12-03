@@ -15,7 +15,7 @@ ob_start();
     <?php if ($one_cikan) { $kapak = $one_cikan['kapak'] ?: '/assets/img/covers/c08.svg'; ?>
     <article class="group relative flex flex-col overflow-hidden rounded-3xl bg-white/[.06] ring-1 ring-white/15 backdrop-blur lg:col-span-7">
       <div class="relative aspect-[16/10] overflow-hidden bg-black/20">
-        <img src="<?= h($kapak) ?>" alt="" width="1200" height="750" fetchpriority="high" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
+        <img src="<?= h($kapak) ?>"<?= gorsel_duyarli($kapak, '(min-width: 1440px) 785px, (min-width: 1024px) 55vw, calc(100vw - 32px)') ?> alt="" width="1200" height="750" fetchpriority="high" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
         <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-900 shadow-lg shadow-black/20 sm:left-5 sm:top-5"><?= ikon('star', 'text-sm') ?><?= $one_cikan['tur'] === 'makale' ? 'Öne çıkan blog yazısı' : 'Öne çıkan tartışma' ?></span>
       </div>
       <div class="flex flex-1 flex-col p-5 sm:p-6">
