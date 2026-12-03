@@ -1,6 +1,6 @@
 <?php
 /** Konu akışı: tüm forumlardaki gönderiler (son / popüler / yanıtsız / çözülen), kenarda gündem ve etiketler. */
-bant($baslik, [['Konular', null]], 'Tüm forumlardaki tartışmalar ve blog yazıları.', '<a href="/yeni" class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-slate-900 hover:bg-amber-200">' . ikon('plus') . 'Yeni konu</a>');
+bant($baslik, [['Konular', null]], 'Tüm forumlardaki tartışmalar ve blog yazıları.', (aktif_kullanici() ? '<a href="/yeni" class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-slate-900 hover:bg-amber-200">' . ikon('plus') . 'Yeni konu</a>' : ''));
 ?>
 <div class="container-site relative z-10 -mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
   <section class="min-w-0" aria-label="Konular">

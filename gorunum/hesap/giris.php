@@ -1,5 +1,6 @@
 <?php
 /** Giriş */
+$turnstile_site ??= '';
 bant('Giriş yap', [], 'Sohbete kaldığınız yerden devam edin.');
 ?>
 <div class="container-site relative z-10 -mt-8 max-w-md">
@@ -9,6 +10,7 @@ bant('Giriş yap', [], 'Sohbete kaldığınız yerden devam edin.');
       <?= csrf_alani() ?>
       <?php parca('alan', ['ad' => 'kimlik', 'etiket' => 'Kullanıcı adı ya da e-posta', 'ikon' => 'user', 'deger' => $kimlik, 'zorunlu' => true, 'oto' => 'username', 'ek' => 'autocapitalize="none" spellcheck="false" autofocus']); ?>
       <?php parca('alan', ['ad' => 'sifre', 'etiket' => 'Şifre', 'tur' => 'password', 'ikon' => 'lock-key', 'zorunlu' => true, 'oto' => 'current-password', 'sag' => '<a href="/sifremi-unuttum" class="text-sm font-semibold text-brand-600 hover:underline">Şifremi unuttum</a>']); ?>
+      <?php if ($turnstile_site !== '') { parca('turnstile', ['site' => $turnstile_site]); } ?>
       <label class="flex cursor-pointer items-start gap-3 text-sm"><input type="checkbox" name="hatirla" value="1" class="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-[rgb(var(--brand-600))]"><span class="font-medium">30 gün boyunca oturumum açık kalsın</span></label>
       <button type="submit" class="btn btn-primary !h-12 w-full"><?= ikon('sign-in', 'text-lg') ?>Giriş yap</button>
     </form>

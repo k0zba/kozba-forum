@@ -53,7 +53,14 @@ function giris(): void
     }
     $donus = guvenli_donus($_SESSION['giris_donus'] ?? '/', '/');
     $hata = null;
-    if (istek_yontemi() === 'POST') {
+    $turnstile = turnstile_giris_acik();
+    if ($turnstile) {
+        csp_gonder(['script' => [TURNSTILE_KAYNAK], 'frame' => [TURNSTILE_KAYNAK], 'connect' => [TURNSTILE_KAYNAK]]);
+    }
+    // İnsan doğrulaması şifreden önce: başarısızsa şifre denenmez, deneme sayacı da artmaz
+    if (istek_yontemi() === 'POST' && $turnstile && !turnstile_dogrula()) {
+        $hata = 'Güvenlik doğrulaması tamamlanamadı. Kutucuğu işaretleyip tekrar deneyin.';
+    } elseif (istek_yontemi() === 'POST') {
         $kimlik = mb_substr(girdi('kimlik'), 0, 190);
         $sifre = (string) ($_POST['sifre'] ?? '');
         $ipAnahtar = 'giris-ip:' . istek_ip();
@@ -86,7 +93,8 @@ function giris(): void
             }
         }
     }
-    sayfa('hesap/giris', ['baslik' => 'Giriş yap', 'hata' => $hata, 'kimlik' => girdi('kimlik'), 'dogrulama_iste' => !empty($_SESSION['dogrulama_eposta']), 'robots' => 'noindex']);
+    sayfa('hesap/giris', ['baslik' => 'Giriş yap', 'hata' => $hata, 'kimlik' => girdi('kimlik'), 'dogrulama_iste' => !empty($_SESSION['dogrulama_eposta']), 'robots' => 'noindex',
+        'turnstile_site' => $turnstile ? (string) ayar('kayit.turnstile_site') : '']);
 }
 
 function cikis(): void

@@ -38,6 +38,7 @@ ob_start();
           <?php if ($u) { ?><img src="<?= h(avatar_url($u)) ?>" alt="" width="44" height="44" class="h-11 w-11 shrink-0 rounded-2xl object-cover"><?php } else { ?><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300"><?= ikon('lightbulb', 'text-xl') ?></span><?php } ?>
           <div class="min-w-0"><h2 class="font-extrabold leading-tight">Aklınızda ne var?</h2><p class="text-xs text-muted">Soru sorun, deneyiminizi paylaşın, tartışma başlatın.</p></div>
         </div>
+        <?php if ($u) { ?>
         <form action="/yeni" method="get" class="mt-4 flex items-center gap-1.5 rounded-2xl border border-line bg-surface-2 p-1.5 transition-shadow focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20">
           <label for="hizli-baslik" class="sr-only">Konu başlığı</label>
           <input id="hizli-baslik" type="text" name="baslik" maxlength="160" placeholder="Bir tartışma başlatın…" class="h-11 min-w-0 flex-1 border-0 bg-transparent px-3 text-base focus:outline-none focus:ring-0 sm:text-sm">
@@ -45,7 +46,15 @@ ob_start();
         </form>
         <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
           <a href="/yeni" class="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 font-semibold hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-500/10"><?= ikon('question', 'text-sm') ?>Soru sor</a>
-          <?php if (!$u || yetkili($u, 'makale_yaz')) { ?><a href="/yeni?tur=makale" class="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 font-semibold hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-500/10"><?= ikon('article', 'text-sm') ?>Blog yaz</a><?php } ?>
+          <?php if (yetkili($u, 'makale_yaz')) { ?><a href="/yeni?tur=makale" class="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 font-semibold hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-500/10"><?= ikon('article', 'text-sm') ?>Blog yaz</a><?php } ?>
+        <?php } else { ?>
+        <p class="mt-4 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">Konu açmak, yanıt yazmak ve beğenmek için topluluğa katılın.</p>
+        <div class="mt-3 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+          <?php if (kayit_acik()) { ?><a href="<?= h(url('/kayit')) ?>" class="btn btn-primary !h-11 !rounded-xl"><?= ikon('user-plus', 'text-lg') ?>Ücretsiz kayıt ol</a><?php } ?>
+          <a href="<?= h(url('/giris')) ?>" class="btn !h-11 !rounded-xl border border-line bg-surface hover:bg-surface-2<?= kayit_acik() ? '' : ' min-[400px]:col-span-2' ?>"><?= ikon('sign-in', 'text-lg') ?>Giriş yap</a>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+        <?php } ?>
           <?php foreach (array_slice($etiketler, 0, 3) as $e) { ?><a href="/etiket/<?= h($e['slug']) ?>" class="etiket-cip">#<?= h($e['ad']) ?></a><?php } ?>
         </div>
       </div>

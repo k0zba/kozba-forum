@@ -7,6 +7,8 @@
  *   php kurulum/arac.php yonetici KADI EPOSTA   yönetici hesabı açar; şifre standart girdiden okunur
  *   php kurulum/arac.php bot [ADET]         AI bot zamanlayıcısı: günlük görevi planlar, zamanı gelen en çok ADET (3) görevi çalıştırır.
  *                                           Cron ile her 1–5 dakikada bir çalıştırın (sitenin sistem kullanıcısıyla).
+ *   php kurulum/arac.php turnstile-kapat    giriş ve kayıt formlarındaki Turnstile doğrulamasını kapatır
+ *                                           (anahtarlar hatalıysa ve panele girilemiyorsa kurtarma için)
  */
 declare(strict_types=1);
 
@@ -60,6 +62,12 @@ if ($komut === 'guncelle') {
     echo "$d şema değişikliği uygulandı\n";
     exit(0);
 }
+if ($komut === 'turnstile-kapat') {
+    ayarlari_kaydet(['kayit.turnstile' => false, 'kayit.turnstile_giris' => false]);
+    echo "Turnstile giriş ve kayıt formlarında kapatıldı
+";
+    exit(0);
+}
 if ($komut === 'bot') {
     require_once CEKIRDEK . '/bot.php';
     $n = bot_cron(max(1, min(20, (int) ($argv[2] ?? 3))));
@@ -96,6 +104,6 @@ if ($komut === 'yonetici') {
     exit(0);
 }
 if ($komut !== 'sema') {
-    fwrite(STDERR, "kullanım: php kurulum/arac.php sema [--ornek] | guncelle | html | bot [ADET] | yonetici KADI EPOSTA (şifre stdin)\n");
+    fwrite(STDERR, "kullanım: php kurulum/arac.php sema [--ornek] | guncelle | html | bot [ADET] | turnstile-kapat | yonetici KADI EPOSTA (şifre stdin)\n");
     exit(1);
 }

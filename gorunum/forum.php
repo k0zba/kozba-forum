@@ -6,7 +6,7 @@ if ($ust) {
 }
 $yol[] = [$k['ad'], null];
 $yeni = $k['ust_id'] !== null ? url('/yeni', ['forum' => $k['slug']]) : '/yeni';
-bant($k['ad'], $yol, $k['aciklama'], '<a href="' . h($yeni) . '" class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-slate-900 hover:bg-amber-200">' . ikon('plus') . 'Bu forumda yeni konu</a>', '<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">' . ikon($k['ikon'], 'text-2xl') . '</span><span class="text-sm text-white/75">' . sayi_kisa($k['gonderi_sayisi']) . ' konu · ' . sayi_kisa($k['yanit_sayisi']) . ' yanıt</span>');
+bant($k['ad'], $yol, $k['aciklama'], aktif_kullanici() ? '<a href="' . h($yeni) . '" class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-slate-900 hover:bg-amber-200">' . ikon('plus') . 'Bu forumda yeni konu</a>' : '', '<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">' . ikon($k['ikon'], 'text-2xl') . '</span><span class="text-sm text-white/75">' . sayi_kisa($k['gonderi_sayisi']) . ' konu · ' . sayi_kisa($k['yanit_sayisi']) . ' yanıt</span>');
 ?>
 <div class="container-site relative z-10 -mt-8 space-y-6">
   <?php if ($altlar) { ?>
@@ -26,7 +26,7 @@ bant($k['ad'], $yol, $k['aciklama'], '<a href="' . h($yeni) . '" class="inline-f
       <?php if ($konular) { ?>
       <ul class="divide-y divide-line"><?php foreach ($konular as $g) { parca('konu-satiri', ['g' => $g, 'baslik_etiketi' => 'h2']); } ?></ul>
       <?php parca('sayfalama', ['sayfa' => $sayfa, 'toplam' => $toplam, 'limit' => 20]); ?>
-      <?php } else { parca('bos', ['ikon' => 'chat-circle-dots', 'baslik' => 'Bu forumda henüz konu yok', 'metin' => 'İlk tartışmayı başlatıp topluluğu harekete geçirin.', 'eylem' => '<a href="' . h($yeni) . '" class="btn btn-primary">' . ikon('plus') . 'Yeni konu aç</a>']); } ?>
+      <?php } else { parca('bos', ['ikon' => 'chat-circle-dots', 'baslik' => 'Bu forumda henüz konu yok', 'metin' => 'İlk tartışmayı başlatıp topluluğu harekete geçirin.', 'eylem' => aktif_kullanici() ? '<a href="' . h($yeni) . '" class="btn btn-primary">' . ikon('plus') . 'Yeni konu aç</a>' : '']); } ?>
     </div>
   </section>
 </div>

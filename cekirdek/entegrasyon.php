@@ -152,9 +152,21 @@ function csp_gonder(array $ek = []): void
 
 const TURNSTILE_KAYNAK = 'https://challenges.cloudflare.com';
 
+function turnstile_anahtarlari_var(): bool
+{
+    return (string) ayar('kayit.turnstile_site', '') !== '' && (string) ayar('kayit.turnstile_gizli', '') !== '';
+}
+
+/** Kayıt formunda Turnstile */
 function turnstile_acik(): bool
 {
-    return (bool) ayar('kayit.turnstile', false) && (string) ayar('kayit.turnstile_site', '') !== '' && (string) ayar('kayit.turnstile_gizli', '') !== '';
+    return (bool) ayar('kayit.turnstile', false) && turnstile_anahtarlari_var();
+}
+
+/** Giriş formunda Turnstile */
+function turnstile_giris_acik(): bool
+{
+    return (bool) ayar('kayit.turnstile_giris', false) && turnstile_anahtarlari_var();
 }
 
 /** Formdaki cf-turnstile-response jetonunu Cloudflare'de doğrular */

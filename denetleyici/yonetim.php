@@ -738,7 +738,7 @@ const AYAR_ALANLARI = [
     'kurallar.metin' => ['kurallar_metin', 'Topluluk kuralları'], 'eposta.gonderen_ad' => ['gonderen_ad', 'E-posta gönderen adı'],
     'api.acik' => ['api_acik', 'Geliştirici API'],
     'etiket.acik' => ['etiket_acik', 'Etiket sistemi'], 'etiket.robots' => ['etiket_robots', 'Etiket sayfaları robots'],
-    'kayit.eposta_onay' => ['kayit_eposta_onay', 'Kayıtta e-posta onayı'], 'kayit.turnstile' => ['kayit_turnstile', 'Cloudflare Turnstile'],
+    'kayit.eposta_onay' => ['kayit_eposta_onay', 'Kayıtta e-posta onayı'], 'kayit.turnstile' => ['kayit_turnstile', 'Cloudflare Turnstile'], 'kayit.turnstile_giris' => ['kayit_turnstile_giris', 'Turnstile: giriş formu'],
     'kayit.turnstile_site' => ['turnstile_site', 'Turnstile site anahtarı'], 'kayit.turnstile_gizli' => ['turnstile_gizli', 'Turnstile gizli anahtarı'],
     'kayit.soru' => ['kayit_soru', 'Kayıt sorusu'], 'kayit.sorular' => ['kayit_sorular', 'Kayıt soruları'],
     'telegram.acik' => ['telegram_acik', 'Telegram bildirimleri'], 'telegram.token' => ['telegram_token', 'Telegram bot jetonu'],
@@ -764,7 +764,7 @@ function yonetim_ayarlar(): void
         'uyelik.kayit_acik' => kayit_acik(), 'bakim.acik' => bakim_acik(), 'bakim.mesaj' => (string) ayar('bakim.mesaj', ''),
         'kurallar.metin' => (string) ayar('kurallar.metin', ''), 'eposta.gonderen_ad' => (string) ayar('eposta.gonderen_ad', ''),
         'etiket.acik' => etiket_acik(), 'etiket.robots' => etiket_robots(), 'api.acik' => api_acik(),
-        'kayit.eposta_onay' => kayit_eposta_onayi(), 'kayit.turnstile' => (bool) ayar('kayit.turnstile', false),
+        'kayit.eposta_onay' => kayit_eposta_onayi(), 'kayit.turnstile' => (bool) ayar('kayit.turnstile', false), 'kayit.turnstile_giris' => (bool) ayar('kayit.turnstile_giris', false),
         'kayit.turnstile_site' => (string) ayar('kayit.turnstile_site', ''), 'kayit.turnstile_gizli' => (string) ayar('kayit.turnstile_gizli', ''),
         'kayit.soru' => (bool) ayar('kayit.soru', false), 'kayit.sorular' => (string) ayar('kayit.sorular', ''),
         'telegram.acik' => (bool) ayar('telegram.acik', false), 'telegram.token' => (string) ayar('telegram.token', ''),
@@ -785,7 +785,7 @@ function yonetim_ayarlar(): void
             'eposta.gonderen_ad' => $tekSatir('gonderen_ad'),
             'etiket.acik' => !empty($_POST['etiket_acik']), 'api.acik' => !empty($_POST['api_acik']),
             'etiket.robots' => array_key_exists(girdi('etiket_robots'), ETIKET_ROBOTS_SECENEKLERI) ? girdi('etiket_robots') : $mevcut['etiket.robots'],
-            'kayit.eposta_onay' => !empty($_POST['kayit_eposta_onay']), 'kayit.turnstile' => !empty($_POST['kayit_turnstile']),
+            'kayit.eposta_onay' => !empty($_POST['kayit_eposta_onay']), 'kayit.turnstile' => !empty($_POST['kayit_turnstile']), 'kayit.turnstile_giris' => !empty($_POST['kayit_turnstile_giris']),
             'kayit.turnstile_site' => anahtar_temizle(girdi('turnstile_site')), 'kayit.turnstile_gizli' => $mevcut['kayit.turnstile_gizli'],
             'kayit.soru' => !empty($_POST['kayit_soru']), 'kayit.sorular' => $cokSatir('kayit_sorular'),
             'telegram.acik' => !empty($_POST['telegram_acik']), 'telegram.token' => $mevcut['telegram.token'],
@@ -807,7 +807,7 @@ function yonetim_ayarlar(): void
             'kayit.turnstile' => ['kayit.turnstile_site' => '/^[A-Za-z0-9_-]{10,120}$/'],
         ];
         foreach ($gecersizse as $acik => $alanlar) {
-            if (!$veri[$acik]) {
+            if (!$veri[$acik] && !($acik === 'kayit.turnstile' && $veri['kayit.turnstile_giris'])) {
                 foreach ($alanlar as $a => $desen) {
                     if ($veri[$a] !== '' && !preg_match($desen, $veri[$a])) {
                         $veri[$a] = $mevcut[$a];
@@ -836,7 +836,7 @@ function yonetim_ayarlar(): void
                 $hatalar['duyuru.adres'] = 'Site içi bir yol (ör. /kurallar) ya da https:// ile başlayan bir adres girin.';
             }
         }
-        if ($veri['kayit.turnstile']) {
+        if ($veri['kayit.turnstile'] || $veri['kayit.turnstile_giris']) {
             if ($veri['kayit.turnstile_site'] === '') {
                 $hatalar['kayit.turnstile_site'] = 'Turnstile açıkken site anahtarını (site key) girin.';
             }

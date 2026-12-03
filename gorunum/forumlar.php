@@ -1,7 +1,7 @@
 <?php
 /** Forumlar dizini: bölümler ve forumları (konu / yanıt sayıları, son gönderi). */
 $sonlar = forum_son_mesajlar($agac);
-bant('Forumlar', [['Forumlar', null]], 'Sorularınızı ve tartışmalarınızı doğru forumda açın; blog yazıları de aynı başlıklar altında yayınlanır.', '<a href="/yeni" class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-slate-900 hover:bg-amber-200">' . ikon('plus') . 'Yeni konu</a>');
+bant('Forumlar', [['Forumlar', null]], 'Sorularınızı ve tartışmalarınızı doğru forumda açın; blog yazıları de aynı başlıklar altında yayınlanır.', (aktif_kullanici() ? '<a href="/yeni" class="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-300 px-5 text-sm font-bold text-slate-900 hover:bg-amber-200">' . ikon('plus') . 'Yeni konu</a>' : ''));
 ?>
 <div class="container-site relative z-10 -mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
   <div class="min-w-0 space-y-6">

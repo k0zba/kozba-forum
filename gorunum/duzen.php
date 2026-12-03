@@ -111,9 +111,16 @@ $kayitAcik = kayit_acik();
         </div>
       </div>
       <?php } else { ?>
-      <div class="hidden items-center gap-2 whitespace-nowrap sm:flex"><a href="<?= h(url('/giris')) ?>" class="<?= $kayitAcik ? 'px-3 text-sm font-semibold text-white hover:underline' : 'inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]' ?>">Giriş yap</a><?php if ($kayitAcik) { ?><a href="/kayit" class="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-[#0067b2]">Kayıt ol</a><?php } ?></div>
+      <?php
+      $misafirIkincil = 'group inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm font-semibold text-white backdrop-blur transition-all duration-200 hover:border-white/35 hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
+      $misafirAna = 'group inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-amber-200 to-amber-300 px-5 text-sm font-bold text-slate-900 shadow-[0_6px_20px_-6px_rgb(252_211_77/0.65)] ring-1 ring-inset ring-white/40 transition-all duration-200 hover:-translate-y-px hover:from-amber-100 hover:to-amber-200 hover:shadow-[0_10px_24px_-6px_rgb(252_211_77/0.75)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200';
+      ?>
+      <div class="hidden items-center gap-2.5 whitespace-nowrap sm:flex">
+        <a href="<?= h(url('/giris')) ?>" class="<?= $kayitAcik ? $misafirIkincil : $misafirAna ?>"><?= ikon('sign-in', 'text-lg transition-transform duration-200 group-hover:translate-x-0.5') ?>Giriş yap</a>
+        <?php if ($kayitAcik) { ?><a href="<?= h(url('/kayit')) ?>" class="<?= $misafirAna ?>"><?= ikon('user-plus', 'text-lg') ?>Kayıt ol</a><?php } ?>
+      </div>
       <?php } ?>
-      <a href="<?= h($yeniAdres) ?>" class="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-300 px-3 text-sm font-bold text-slate-900 shadow-sm transition-colors hover:bg-amber-200 sm:inline-flex sm:h-[46px] sm:px-5<?= $u ? '' : ' lg:hidden xl:inline-flex' ?>"><?= ikon('plus', 'text-base') ?><span class="lg:sr-only xl:not-sr-only">Yeni konu</span></a>
+      <?php if ($u) { ?><a href="<?= h($yeniAdres) ?>" class="hidden h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-amber-300 px-3 text-sm font-bold text-slate-900 shadow-sm transition-colors hover:bg-amber-200 sm:inline-flex sm:h-[46px] sm:px-5"><?= ikon('plus', 'text-base') ?><span class="lg:sr-only xl:not-sr-only">Yeni konu</span></a><?php } ?>
     </div>
   </div>
 </header>
@@ -143,7 +150,9 @@ $kayitAcik = kayit_acik();
   <ul class="mx-auto grid h-16 max-w-lg grid-cols-5 text-[11px] font-semibold text-muted">
     <li><a href="/" class="flex h-full flex-col items-center justify-center gap-0.5 <?= $yol === '/' ? 'text-brand-600' : '' ?>"<?= $aktif('/') ?>><?= ikon('house', 'text-[22px]') ?>Anasayfa</a></li>
     <li><a href="/forumlar" class="flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/forum') ? 'text-brand-600' : '' ?>"><?= ikon('squares-four', 'text-[22px]') ?>Forumlar</a></li>
-    <li class="flex items-center justify-center"><a href="<?= h($yeniAdres) ?>" class="-mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 ring-4 ring-page" aria-label="Yeni konu"><?= ikon('plus', 'text-2xl') ?></a></li>
+    <?php if ($u) { ?><li class="flex items-center justify-center"><a href="<?= h($yeniAdres) ?>" class="-mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 ring-4 ring-page" aria-label="Yeni konu"><?= ikon('plus', 'text-2xl') ?></a></li><?php } else { ?>
+    <li><a href="/konular" class="flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/konular') ? 'text-brand-600' : '' ?>"><?= ikon('chats-circle', 'text-[22px]') ?>Konular</a></li>
+    <?php } ?>
     <?php if ($u) { ?>
     <li><a href="/bildirimler" class="relative flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/bildirim') ? 'text-brand-600' : '' ?>"><span class="relative"><?= ikon('bell', 'text-[22px]') ?><?php if ($bildirimSayisi) { ?><span class="absolute -right-2 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white"><?= $bildirimSayisi > 9 ? '9+' : $bildirimSayisi ?></span><?php } ?></span>Bildirimler</a></li>
     <li><a href="<?= h(uye_url($u)) ?>" class="flex h-full flex-col items-center justify-center gap-0.5 <?= str_starts_with($yol, '/uye/' . $u['kadi']) || str_starts_with($yol, '/hesap') ? 'text-brand-600' : '' ?>"><img src="<?= h(avatar_url($u)) ?>" alt="" width="24" height="24" class="h-6 w-6 rounded-full object-cover">Profil</a></li>
