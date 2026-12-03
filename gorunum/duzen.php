@@ -38,8 +38,7 @@ $kayitAcik = kayit_acik();
   <link rel="icon" href="<?= h(varlik('assets/img/favicon-32.png')) ?>" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="<?= h(varlik('assets/img/apple-touch-icon.png')) ?>">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="preload" href="<?= h(varlik('assets/fonts/inter-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="<?= h(varlik('assets/css/phosphor.css')) ?>">
+  <?= ikon_yazi_tipi_bas($nonce) ?>
   <link rel="stylesheet" href="<?= h(varlik('assets/css/style.css')) ?>">
   <script src="<?= h(varlik('assets/js/main.js')) ?>" defer></script>
   <script src="<?= h(varlik('assets/js/forum.js')) ?>" defer></script>

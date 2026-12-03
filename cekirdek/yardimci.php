@@ -150,6 +150,25 @@ function varlik(string $yol): string
     return '/' . $yol . ($z ? '?v=' . base_convert((string) $z, 10, 36) : '');
 }
 
+/**
+ * Sayfa başı yazı tipi yüklemesi (kritik istek zincirini kısaltır):
+ * - Inter: style.css'teki adresle birebir aynı adres önceden yüklenir (farklı adres = boşa giden ikinci indirme)
+ * - İkon CSS'i satır içi basılır (ayrı istek yok); ikon yazı tipi sürümlü adresle hem CSS'te hem ön yüklemede kullanılır,
+ *   böylece ikon seti değişince uzun süreli önbellek eski dosyayı göstermez
+ * - font-display: swap; ikon yazı tipi gelene kadar ikonlar saydam tutulur (yedek yazı tipinde kutucuk görünmez), en geç 3 sn
+ */
+function ikon_yazi_tipi_bas(string $nonce): string
+{
+    $ikonFont = varlik('assets/fonts/phosphor.woff2');
+    $css = (string) @file_get_contents(KOK . '/assets/css/phosphor.css');
+    $css = str_replace('url("../fonts/phosphor.woff2")', 'url("' . $ikonFont . '")', $css);
+    $css = preg_replace(['#/\*.*?\*/#s', '/\s*([{};:,])\s*/', '/;}/'], ['', '$1', '}'], $css);
+    $on = fn(string $yol) => '<link rel="preload" href="' . h($yol) . '" as="font" type="font/woff2" crossorigin>';
+    return $on($ikonFont) . "\n  " . $on('/assets/fonts/inter-latin-wght-normal.woff2') . "\n  " . $on('/assets/fonts/inter-latin-ext-wght-normal.woff2')
+        . "\n  <style>" . $css . '.ikon-bekle .ph:before{color:transparent!important}</style>'
+        . "\n  <script nonce=\"" . $nonce . "\">(function(){var r=document.documentElement,f=document.fonts;if(!f||!f.load||f.check('1em Phosphor','\ue900'))return;r.classList.add('ikon-bekle');var b=function(){r.classList.remove('ikon-bekle')};f.load('1em Phosphor').then(b,b);setTimeout(b,3000)})()</script>";
+}
+
 function istek_yolu(): string
 {
     $y = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);

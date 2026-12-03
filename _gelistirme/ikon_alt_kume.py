@@ -39,6 +39,8 @@ tut = sorted(a for a in adaylar if a in kurallar)
 kodlar = sorted({int(kurallar[a], 16) for a in tut})
 
 bas = bas.replace('url("./phosphor.woff2")', 'url("../fonts/phosphor.woff2")')
+# swap: PageSpeed "yazı tipi görüntüleme"; yüklenene kadar ikonlar ikon_yazi_tipi_bas() ile saydam tutulur (kutucuk görünmez)
+bas = bas.replace('font-display: block;', 'font-display: swap;')
 open(CIKTI_CSS, 'w', encoding='utf8', newline='\n').write(bas + ''.join('.ph.ph-%s:before {\n  content: "\\%s";\n}\n' % (a, kurallar[a]) for a in tut))
 
 ayar = subset.Options()

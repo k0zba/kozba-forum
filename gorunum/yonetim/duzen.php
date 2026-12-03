@@ -64,7 +64,7 @@ ob_start(); ?>
   <script nonce="<?= $nonce ?>">try{var t=localStorage.getItem('forumly-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <meta name="theme-color" content="#09182c">
   <link rel="icon" href="<?= h(varlik('assets/img/favicon.svg')) ?>" type="image/svg+xml">
-  <link rel="stylesheet" href="<?= h(varlik('assets/css/phosphor.css')) ?>">
+  <?= ikon_yazi_tipi_bas($nonce) ?>
   <link rel="stylesheet" href="<?= h(varlik('assets/css/style.css')) ?>">
   <script src="<?= h(varlik('assets/js/main.js')) ?>" defer></script>
   <script src="<?= h(varlik('assets/js/forum.js')) ?>" defer></script>
